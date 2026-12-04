@@ -1131,6 +1131,13 @@
             <label style="margin:0">Burn in captions</label>
           </div>
 
+          <div class="form-field">
+            <label>Background Music / Voiceover <span style="color:var(--text-dim);font-weight:400">— optional, added to the video's audio track</span></label>
+            <input type="file" id="vg-audio-file" accept="audio/*">
+            <input type="text" id="vg-audio-url" placeholder="…or paste a direct audio URL (https://…mp3)" style="margin-top:8px">
+            <div id="vg-audio-status" style="margin-top:6px;font-size:11px;color:var(--text-dim);font-family:var(--mono)"></div>
+          </div>
+
           <button class="btn-action" id="vg-scenes-btn">✨ Break Into Scenes (Free Tokens)</button>
         </div>
 
@@ -2093,6 +2100,31 @@ Follow with:
 // ── 8. AI Video Generator (Script → Scenes → Images → Assembled Video) ──
 let vgScenes = []; // { id, caption, imagePrompt, imageBlob, imageObjUrl }
 let vgNarrating = false;
+// Optional audio track: either an uploaded file (blob) or a direct URL.
+let vgAudio = { blob: null, name: '', url: '' };
+
+(() => {
+  const fileInput = $('vg-audio-file');
+  const urlInput = $('vg-audio-url');
+  const status = $('vg-audio-status');
+  const update = () => {
+    if (!status) return;
+    if (vgAudio.blob) status.textContent = `🎵 ${vgAudio.name} (${(vgAudio.blob.size / 1024 / 1024).toFixed(1)} MB)`;
+    else if (vgAudio.url) status.textContent = `🎵 ${vgAudio.url}`;
+    else status.textContent = '';
+  };
+  fileInput?.addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (f) { vgAudio.blob = f; vgAudio.name = f.name; vgAudio.url = ''; if (urlInput) urlInput.value = ''; }
+    else { vgAudio.blob = null; vgAudio.name = ''; }
+    update();
+  });
+  urlInput?.addEventListener('input', (e) => {
+    vgAudio.url = e.target.value.trim();
+    if (vgAudio.url) { vgAudio.blob = null; vgAudio.name = ''; if (fileInput) fileInput.value = ''; }
+    update();
+  });
+})();
 
 // Non-streaming AI call — we need the full response back at once to parse
 // it as JSON (the scene breakdown), unlike the other tools which stream
@@ -2313,7 +2345,9 @@ $('vg-export-btn').addEventListener('click', () => {
     showCaptions,
     style: vgStyle(),
     imageModel: VG_IMAGE_MODEL,
-    audioUrl: null, // optional: path/URL to a background-music or voiceover track
+    // Audio: a pasted URL is used directly; an uploaded file is referenced by name
+    // (drop that file into remotion-renderer/public/ — see the README).
+    audioUrl: vgAudio.url || vgAudio.name || null,
     scenes
   };
 
@@ -2462,18 +2496,49 @@ $('vg-generate-btn').addEventListener('click', async () => {
     filterParts.push(`${concatInputs}concat=n=${n}:v=1:a=0[outv]`);
     const filterComplex = filterParts.join(';');
 
+    // Optional audio track. An uploaded file always works; a URL only works here
+    // if the site's CSP allows its host (otherwise it's skipped in-browser but
+    // still included in the local-render export).
+    let audioIdx = -1;
+    if (vgAudio.blob || vgAudio.url) {
+      try {
+        progress.textContent = 'Adding audio track…';
+        let abuf;
+        if (vgAudio.blob) {
+          abuf = new Uint8Array(await vgAudio.blob.arrayBuffer());
+        } else {
+          const r = await fetch(vgAudio.url);
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          abuf = new Uint8Array(await r.arrayBuffer());
+        }
+        await ffmpeg.writeFile('audio_in', abuf);
+        inputArgs.push('-i', 'audio_in');
+        audioIdx = n; // image inputs are 0..n-1, audio is next
+      } catch (e) {
+        showToast('Audio skipped in browser (' + e.message + '). It will still be in the local-render export.');
+        audioIdx = -1;
+      }
+    }
+
     progress.textContent = 'Rendering final video — this can take a minute…';
     ffmpeg.on('progress', ({ progress: ratio }) => {
       if (ratio > 0 && ratio <= 1) progress.textContent = `Rendering… ${Math.round(ratio * 100)}%`;
     });
 
-    await ffmpeg.exec([
+    const execArgs = [
       ...inputArgs,
       '-filter_complex', filterComplex,
-      '-map', '[outv]',
+      '-map', '[outv]'
+    ];
+    if (audioIdx >= 0) {
+      execArgs.push('-map', `${audioIdx}:a`, '-c:a', 'aac', '-b:a', '192k');
+    }
+    execArgs.push(
       '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p',
+      '-t', String((n * sceneDur).toFixed(2)), // cap to video length; trims long audio
       'vgoutput.mp4'
-    ]);
+    );
+    await ffmpeg.exec(execArgs);
 
     const data = await ffmpeg.readFile('vgoutput.mp4');
     const outBlob = new Blob([data.buffer], { type: 'video/mp4' });
@@ -2489,6 +2554,7 @@ $('vg-generate-btn').addEventListener('click', async () => {
     try {
       for (let i = 0; i < n; i++) await ffmpeg.deleteFile(`scene${i}.jpg`);
       await ffmpeg.deleteFile('vgoutput.mp4');
+      if (audioIdx >= 0) await ffmpeg.deleteFile('audio_in');
     } catch {}
   } catch (err) {
     progress.textContent = '❌ Error: ' + (err.message || 'video assembly failed');
