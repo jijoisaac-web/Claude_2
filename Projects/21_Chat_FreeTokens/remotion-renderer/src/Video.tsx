@@ -38,13 +38,27 @@ const SceneView: React.FC<{
     extrapolateRight: "clamp",
   });
 
+  // If an image URL fails (e.g. the free Pollinations endpoint rate-limits with
+  // a 402), fall back to a gradient instead of cancelling the whole render.
+  const [failed, setFailed] = React.useState(false);
+
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
       <AbsoluteFill style={{ transform: `scale(${scale})` }}>
-        <Img
-          src={scene.imageUrl}
-          style={{ width: "100%", height: "100%", objectFit: "cover" }}
-        />
+        {failed ? (
+          <AbsoluteFill
+            style={{
+              background:
+                "linear-gradient(135deg, #1a2238 0%, #0b0f1a 60%, #241a2e 100%)",
+            }}
+          />
+        ) : (
+          <Img
+            src={scene.imageUrl}
+            onError={() => setFailed(true)}
+            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+          />
+        )}
       </AbsoluteFill>
       {showCaption && scene.caption ? (
         <AbsoluteFill

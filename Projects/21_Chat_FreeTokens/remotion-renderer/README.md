@@ -99,6 +99,17 @@ Total video length = `sceneDurationInSeconds × sceneCount − fade overlaps`.
 - **Duration & dimensions logic:** `src/schema.ts` (`getTimings`)
 - **Transition length:** `FADE_SECONDS` in `src/schema.ts`
 
+## Troubleshooting
+
+**Some scenes render as a gradient instead of the image.**
+The free Pollinations image endpoint rate-limits bursts of requests (HTTP 402 / `ERR_BLOCKED_BY_ORB`). By default Remotion renders 4 frames in parallel, which can trip that limit. The renderer falls back to a gradient for any image it can't load, so the render still completes. To get every image, render with lower concurrency:
+
+```bash
+npx remotion render Video out/video.mp4 --props=scenes.json --concurrency=1
+```
+
+(`--concurrency=2` is a good speed/reliability compromise.) Re-running also helps, since Pollinations caches by prompt+seed after the first successful fetch.
+
 ## Notes
 
 - Image URLs are fetched over the network during render; a connection is needed the first time.
