@@ -1112,6 +1112,20 @@
             </div>
           </div>
 
+          <div class="form-field">
+            <label>Art Style <span style="color:var(--text-dim);font-weight:400">— applied to every scene image</span></label>
+            <input type="text" id="vg-style" list="vg-style-list" placeholder="e.g. cinematic photoreal, dramatic lighting" value="cinematic photoreal, dramatic lighting, high detail, 8k">
+            <datalist id="vg-style-list">
+              <option value="cinematic photoreal, dramatic lighting, high detail, 8k"></option>
+              <option value="3D animated, Pixar style, soft studio lighting"></option>
+              <option value="anime, vibrant colors, detailed background, studio ghibli-esque"></option>
+              <option value="watercolor illustration, soft pastel, hand-painted"></option>
+              <option value="dark moody cyberpunk, neon glow, rain, cinematic"></option>
+              <option value="minimal flat vector illustration, bold colors"></option>
+              <option value="hyperrealistic macro photography, shallow depth of field"></option>
+            </datalist>
+          </div>
+
           <div class="form-field" style="display:flex;align-items:center;gap:8px;flex-direction:row">
             <input type="checkbox" id="vg-captions" checked style="width:16px;height:16px">
             <label style="margin:0">Burn in captions</label>
@@ -2135,8 +2149,8 @@ $('vg-scenes-btn').addEventListener('click', async () => {
 
   try {
     const raw = await callAIJson(
-      `Break the following into 5-8 short video scenes for a vertical Short/Reel:\n\n"""${script}"""\n\nReturn ONLY a JSON array, no prose, no markdown fences. Each element: {"caption": "one short spoken/on-screen line, under 15 words", "imagePrompt": "a vivid, specific visual description for an AI image generator to illustrate this scene"}`,
-      'You are a short-form video scene planner. You output strictly valid JSON arrays and nothing else — no explanations, no markdown formatting.'
+      `Break the following into 5-8 short video scenes for a vertical Short/Reel:\n\n"""${script}"""\n\nReturn ONLY a JSON array, no prose, no markdown fences. Each element: {"caption": "one short spoken/on-screen line, under 15 words", "imagePrompt": "a vivid, cinematic visual description for an AI image generator — name the subject, the setting, the camera shot/angle (e.g. close-up, wide, low angle), the lighting, the color mood, and the composition; be concrete and photographic; do NOT include any text, words, letters, captions or watermarks in the image"}`,
+      'You are a short-form video scene planner and art director. You output strictly valid JSON arrays and nothing else — no explanations, no markdown formatting. Every imagePrompt must read like a professional image-generation prompt with explicit camera, lighting, and composition details.'
     );
     const scenes = parseScenesJson(raw);
     vgScenes = scenes.map((s, i) => ({
@@ -2199,6 +2213,22 @@ function vgTargetDims() {
   return { w: Math.round(base * w / h), h: base };
 }
 
+// ── Image quality controls ──
+// 'flux' is far higher quality than Pollinations' default 'turbo'; enhance=true
+// lets Pollinations' own LLM expand the prompt before generating. Both are free,
+// no key. (Pollinations renames models over time — change this if 'flux' retires.)
+const VG_IMAGE_MODEL = 'flux';
+function vgStyle() { return ($('vg-style')?.value || '').trim(); }
+function vgStyledPrompt(basePrompt) {
+  const style = vgStyle();
+  return style ? `${basePrompt}, ${style}` : basePrompt;
+}
+function vgImageUrl(basePrompt, w, h, seed) {
+  const full = vgStyledPrompt(basePrompt || '');
+  return `https://image.pollinations.ai/prompt/${encodeURIComponent(full)}` +
+    `?width=${w}&height=${h}&nologo=true&enhance=true&model=${VG_IMAGE_MODEL}&seed=${seed}`;
+}
+
 async function generateVgImage(sceneId) {
   const scene = vgScenes.find(s => s.id === sceneId);
   if (!scene) return;
@@ -2211,7 +2241,7 @@ async function generateVgImage(sceneId) {
     // Store the seed so the exported JSON can reference the exact same image when
     // rendered locally (Pollinations is deterministic for a given prompt + seed).
     scene.seed = Math.floor(Math.random() * 100000);
-    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(scene.imagePrompt)}?width=${w}&height=${h}&nologo=true&seed=${scene.seed}`;
+    const url = vgImageUrl(scene.imagePrompt, w, h, scene.seed);
     const res = await fetch(url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const blob = await res.blob();
@@ -2263,7 +2293,7 @@ $('vg-export-btn').addEventListener('click', () => {
     // image); fall back to a stable per-scene seed if no image was generated yet.
     const seed = (typeof s.seed === 'number') ? s.seed : (i + 1) * 1234;
     const prompt = s.imagePrompt || s.caption || '';
-    const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${width}&height=${height}&nologo=true&seed=${seed}`;
+    const imageUrl = vgImageUrl(prompt, width, height, seed);
     return {
       id: s.id || ('scn_' + i),
       caption: s.caption || '',
@@ -2281,6 +2311,8 @@ $('vg-export-btn').addEventListener('click', () => {
     aspect, width, height, fps,
     sceneDurationInSeconds,
     showCaptions,
+    style: vgStyle(),
+    imageModel: VG_IMAGE_MODEL,
     audioUrl: null, // optional: path/URL to a background-music or voiceover track
     scenes
   };
