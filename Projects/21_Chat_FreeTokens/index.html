@@ -1134,6 +1134,20 @@
 
           <button class="btn-action" id="vg-generate-btn" style="margin-top:14px">🎥 Assemble Video (Runs in Browser)</button>
           <div id="vg-progress" style="display:none;margin-top:10px;font-size:12px;color:var(--text-dim);font-family:var(--mono)"></div>
+
+          <div class="output-card" style="margin-top:16px">
+            <div class="output-header">
+              <div class="output-title">🚀 Render Locally (Pro quality)</div>
+            </div>
+            <div class="output-body" style="font-size:12px;color:var(--text-dim);line-height:1.6">
+              <p style="margin:0 0 10px">The in-browser assembler is great for quick drafts. For <strong>higher resolution, real transitions, and a narration/music audio track</strong>, export your scenes and render them with the free, open-source <strong>Remotion</strong> companion tool on your own machine.</p>
+              <button class="btn-sm" id="vg-export-btn">⬇️ Export Scenes (JSON for Remotion)</button>
+              <pre style="margin:10px 0 0;padding:10px;background:var(--bg-deep,#0b0f1a);border-radius:8px;overflow:auto;font-family:var(--mono);font-size:11px;white-space:pre-wrap">cd remotion-renderer
+npm install
+npm run render -- --props=scenes.json</pre>
+              <p style="margin:8px 0 0">Setup &amp; options: see <code>remotion-renderer/README.md</code> in the project repo. The renderer uses <strong>Remotion</strong> (MIT) + <strong>ffmpeg</strong> — both free and open source.</p>
+            </div>
+          </div>
         </div>
 
         <div class="output-card" id="vg-output-card" style="margin-top:16px">
@@ -2194,7 +2208,10 @@ async function generateVgImage(sceneId) {
   try {
     const { w, h } = vgTargetDims();
     // Pollinations.ai — free, no signup, no API key, CORS-enabled image generation.
-    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(scene.imagePrompt)}?width=${w}&height=${h}&nologo=true&seed=${Math.floor(Math.random() * 100000)}`;
+    // Store the seed so the exported JSON can reference the exact same image when
+    // rendered locally (Pollinations is deterministic for a given prompt + seed).
+    scene.seed = Math.floor(Math.random() * 100000);
+    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(scene.imagePrompt)}?width=${w}&height=${h}&nologo=true&seed=${scene.seed}`;
     const res = await fetch(url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const blob = await res.blob();
@@ -2218,6 +2235,66 @@ $('vg-images-btn').addEventListener('click', async () => {
   }
   btn.disabled = false;
   btn.textContent = '🖼️ Generate All Images';
+});
+
+// ── Export scenes as JSON for the local Remotion renderer ──
+// Full-res render dimensions from the chosen aspect ratio (even numbers for H.264).
+function vgRenderDims(aspect) {
+  const [w, h] = aspect.split(':').map(Number);
+  let width, height;
+  if (w >= h) { height = 1080; width = Math.round(1080 * w / h); }
+  else { width = 1080; height = Math.round(1080 * h / w); }
+  if (width % 2) width += 1;
+  if (height % 2) height += 1;
+  return { width, height };
+}
+
+$('vg-export-btn').addEventListener('click', () => {
+  if (!vgScenes.length) { showToast('Break your script into scenes first'); return; }
+
+  const aspect = $('vg-aspect').value;
+  const { width, height } = vgRenderDims(aspect);
+  const fps = 30;
+  const sceneDurationInSeconds = parseFloat($('vg-scene-duration').value) || 4;
+  const showCaptions = $('vg-captions').checked;
+
+  const scenes = vgScenes.map((s, i) => {
+    // Reuse the seed from the on-site image (so the local render fetches the SAME
+    // image); fall back to a stable per-scene seed if no image was generated yet.
+    const seed = (typeof s.seed === 'number') ? s.seed : (i + 1) * 1234;
+    const prompt = s.imagePrompt || s.caption || '';
+    const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${width}&height=${height}&nologo=true&seed=${seed}`;
+    return {
+      id: s.id || ('scn_' + i),
+      caption: s.caption || '',
+      imagePrompt: s.imagePrompt || '',
+      narration: s.caption || '',
+      seed,
+      imageUrl
+    };
+  });
+
+  const payload = {
+    title: 'FreeTokens AI Video',
+    source: 'https://freetokensai.pages.dev/',
+    generatedAt: new Date().toISOString(),
+    aspect, width, height, fps,
+    sceneDurationInSeconds,
+    showCaptions,
+    audioUrl: null, // optional: path/URL to a background-music or voiceover track
+    scenes
+  };
+
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'scenes.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  showToast(`✓ Exported ${scenes.length} scenes → scenes.json`);
 });
 
 // ── Live narration preview (Web Speech API — free, browser-native, NOT

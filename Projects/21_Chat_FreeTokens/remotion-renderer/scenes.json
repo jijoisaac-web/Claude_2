@@ -1,0 +1,37 @@
+{
+  "title": "FreeTokens AI Video",
+  "source": "https://freetokensai.pages.dev/",
+  "aspect": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "sceneDurationInSeconds": 4,
+  "showCaptions": true,
+  "audioUrl": null,
+  "scenes": [
+    {
+      "id": "scn_0",
+      "caption": "Every great Short starts with a single idea.",
+      "imagePrompt": "a glowing lightbulb floating over a dark desk, cinematic, volumetric light",
+      "narration": "Every great Short starts with a single idea.",
+      "seed": 1234,
+      "imageUrl": "https://image.pollinations.ai/prompt/a%20glowing%20lightbulb%20floating%20over%20a%20dark%20desk%2C%20cinematic%2C%20volumetric%20light?width=1080&height=1920&nologo=true&seed=1234"
+    },
+    {
+      "id": "scn_1",
+      "caption": "FreeTokens turns that idea into scenes, images, and video.",
+      "imagePrompt": "a futuristic film studio made of light, neon, ultra detailed, cinematic",
+      "narration": "FreeTokens turns that idea into scenes, images, and video.",
+      "seed": 2468,
+      "imageUrl": "https://image.pollinations.ai/prompt/a%20futuristic%20film%20studio%20made%20of%20light%2C%20neon%2C%20ultra%20detailed%2C%20cinematic?width=1080&height=1920&nologo=true&seed=2468"
+    },
+    {
+      "id": "scn_2",
+      "caption": "Render it here, locally, for free.",
+      "imagePrompt": "a rocket launching into a starry sky, triumphant, cinematic lighting",
+      "narration": "Render it here, locally, for free.",
+      "seed": 3702,
+      "imageUrl": "https://image.pollinations.ai/prompt/a%20rocket%20launching%20into%20a%20starry%20sky%2C%20triumphant%2C%20cinematic%20lighting?width=1080&height=1920&nologo=true&seed=3702"
+    }
+  ]
+}

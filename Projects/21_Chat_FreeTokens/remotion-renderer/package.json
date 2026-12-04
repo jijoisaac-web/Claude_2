@@ -1,0 +1,24 @@
+{
+  "name": "freetokens-remotion-renderer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local, open-source video renderer for FreeTokens Studio (https://freetokensai.pages.dev/). Renders scenes.json exported from the site into a high-quality MP4 with Ken Burns motion, fade transitions, captions, and an optional audio track.",
+  "license": "MIT",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render Video out/video.mp4",
+    "upgrade": "remotion upgrade"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.0",
+    "@remotion/transitions": "^4.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "typescript": "^5.4.5"
+  }
+}
