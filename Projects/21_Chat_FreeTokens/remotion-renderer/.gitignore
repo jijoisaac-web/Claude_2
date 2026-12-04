@@ -2,3 +2,6 @@ node_modules/
 out/
 .remotion/
 *.log
+
+# Exported test scene files (scenes.json is the tracked sample)
+scenes.*.json
