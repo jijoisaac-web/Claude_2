@@ -1651,11 +1651,14 @@ async function validateKey(key, provider) {
       if (!res.ok) throw new Error('Invalid Groq key');
       const data = await res.json();
       if (data && Array.isArray(data.data)) {
-        // Groq's /models list mixes chat models with speech models -- Whisper (STT) and
-        // Orpheus / PlayAI (TTS) -- that the chat/completions endpoint cannot use. Several of
-        // those are also terms-gated and 403 with "requires terms acceptance" until an org admin
-        // accepts them, so they must be kept out of the chat dropdown entirely.
-        const NON_CHAT_RE = /whisper|orpheus|(^|[-/])tts|playai/i;
+        // Groq's /models list mixes general chat models with ones the chat/completions
+        // streaming flow can't use:
+        //   - speech models: Whisper (STT), Orpheus / PlayAI (TTS)
+        //   - text-classification / safety models: Llama Guard, Llama Prompt Guard
+        //     (these reject stream:true with "text classification models do not support streaming")
+        // Several speech models are also terms-gated (403 "requires terms acceptance").
+        // Keep all of these out of the chat dropdown entirely.
+        const NON_CHAT_RE = /whisper|orpheus|(^|[-/])tts|playai|guard/i;
         const groqFree = data.data
           .filter(m => m.active !== false && !NON_CHAT_RE.test(m.id))
           .map(m => ({
