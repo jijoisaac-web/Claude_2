@@ -26,32 +26,36 @@ FreeTokens Studio turns free token quotas into production-ready content:
 FreeTokens Studio connects directly to three leading providers with 100% free developer tiers:
 
 ### 1. OpenRouter (20+ Community Models & Auto-Router)
-- **Free Quota**: All `:free` models + auto router (`openrouter/free`) are completely $0.
+- **Free Quota**: All `:free` models are completely $0.
 - **Get Free Key**: [https://openrouter.ai/keys](https://openrouter.ai/keys)
-- **Notable Models**: `openrouter/free` (Auto-load balanced), DeepSeek R1, Llama 3.3 70B, Google Gemma 4.
+- **Notable Models**: `nvidia/nemotron-3.5-lightning:free` (1M context), `thinkingmachines/inkling-small:free`, `inclusionai/ling-3.0-flash-vl:free`, Nex-N2.5 Pro.
+- The Studio **fetches the live `:free` model list** from OpenRouter on key validation; the built-in list is only a fallback.
 
 ### 2. Groq Cloud (Ultra-Fast Inference)
 - **Free Quota**: Free rate-limited tier on Groq's custom LPU hardware (>500-750 tokens/sec).
 - **Get Free Key**: [https://console.groq.com/keys](https://console.groq.com/keys)
-- **Notable Models**: `llama-3.3-70b-versatile`, `deepseek-r1-distill-llama-70b`, `llama-3.1-8b-instant`.
+- **Notable Models**: `openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.6-27b`.
+- The Studio **fetches Groq's live model list** on key validation; the built-in list is only a fallback.
 
 ### 3. Google Gemini (1M – 2M Context Window)
 - **Free Quota**: 15 requests/min, 1,000,000 tokens/min, 1,500 requests/day completely free on Google AI Studio.
 - **Get Free Key**: [https://aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)
-- **Notable Models**: `gemini-2.0-flash`, `gemini-1.5-pro` (Ideal for splitting massive transcripts in Shorts Splitter).
+- **Notable Models**: `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gemini-2.5-pro` (ideal for splitting massive transcripts in Shorts Splitter).
 
 ---
 
 ## 🆓 Free Models Matrix
 
+> Free-tier model availability changes often. The Studio prefers a **live model fetch** from each provider; the models below reflect the current built-in defaults.
+
 | Provider | Model | Context Window | Best Use Case in Studio |
 | :--- | :--- | :--- | :--- |
-| **Groq** | `llama-3.3-70b-versatile` | 128k | Blazing-fast Short creation & hook generation |
-| **Groq** | `deepseek-r1-distill-llama-70b` | 128k | High-reasoning content calendar & SEO logic |
-| **Google** | `gemini-2.0-flash` | 1,000k | Massive transcripts & multi-hour podcast splitting |
-| **Google** | `gemini-1.5-pro` | 2,000k | Giant 2M context deep-dive masterclass scripts |
-| **OpenRouter** | `openrouter/free` | 200k | Auto-routes to active free models with zero downtime |
-| **OpenRouter** | `deepseek/deepseek-r1:free` | 164k | SOTA reasoning with collapsible `<think>` accordions |
+| **Groq** | `openai/gpt-oss-120b` | 128k | Blazing-fast Short creation & hook generation |
+| **Groq** | `qwen/qwen3.6-27b` | 128k | High-reasoning content calendar & SEO logic |
+| **Google** | `gemini-2.5-flash` | 1,048k | Massive transcripts & multi-hour podcast splitting |
+| **Google** | `gemini-2.5-pro` | 2,097k | Giant 2M context deep-dive masterclass scripts |
+| **OpenRouter** | `nvidia/nemotron-3.5-lightning:free` | 1,000k | 1M-context splitting with zero cost |
+| **OpenRouter** | `thinkingmachines/inkling-small:free` | 1,048k | SOTA reasoning with collapsible `<think>` accordions |
 
 ---
 

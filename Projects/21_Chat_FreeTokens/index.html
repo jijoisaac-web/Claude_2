@@ -1425,8 +1425,9 @@ const PROVIDERS = {
     fetchedModels: null,
     // NOTE: fallback only -- gemini-1.5-pro/flash were retired Sept 2025, and gemini-2.0-*
     // has been superseded by the 2.5/3.x lines. Google deprecates fast (see
-    // ai.google.dev/gemini-api/docs/deprecations) -- prefer wiring up a live fetch here too,
-    // the same way fetchOpenRouterPublicModels() and validateKey('groq') already do.
+    // ai.google.dev/gemini-api/docs/deprecations), so prefer the live list: validateKey('gemini')
+    // fetches the current models from the native /v1beta/models endpoint on key save/switch
+    // and overwrites this list, the same way validateKey('groq') and fetchOpenRouterPublicModels() do.
     defaultModels: [
       { id: 'gemini-2.5-flash',                 name: 'Gemini 2.5 Flash (Google)',            ctx: 1048576, bestFor: 'High Speed' },
       { id: 'gemini-2.5-flash-lite',            name: 'Gemini 2.5 Flash Lite (Google)',       ctx: 1048576, bestFor: 'Fast & Efficient' },
@@ -1573,6 +1574,18 @@ function updateModelMeta() {
 
 $('model-select').addEventListener('change', updateModelMeta);
 
+// Some models cap max output far below their context window (e.g. certain Groq models
+// reject max_tokens > 512). When the live fetch gives us the model's output limit (maxOut),
+// clamp our requested max_tokens to it; otherwise send the desired value unchanged.
+function clampMaxTokens(desired) {
+  const prov = PROVIDERS[currentProvider];
+  const id = $('model-select').value;
+  const all = [...(prov.fetchedModels || []), ...(prov.defaultModels || [])];
+  const found = all.find(m => m.id === id);
+  const cap = found && found.maxOut;
+  return (cap && cap > 0) ? Math.min(desired, cap) : desired;
+}
+
 $('provider-select').addEventListener('change', e => {
   currentProvider = e.target.value;
   localStorage.setItem('active_provider', currentProvider);
@@ -1638,9 +1651,17 @@ async function validateKey(key, provider) {
       if (!res.ok) throw new Error('Invalid Groq key');
       const data = await res.json();
       if (data && Array.isArray(data.data)) {
-        const groqFree = data.data.filter(m => !m.id.includes('whisper')).map(m => ({
-          id: m.id, name: `${m.id} (Groq)`, ctx: m.context_window || 128000, bestFor: 'Groq LPU'
-        }));
+        // Groq's /models list mixes chat models with speech models -- Whisper (STT) and
+        // Orpheus / PlayAI (TTS) -- that the chat/completions endpoint cannot use. Several of
+        // those are also terms-gated and 403 with "requires terms acceptance" until an org admin
+        // accepts them, so they must be kept out of the chat dropdown entirely.
+        const NON_CHAT_RE = /whisper|orpheus|(^|[-/])tts|playai/i;
+        const groqFree = data.data
+          .filter(m => m.active !== false && !NON_CHAT_RE.test(m.id))
+          .map(m => ({
+            id: m.id, name: `${m.id} (Groq)`, ctx: m.context_window || 128000,
+            maxOut: m.max_completion_tokens || null, bestFor: 'Groq LPU'
+          }));
         if (groqFree.length) PROVIDERS.groq.fetchedModels = groqFree;
         populateModelsForProvider('groq');
       }
@@ -1675,6 +1696,7 @@ async function validateKey(key, provider) {
             id: m.name.replace(/^models\//, ''),
             name: (m.displayName || m.name.replace(/^models\//, '')) + ' (Google)',
             ctx: m.inputTokenLimit || 1048576,
+            maxOut: m.outputTokenLimit || null,
             bestFor: m.description ? m.description.slice(0, 40) : 'Gemini'
           }));
         if (chatModels.length) {
@@ -1704,6 +1726,7 @@ async function fetchOpenRouterPublicModels() {
       id: m.id,
       name: m.name || m.id,
       ctx: m.context_length || 131072,
+      maxOut: (m.top_provider && m.top_provider.max_completion_tokens) || null,
       bestFor: m.id.split('/')[0] || 'Free'
     })).sort((a, b) => a.name.localeCompare(b.name));
 
@@ -1749,7 +1772,7 @@ async function runStreamRequest(promptText, outputElemId, actionBtnId) {
   const body = {
     model,
     stream: true,
-    max_tokens: 3200,
+    max_tokens: clampMaxTokens(3200),
     temperature: 0.7,
     messages: [
       {
@@ -2055,7 +2078,7 @@ async function callAIJson(promptText, systemPrompt) {
     body: JSON.stringify({
       model,
       stream: false,
-      max_tokens: 2048,
+      max_tokens: clampMaxTokens(2048),
       temperature: 0.6,
       messages: [
         { role: 'system', content: systemPrompt },
@@ -2533,7 +2556,7 @@ async function sendChat() {
   const body = {
     model,
     stream: true,
-    max_tokens: 2048,
+    max_tokens: clampMaxTokens(2048),
     temperature: 0.7,
     messages: [
       { role: 'system', content: 'You are an expert AI video production assistant. Help the creator brainstorm, write, critique, and polish their YouTube and Reels content. When files or images are attached, analyze them directly and reference specifics from them in your answer.' },
