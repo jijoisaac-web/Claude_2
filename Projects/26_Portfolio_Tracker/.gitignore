@@ -3,3 +3,7 @@ node_modules/
 .dev.vars
 *.key.json
 service-account*.json
+# Any JSON (service-account keys etc.) except npm manifests
+*.json
+!package.json
+!package-lock.json

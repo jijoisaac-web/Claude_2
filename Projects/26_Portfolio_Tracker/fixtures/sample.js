@@ -36,7 +36,8 @@ export function sampleSheets(today = new Date()) {
   // Equity
   const equity = [['BROKER', 'Ticker', 'Quantity', 'Avg Price', 'Invested', 'LTP', 'Current', 'Dividend', 'PROFIT', 'PROFIT %', 'Brokerage', 'Final P/L', 'ROE', 'Years', 'CAGR', 'Sector', 'Market Cap']];
   const stocks = [
-    ['ALPHA BANK', 'NSE:ALPHABK', 1500, 750, 862, 'Large Cap'],
+    ['ALPHA BANK', 'NSE:ALPHABK', 1500, 750, 862, 'LargeCap'],
+    ['US STOCK', 'NYSE:USSTK', 144, 45, 355, ''],
     ['BETA PHARMA', 'NSE:BETAPH', 675, 416, 377, 'Small Cap'],
     ['GAMMA AUTO', 'NSE:GAMAUTO', 120, 2100, 2460, 'Mid Cap'],
     ['DELTA IT', 'NSE:DELTAIT', 300, 1450, 1612, 'Large Cap'],
@@ -77,23 +78,19 @@ export function sampleSheets(today = new Date()) {
     mf.push([ddmmyyyy(d), 'MUTF_IN:X', name.split(' ')[0], 'DIRECT ', name, nav, '', 0, invested, invested, units, value, pnl, typeof pnl === 'number' ? pnl / invested : '#N/A', avgNav, days, years, cagr, ltcg, 1 - ltcg, ltcg ? tax : 0, ltcg ? 0 : tax, tax]);
   }
   mf.push(['', '', '', '', '', '', '', '', '', 7930000, '', 9999999]);
+  mf.push([], ['Start Date', 'Google Ticker', 'FundHouse', 'Plan ', 'Name', 'NAV', 'Months', 'SIP', 'Lumpsum', 'Investment', 'Units', 'Evaluation', 'Profit/Loss', 'Return(%)', 'Avg NAV', 'Days HOLD', 'Years', 'CAGR']);
+  mf.push(['22/12/2021', '', 'PUBLIC MUTUAL(ALEX)', 'PRS', '01234567 SAMPLE PRS GROWTH FUND', 0.61, 0, 250, 0, 17500, 43575, 26611, 9111, 0.52, 0.40, 1809, 4.96, 0.088]);
+  mf.push(['09/12/2021', '', 'PUBLIC MUTUAL(SAM)', 'PRS', '07654321 SAMPLE PRS GROWTH FUND', 0.61, 0, 250, 0, 17500, 43202, 26384, 8884, 0.51, 0.41, 1822, 4.99, 0.086]);
+  mf.push(['', '', '', '', '', '', '', '', '', 35000, '', 52995, 17995, 0.51]); // MYR totals
+  mf.push(['', '', '', '', '', '', '', '', '', 777000, '', 1176500, 399500]); // INR totals -> rate ~22.2
   mf.push([], ['Start Date', 'Google Ticker', 'FundHouse', 'Plan ', 'Name', 'NAV', 'Months', 'SIP', 'Lumpsum', 'Investment', 'Units', 'Evaluation']);
-  mf.push(['22/12/2021', '', 'PRS FUND', 'PRS', 'Other currency fund', 0.61, 0, 250, 0, 17500, 43575, 26611]);
+  mf.push(['22/12/2021', '', 'KWSP', 'EPF', 'KWSP - Alex Sample | Malaysia EPF', 0, 0, '', 0, 27500, 0, 27500]);
+  mf.push(['', '', '', '', '', '', '', '', '', 27500, '', 27500]);
+  mf.push(['', '', '', '', '', '', '', '', '', 610500, '', 610500]);
 
-  // TRacker
-  const tracker = [['Stock Name', 'NSE Symbol', 'CMP', 'Buy Low', 'Buy High', 'Bull Case', 'Base Case', 'Bear Case', 'P/E', 'Growth', 'Status', 'Upside', 'ROCE', 'ALERT']];
-  for (const [n, s, cmp, bl, bh, bull, b, bear, pe, g] of [
-    ['Kappa Electronics', 'KAPPA', 2747, 2200, 2500, 4000, 3200, 1800, 70, 5],
-    ['Lambda Tech', 'LAMBDA', 1480, 1400, 1550, 2200, 1800, 1200, 26, 5],
-    ['Mu Power', 'MUPWR', 248, 250, 280, 450, 350, 200, 10, 4],
-    ['Nu Finance', 'NUFIN', 612, 520, 560, 900, 720, 450, 18, 3],
-    ['Xi Retail', 'XIRET', 185, 200, 230, 340, 280, 190, 33, 4],
-  ]) tracker.push([n, s, cmp, bl, bh, bull, b, bear, pe, g, '', b / cmp - 1, '', '']);
-
-  // BankDataINR / MYR_Track
+  // BankDataINR
   const cats = [['Groceries', 9000], ['UPI', 12000], ['Medical', 3000], ['Utilities', 4500], ['Brokerage', 60], ['Dining', 5000], ['Savings', 50000]];
   const inr = [['Date', 'Description', 'Category', 'Account', 'Debit', 'Credit', 'Month', 'Week', 'Closing Balance', 'Net Change']];
-  const myr = [['Month', 'Date', 'Description', 'Category', 'Account', 'Debit', 'Credit', 'Net']];
   for (let m = 8; m >= 0; m--) {
     const d0 = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() - m, 1));
     inr.push([ddmmyyyy(new Date(d0.getTime() + 86400000)), 'NEFT SALARY', 'Salary', 'HDFC', 0, 180000, '', '', '', 180000]);
@@ -107,12 +104,7 @@ export function sampleSheets(today = new Date()) {
         inr.push([ddmmyyyy(day), `${c.toUpperCase()} TXN`, c, 'HDFC', v, 0, '', '', '', -v]);
       }
     }
-    myr.push(['', ddmmyyyy(new Date(d0.getTime() + 86400000)), 'Salary', 'Salary', 'Maybank', 0, 14000, 14000]);
-    for (const [c, amt] of [['Rent', 3200], ['Groceries', 1200], ['Dining', 600], ['Transport', 400]]) {
-      const v = Math.round(amt * (0.8 + r() * 0.4));
-      myr.push(['', ddmmyyyy(new Date(d0.getTime() + 10 * 86400000)), c, c, 'Maybank', v, 0, -v]);
-    }
   }
 
-  return { History_Log_2: history, Equity: equity, MutualFund: mf, TRacker: tracker, BankDataINR: inr, MYR_Track: myr };
+  return { History_Log_2: history, Equity: equity, MutualFund: mf, BankDataINR: inr };
 }

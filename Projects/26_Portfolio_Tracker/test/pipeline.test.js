@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { num, parseDate, parseNetWorthHistory, parseEquity, parseMutualFundLots, parseWatchlist, parseTransactions } from '../src/parse.js';
-import { netWorthInsights, equityInsights, mutualFundInsights, watchlistInsights, spendingInsights, buildMessages } from '../src/insights.js';
+import { num, parseDate, parseNetWorthHistory, parseEquity, parseMutualFundTab, parseTransactions } from '../src/parse.js';
+import { netWorthInsights, equityInsights, mutualFundInsights, retirementInsights, spendingInsights, buildMessages } from '../src/insights.js';
 import { sampleSheets } from '../fixtures/sample.js';
 
 test('num handles sheet formats', () => {
@@ -24,7 +24,11 @@ test('parseDate handles sheet formats', () => {
 
 test('full pipeline on sample data', () => {
   const s = sampleSheets(new Date('2026-12-05T00:00:00Z'));
+  const glitchy = s.History_Log_2.map((r) => [...r]);
+  glitchy[50][0] = glitchy[50][0] * 0.2; // one bad day
+  assert.equal(parseNetWorthHistory(glitchy).glitches.length, 1, 'one-day glitch dropped');
   const hist = parseNetWorthHistory(s.History_Log_2);
+  assert.equal(hist.glitches.length, 0);
   assert.ok(hist.points.length > 400);
   assert.equal(hist.points.at(-1).date, '2026-12-05');
   const nw = netWorthInsights(hist);
@@ -33,27 +37,46 @@ test('full pipeline on sample data', () => {
   assert.ok(Math.abs(nw.allocation.reduce((a, x) => a + x.share, 0) - 1) < 0.01);
 
   const eqRows = parseEquity(s.Equity);
-  assert.equal(eqRows.length, 6, 'zero-qty and totals rows are skipped');
+  assert.equal(eqRows.length, 6, 'zero-qty, totals and foreign-currency rows are skipped');
+  assert.equal(eqRows[0].mcap, 'Large Cap', 'LargeCap normalised');
   assert.equal(eqRows[0].ticker, 'ALPHABK');
   const eq = equityInsights(eqRows);
 
-  const lots = parseMutualFundLots(s.MF_History);
-  assert.equal(lots.length, 20);
-  assert.ok(lots[0].date && lots[0].invested > 1000, 'date and invested columns disambiguated');
-  const mf = mutualFundInsights(lots);
-  assert.equal(mf.soonLtcg.length, 5);
+  const tab = parseMutualFundTab(s.MutualFund);
+  const funds = tab.funds;
+  assert.equal(funds.length, 7, 'INR fund block parsed up to its totals row');
+  assert.ok(funds.every((f) => f.kind === 'MF' && f.currency === 'INR' && f.category && f.short));
+  const missing = funds.find((f) => f.priceMissing);
+  assert.ok(missing && missing.value === missing.invested, 'missing NAV valued at cost');
+  const mf = mutualFundInsights(funds, { hurdle: 0.07 });
+  assert.deepEqual(mf.missingPrices, [missing.short]);
+  assert.ok(mf.estTax > 0);
+  assert.equal(mf.soonLtcg.length, 1);
+  assert.ok(mf.funds.every((f) => f.verdict && Array.isArray(f.notes) && f.notes.length > 0), 'every fund gets a verdict and notes');
+  assert.ok(mf.categories.length >= 4 && mf.houses.length >= 4);
 
-  const wl = watchlistInsights(parseWatchlist(s.TRacker));
-  assert.equal(wl.items.find((w) => w.symbol === 'LAMBDA').zone, 'In buy zone');
-  assert.equal(wl.items.find((w) => w.symbol === 'MUPWR').zone, 'Below buy zone');
-  assert.equal(wl.items.find((w) => w.symbol === 'XIRET').zone, 'At/below bear case');
+  // PRS and EPF blocks (MYR) are listed separately, converted at the sheet's own rate
+  assert.equal(tab.retirement.length, 3);
+  const prs = tab.retirement.filter((r) => r.kind === 'PRS');
+  assert.equal(prs.length, 2);
+  assert.deepEqual(prs.map((p) => p.holder), ['Alex', 'Sam']);
+  assert.ok(Math.abs(prs[0].fx - 1176500 / 52995) < 1e-9 && prs[0].currency === 'MYR');
+  const epf = tab.retirement.find((r) => r.kind === 'EPF');
+  assert.equal(epf.holder, 'Alex Sample');
+  assert.ok(Math.abs(epf.valueINR - 610500) < 1);
+  const ret = retirementInsights(tab.retirement);
+  assert.ok(ret.totalINR > 1_700_000 && ret.prs.value === 52995 && ret.epf.value === 27500);
 
-  const tx = [...parseTransactions(s.BankDataINR, 'INR'), ...parseTransactions(s.MYR_Track, 'MYR')];
+  const tx = parseTransactions(s.BankDataINR);
+  assert.ok(tx.every((t) => t.description), 'descriptions kept');
   const sp = spendingInsights(tx);
   assert.ok(sp.INR.months.length >= 8);
-  assert.ok(sp.MYR.months.length >= 8);
+  assert.deepEqual(Object.keys(sp), ['INR']);
+  assert.equal(sp.INR.transactions.length, tx.length);
+  assert.ok(sp.INR.transactions[0].date >= sp.INR.transactions.at(-1).date, 'newest first');
+  assert.equal(sp.INR.months.at(-1).partial, true, 'month with data only to the 5th is partial');
 
-  const msgs = buildMessages({ netWorth: nw, equity: eq, mf, watchlist: wl, spending: sp }, ['Savings']);
+  const msgs = buildMessages({ netWorth: nw, equity: eq, mf, retirement: ret, spending: sp }, ['Savings']);
   assert.ok(msgs.length >= 5);
   for (const m of msgs) assert.ok(['warning', 'positive', 'info'].includes(m.level));
 });

@@ -94,23 +94,31 @@ export function lineChart(el, data, { format, label = 'Value' } = {}) {
 }
 
 /** Horizontal bars. items: [{label, value, tip?}]. diverging=true colours by sign around a zero baseline. */
-export function hBars(el, items, { format, diverging = false, color = 'var(--s1)', labelWidth = 130 } = {}) {
+export function hBars(el, items, { format, diverging = false, color = 'var(--s1)', labelWidth = 130, onClick, refLine } = {}) {
   if (!items.length) { el.innerHTML = '<div class="empty">No data</div>'; return; }
   const rowH = 26;
-  const { svg, width, show, hide } = setup(el, items.length * rowH + 8);
+  const top = refLine ? 18 : 0; // room for the reference-line label
+  const { svg, width, show, hide } = setup(el, top + items.length * rowH + 8);
   const valueW = 78;
   const x0 = labelWidth, x1 = width - valueW;
   const vals = items.map((i) => i.value);
-  const min = Math.min(0, ...vals), max = Math.max(0, ...vals);
+  const refVals = refLine ? [refLine.value] : [];
+  const min = Math.min(0, ...vals, ...refVals), max = Math.max(0, ...vals, ...refVals);
   const span = max - min || 1;
   const sx = (v) => x0 + ((v - min) / span) * (x1 - x0);
   const zero = sx(0);
-  svgEl('line', { class: 'baseline', x1: zero, x2: zero, y1: 0, y2: items.length * rowH }, svg);
+  svgEl('line', { class: 'baseline', x1: zero, x2: zero, y1: top, y2: top + items.length * rowH }, svg);
+  if (refLine) {
+    const rx = sx(refLine.value);
+    svgEl('line', { x1: rx, x2: rx, y1: top - 4, y2: top + items.length * rowH, stroke: 'var(--text-secondary)', 'stroke-width': 1 }, svg);
+    svgEl('text', { x: rx, y: 11, 'text-anchor': 'middle', class: 'label-strong' }, svg).textContent = refLine.label;
+  }
 
   items.forEach((it, idx) => {
-    const yMid = idx * rowH + rowH / 2;
+    const yMid = top + idx * rowH + rowH / 2;
     const lbl = svgEl('text', { x: 0, y: yMid + 4 }, svg);
-    lbl.textContent = it.label.length > 18 ? it.label.slice(0, 17) + '…' : it.label;
+    const maxChars = Math.floor((labelWidth - 8) / 6.2);
+    lbl.textContent = it.label.length > maxChars ? it.label.slice(0, maxChars - 1) + '…' : it.label;
     const a = sx(Math.min(0, it.value)), b = sx(Math.max(0, it.value));
     const fill = diverging ? (it.value >= 0 ? 'var(--div-pos)' : 'var(--div-neg)') : it.color || color;
     const w = Math.max(b - a, 1);
@@ -121,7 +129,8 @@ export function hBars(el, items, { format, diverging = false, color = 'var(--s1)
     t.textContent = format(it.value, true);
     // Keep negative labels from colliding with the category label column
     if (it.value < 0 && vx - 60 < x0) { t.setAttribute('x', b + 6); t.setAttribute('text-anchor', 'start'); }
-    const hit = svgEl('rect', { x: 0, y: idx * rowH, width, height: rowH, fill: 'transparent' }, svg);
+    const hit = svgEl('rect', { x: 0, y: top + idx * rowH, width, height: rowH, fill: 'transparent', style: onClick ? 'cursor:pointer' : '' }, svg);
+    if (onClick) hit.addEventListener('click', () => onClick(it));
     hit.addEventListener('pointermove', (ev) => {
       const r = el.getBoundingClientRect();
       show(it.tip || `<div class="t-title">${esc(it.label)}</div><div class="t-value">${esc(format(it.value))}</div>`, ev.clientX - r.left, ev.clientY - r.top);
@@ -177,6 +186,8 @@ export function columns(el, items, { format, onClick } = {}) {
   const slot = iw / items.length;
   const bw = Math.min(28, slot - 4);
   const anyActive = items.some((i) => i.active);
+  const activeIdx = items.findIndex((i) => i.active);
+  const labelEvery = Math.max(1, Math.ceil(48 / slot)); // ~48px per "Oct 26" label
   items.forEach((it, i) => {
     const cx = m.l + slot * i + slot / 2;
     const top = y(it.value);
@@ -185,7 +196,8 @@ export function columns(el, items, { format, onClick } = {}) {
     const xL = cx - bw / 2;
     const d = h > 0 ? `M${xL},${m.t + ih} V${top + r} Q${xL},${top} ${xL + r},${top} H${xL + bw - r} Q${xL + bw},${top} ${xL + bw},${top + r} V${m.t + ih} Z` : '';
     svgEl('path', { d, fill: 'var(--s1)', opacity: anyActive && !it.active ? 0.35 : 1 }, svg);
-    if (items.length <= 14 || i % 2 === 0) {
+    // Always label the selected column; skip regular labels that would collide with it.
+    if (it.active || (i % labelEvery === 0 && (activeIdx < 0 || Math.abs(i - activeIdx) >= labelEvery))) {
       svgEl('text', { x: cx, y: height - 6, 'text-anchor': 'middle', class: it.active ? 'label-strong' : '' }, svg).textContent = it.label;
     }
     const hit = svgEl('rect', { x: m.l + slot * i, y: m.t, width: slot, height: ih, fill: 'transparent', style: onClick ? 'cursor:pointer' : '' }, svg);

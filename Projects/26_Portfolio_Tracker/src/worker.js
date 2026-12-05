@@ -1,7 +1,7 @@
 import { verifyAccess, AuthError } from './access.js';
 import { batchGet } from './google.js';
-import { parseNetWorthHistory, parseEquity, parseMutualFunds, parseWatchlist, parseTransactions } from './parse.js';
-import { netWorthInsights, equityInsights, mutualFundInsights, watchlistInsights, spendingInsights, buildMessages } from './insights.js';
+import { parseNetWorthHistory, parseEquity, parseMutualFundTab, parseTransactions } from './parse.js';
+import { netWorthInsights, equityInsights, mutualFundInsights, retirementInsights, spendingInsights, buildMessages } from './insights.js';
 import { sampleSheets } from '../fixtures/sample.js';
 
 // Tabs read from the Finance sheet. Bank tabs are limited to their transaction columns so the
@@ -10,9 +10,7 @@ const RANGES = {
   History_Log_2: 'History_Log_2!A1:Z',
   Equity: 'Equity!A1:Z',
   MutualFund: 'MutualFund!A1:Z',
-  TRacker: 'TRacker!A1:Z',
   BankDataINR: 'BankDataINR!A1:J',
-  MYR_Track: 'MYR_Track!A1:H',
 };
 
 let memo = null; // { at, payload } per isolate
@@ -42,31 +40,30 @@ async function buildPayload(env) {
   const get = (n) => sheets[n] || [];
 
   const history = parseNetWorthHistory(get('History_Log_2'));
+  if (history.glitches.length) warnings.push(`Ignored ${history.glitches.length} glitchy snapshot(s) in History_Log_2 (${history.glitches.join(', ')}): the total was far off both neighbouring days.`);
   const netWorth = netWorthInsights(history);
   const equity = equityInsights(parseEquity(get('Equity')));
-  const mf = mutualFundInsights(parseMutualFunds(get('MutualFund')));
-  const watchlist = watchlistInsights(parseWatchlist(get('TRacker')));
-  const spending = spendingInsights([
-    ...parseTransactions(get('BankDataINR'), 'INR'),
-    ...parseTransactions(get('MYR_Track'), 'MYR'),
-  ]);
+  const mfTab = parseMutualFundTab(get('MutualFund'));
+  const mf = mutualFundInsights(mfTab.funds, { hurdle: Number(env.MF_HURDLE_RATE || 0.07) });
+  const retirement = retirementInsights(mfTab.retirement);
+  const spending = spendingInsights(parseTransactions(get('BankDataINR'), 'INR'));
   const defaultExcluded = (env.DEFAULT_EXCLUDED_CATEGORIES || '').split(',').map((s) => s.trim()).filter(Boolean);
 
   for (const [label, ok] of [
     ['net-worth history (History_Log_2)', !!netWorth],
     ['equity holdings (Equity)', !!equity],
     ['mutual funds (MutualFund)', !!mf],
-    ['watchlist (TRacker)', watchlist.items.length > 0],
+    ['bank transactions (BankDataINR)', !!spending.INR],
   ]) if (!ok) warnings.push(`No data parsed for ${label}.`);
 
   return {
     generatedAt: new Date().toISOString(),
     warnings,
-    messages: buildMessages({ netWorth, equity, mf, watchlist, spending }, defaultExcluded),
+    messages: buildMessages({ netWorth, equity, mf, retirement, spending }, defaultExcluded),
     netWorth,
     equity,
     mutualFunds: mf,
-    watchlist,
+    retirement,
     spending,
     defaultExcludedCategories: defaultExcluded,
   };
@@ -104,8 +101,10 @@ export default {
       if (url.pathname === '/api/debug/headers') {
         const tab = url.searchParams.get('tab');
         if (tab && env.MOCK_DATA !== 'true') {
-          const rows = Number(url.searchParams.get('rows') || 60);
-          const data = await batchGet(env, [`'${tab.replace(/'/g, "''")}'!A1:Z${rows}`]);
+          // Only the tabs the dashboard reads, so this route can't expose other tabs.
+          if (!Object.hasOwn(RANGES, tab)) return json({ error: `tab must be one of: ${Object.keys(RANGES).join(', ')}` }, 400);
+          const rows = Math.min(Math.max(Number(url.searchParams.get('rows')) || 60, 1), 1000);
+          const data = await batchGet(env, [`'${tab}'!A1:Z${rows}`]);
           return json({ tab, rows: Object.values(data)[0] || [] });
         }
         const { sheets, warnings } = await loadSheets(env);

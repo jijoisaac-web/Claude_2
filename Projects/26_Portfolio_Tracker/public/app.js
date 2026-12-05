@@ -2,7 +2,7 @@ import { lineChart, hBars, segBar, columns, esc } from './charts.js';
 
 const $ = (id) => document.getElementById(id);
 let DATA = null;
-const state = { range: '1Y', currency: 'INR', month: null };
+const state = { range: '1Y', currency: 'INR', month: null, txCategory: '', txSearch: '' };
 
 // ---------- formatting ----------
 
@@ -133,50 +133,110 @@ function renderEquity() {
 function renderMF() {
   const mf = DATA.mutualFunds;
   if (!mf) { $('mf-tiles').innerHTML = '<div class="empty">No mutual fund data</div>'; return; }
+  $('mf-hurdle').textContent = pctPlain(mf.hurdle, 0);
+  const priced = (f) => !f.priceMissing;
   $('mf-tiles').innerHTML = [
-    tile('Current value', inr(mf.value, true)),
+    tile('Current value', inr(mf.value, true), `${mf.count} funds${mf.missingPrices.length ? ` · ${mf.missingPrices.length} at cost` : ''}`, 'muted'),
     tile('Invested', inr(mf.invested, true)),
     tile('Unrealised gain', `<span class="${cls(mf.pnl)}">${inr(mf.pnl, true)}</span>`, pct(mf.pnlPct), cls(mf.pnl)),
-    tile('Annualised (lot-weighted)', mf.weightedCagr === null ? '–' : pctPlain(mf.weightedCagr)),
-    tile('Long-term (LTCG) value', inr(mf.ltcgValue, true), `Gain ${inr(mf.ltcgGain, true)}`, 'muted'),
-    tile('Short-term value', inr(mf.stcgValue, true)),
+    tile('Annualised (value-weighted)', mf.weightedCagr === null ? '–' : `<span class="${mf.weightedCagr < mf.hurdle ? 'down' : 'up'}">${pctPlain(mf.weightedCagr)}</span>`, `FD hurdle ${pctPlain(mf.hurdle, 0)}`, 'muted'),
+    tile('Funds below FD', `${mf.belowHurdle.length} of ${mf.count}`, 'held 1+ year', 'muted'),
+    tile('Tax if redeemed today', inr(mf.estTax, true), `LT value ${inr(mf.ltcgValue, true)}`, 'muted'),
   ].join('');
-  hBars($('mf-chart'), mf.funds.map((f) => ({
-    label: f.fund,
-    value: f.value,
-    tip: `<div class="t-title">${esc(f.fund)}</div><div class="t-value">${esc(inr(f.value))} · ${esc(pctPlain(f.share))} of MF</div><div>Gain ${esc(inr(f.pnl))} (${esc(pct(f.pnlPct))})</div>`,
-  })), { format: inr, labelWidth: 170 });
+
+  // CAGR by fund against the FD hurdle
+  const withCagr = mf.funds.filter((f) => f.cagr !== null).sort((a, b) => b.cagr - a.cagr);
+  hBars($('mf-cagr'), withCagr.map((f) => ({
+    label: f.short,
+    value: f.cagr,
+    tip: `<div class="t-title">${esc(f.short)}</div><div class="t-value">${esc(pctPlain(f.cagr))} a year</div><div>${esc(f.verdict.label)} · held ${esc(((f.days || 0) / 365).toFixed(1))}y</div>`,
+  })), { format: (v) => pctPlain(v), diverging: true, labelWidth: 170, refLine: { value: mf.hurdle, label: `FD ${pctPlain(mf.hurdle, 0)}` } });
+
+  // Category split (part-to-whole) and fund-house split
+  const catItems = foldOther(mf.categories.map((c) => ({ ...c, change30d: null })), 6).map((c, i) => ({ label: c.name, value: c.value, share: c.share, color: c.name === 'Other' ? 'var(--other)' : `var(${SLOTS[i]})`, ink: INK[SLOTS[i]], n: c.funds ? c.funds.length : c.members?.length }));
+  segBar($('mf-cat'), catItems, { format: inr });
+  $('mf-cat-legend').innerHTML = catItems.map((c) => `<span class="item"><span class="sw" style="background:${c.color}"></span>${esc(c.label)} <span class="val">${pctPlain(c.share, 0)} · ${c.n} fund${c.n === 1 ? '' : 's'}</span></span>`).join('');
+  hBars($('mf-house'), mf.houses.map((hh) => ({ label: hh.name, value: hh.value, tip: `<div class="t-title">${esc(hh.name)}</div><div class="t-value">${esc(inr(hh.value))} · ${esc(pctPlain(hh.share))}</div><div>${esc(hh.funds.join(', '))}</div>` })), { format: (v, c) => inr(v, true), labelWidth: 120 });
+
+  // One card per fund
+  const NOTE = { warning: 'warning', positive: 'positive', info: 'info' };
+  $('mf-cards').innerHTML = mf.funds.map((f) => {
+    const metrics = [
+      ['Invested', inr(f.invested)],
+      ['Avg cost → NAV', f.avgNav && f.nav ? `${f.avgNav.toFixed(2)} → ${f.nav.toFixed(2)}` : '–'],
+      ['Annualised (CAGR)', f.cagr === null ? '–' : pctPlain(f.cagr)],
+      ['Post-tax CAGR', f.postTaxCagr === null ? '–' : pctPlain(f.postTaxCagr)],
+      ['Held', f.days === null ? '–' : `${((f.days || 0) / 365).toFixed(1)} years (since ${f.date || '–'})`],
+      ['Tax if redeemed', inr(f.estTax)],
+      ['Share of MF', pctPlain(f.share)],
+    ];
+    return `<article class="fund-card">
+      <div class="fc-head">
+        <div>
+          <div class="fc-name" title="${esc(f.fund)}">${esc(f.short)}</div>
+          <div class="chips" style="margin-top:6px">
+            <span class="chip">${esc(f.category)}</span><span class="chip">${esc(f.house)}</span>
+            <span class="chip">${f.ltcg ? 'Long-term' : 'Short-term'}</span>${f.sip ? '<span class="chip">SIP</span>' : ''}
+          </div>
+        </div>
+        <span class="badge ${f.verdict.level}"><span class="dot"></span>${esc(f.verdict.label)}</span>
+      </div>
+      <div class="fc-value">
+        <span class="big">${inr(f.value)}</span>
+        ${priced(f) ? `<span class="${cls(f.pnl)}">${f.pnl >= 0 ? '+' : '−'}${inr(Math.abs(f.pnl))} (${pct(f.pnlPct)})</span>` : '<span class="muted">no NAV, shown at cost</span>'}
+      </div>
+      <dl>${metrics.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>
+      <ul>${f.notes.map((n) => `<li><span class="dot ${NOTE[n.level] || 'info'}"></span><span>${esc(n.text)}</span></li>`).join('')}</ul>
+    </article>`;
+  }).join('');
+
   $('mf-table').innerHTML = table(
-    ['Fund', 'Lots', 'Invested', 'Value', 'Gain', 'Gain %', 'Share', 'LTCG value', 'First buy'],
-    mf.funds.map((f) => [esc(f.fund), f.lots, inr(f.invested), inr(f.value), `<span class="${cls(f.pnl)}">${inr(f.pnl)}</span>`, `<span class="${cls(f.pnl)}">${pct(f.pnlPct)}</span>`, pctPlain(f.share), inr(f.ltcgValue), esc(f.firstDate || '–')]),
+    ['Fund', 'Category', 'Verdict', 'Invested', 'Value', 'Gain', 'Gain %', 'CAGR', 'Post-tax CAGR', 'Share', 'Held', 'Tax'],
+    mf.funds.map((f) => [
+      `<span title="${esc(f.fund)}">${esc(f.short)}</span>`,
+      esc(f.category),
+      esc(f.verdict.label),
+      inr(f.invested),
+      inr(f.value),
+      priced(f) ? `<span class="${cls(f.pnl)}">${inr(f.pnl)}</span>` : '–',
+      priced(f) ? `<span class="${cls(f.pnl)}">${pct(f.pnlPct)}</span>` : '–',
+      f.cagr === null ? '–' : pctPlain(f.cagr),
+      f.postTaxCagr === null ? '–' : pctPlain(f.postTaxCagr),
+      pctPlain(f.share),
+      f.days === null ? '–' : `${(f.days / 365).toFixed(1)}y ${f.ltcg ? 'LT' : 'ST'}`,
+      inr(f.estTax),
+    ]),
   );
   $('mf-soon').innerHTML = mf.soonLtcg.length
-    ? `<h3 class="sub" style="margin:16px 0 8px">Lots turning long-term within 30 days</h3>${table(['Fund', 'Bought', 'Value', 'Days to LTCG'], mf.soonLtcg.map((l) => [esc(l.fund), esc(l.date || '–'), inr(l.value), l.daysToLtcg]))}`
+    ? `<h3 class="sub" style="margin:16px 0 8px">Turning long-term within 30 days</h3>${table(['Fund', 'Since', 'Value', 'Days to LTCG'], mf.soonLtcg.map((l) => [esc(l.fund), esc(l.date || '–'), inr(l.value), l.daysToLtcg]))}`
     : '';
 }
 
-const ZONE_STYLE = {
-  'In buy zone': 'var(--status-good)',
-  'Below buy zone': 'var(--status-good)',
-  'At/below bear case': 'var(--status-warning)',
-  'Above buy zone': 'var(--other)',
-};
-function renderWatchlist() {
-  const wl = DATA.watchlist;
-  if (!wl || !wl.items.length) { $('wl-table').innerHTML = '<div class="empty">No watchlist data</div>'; return; }
-  const p = (v) => (v === null ? '–' : v.toLocaleString('en-IN', { maximumFractionDigits: 2 }));
-  $('wl-table').innerHTML = table(
-    ['Stock', 'CMP', 'Buy zone', 'Signal', 'Fall needed to buy zone', 'Upside to base', 'Upside to bull', 'Downside to bear', 'P/E'],
-    wl.items.map((w) => [
-      `${esc(w.name)} <span class="muted">${esc(w.symbol)}</span>`,
-      p(w.cmp),
-      `${p(w.buyLow)} – ${p(w.buyHigh)}`,
-      `<span class="zone"><span class="dot" style="background:${ZONE_STYLE[w.zone]}"></span>${esc(w.zone)}</span>`,
-      w.toBuyZone ? `<span class="muted">${pct(w.toBuyZone)}</span>` : '–',
-      `<span class="${cls(w.upsideBase)}">${pct(w.upsideBase)}</span>`,
-      `<span class="${cls(w.upsideBull)}">${pct(w.upsideBull)}</span>`,
-      `<span class="${cls(w.downsideBear)}">${pct(w.downsideBear)}</span>`,
-      w.pe === null ? '–' : w.pe.toFixed(1),
+function renderRetirement() {
+  const r = DATA.retirement;
+  if (!r) { $('ret-tiles').innerHTML = '<div class="empty">No PRS / EPF data found in the MutualFund tab</div>'; $('ret-table').innerHTML = ''; return; }
+  const myr = (v) => money(v, 'MYR');
+  $('ret-sub').textContent = `PRS and EPF blocks of the MutualFund tab. Values in MYR; INR at ₹${r.fx ? r.fx.toFixed(2) : '–'} per RM (the rate your sheet uses).`;
+  $('ret-tiles').innerHTML = [
+    tile('PRS value', myr(r.prs.value), `${inr(r.prs.valueINR, true)} · gain ${myr(r.prs.value - r.prs.invested)}`, 'muted'),
+    tile('PRS contributed', myr(r.prs.invested), r.prs.invested ? pct(r.prs.value / r.prs.invested - 1) + ' total return' : '', r.prs.value >= r.prs.invested ? 'up' : 'down'),
+    tile('EPF balance', myr(r.epf.value), inr(r.epf.valueINR, true), 'muted'),
+    tile('Total (INR)', inr(r.totalINR, true), 'PRS + EPF', 'muted'),
+  ].join('');
+  $('ret-table').innerHTML = table(
+    ['Holding', 'Holder', 'Type', 'Since', 'Monthly', 'Contributed', 'Value', 'Gain', 'Return', 'CAGR', 'Value (INR)'],
+    r.items.map((x) => [
+      `<span title="${esc(x.fund)}">${esc(x.kind === 'EPF' ? 'EPF (KWSP)' : x.short)}</span>`,
+      esc(x.holder || '–'),
+      esc(x.kind),
+      esc(x.date || '–'),
+      x.kind === 'PRS' && x.sipAmount > 1 ? myr(x.sipAmount) : '–',
+      myr(x.invested),
+      x.value ? myr(x.value) : '<span class="muted">no balance recorded</span>',
+      x.kind === 'EPF' ? '<span class="muted">not tracked</span>' : `<span class="${cls(x.gain)}">${myr(x.gain)}</span>`,
+      x.kind === 'EPF' || x.gainPct === null ? '–' : `<span class="${cls(x.gain)}">${pct(x.gainPct)}</span>`,
+      x.kind === 'EPF' || x.cagr === null ? '–' : pctPlain(x.cagr),
+      inr(x.valueINR),
     ]),
   );
 }
@@ -204,38 +264,45 @@ function renderSpending() {
   $('sp-currency').querySelectorAll('button').forEach((b) => (b.onclick = () => { state.currency = b.dataset.cur; state.month = null; renderSpending(); }));
 
   const months = data.months;
-  // Default to the last complete month - the current month is only partially through.
-  const thisMonth = new Date().toISOString().slice(0, 7);
-  const isPartial = (ym) => ym === thisMonth;
+  // Default to the last complete month; the newest month is flagged "partial" when its data stops early.
   if (!state.month || !months.find((m) => m.month === state.month)) {
-    const last = months[months.length - 1].month;
-    state.month = isPartial(last) && months.length > 1 ? months[months.length - 2].month : last;
+    const last = months[months.length - 1];
+    state.month = last.partial && months.length > 1 ? months[months.length - 2].month : last.month;
   }
-  $('sp-month').innerHTML = [...months].reverse().map((m) => `<option value="${m.month}" ${m.month === state.month ? 'selected' : ''}>${monthLabel(m.month)}${isPartial(m.month) ? ' (to date)' : ''}</option>`).join('');
-  $('sp-month').onchange = (e) => { state.month = e.target.value; renderSpending(); };
+  $('sp-month').innerHTML = [...months].reverse().map((m) => `<option value="${m.month}" ${m.month === state.month ? 'selected' : ''}>${monthLabel(m.month)}${m.partial ? ` (to ${m.lastDate.slice(8)}th)` : ''}</option>`).join('');
+  $('sp-month').onchange = (e) => { state.month = e.target.value; state.txCategory = ''; renderSpending(); };
 
-  const spend = (m) => Object.entries(m.categories).reduce((a, [c, v]) => a + (ex.has(c) ? 0 : v), 0);
+  // Excluded categories (transfers, investments) count as neither spend nor income.
+  const sumEx = (obj) => Object.entries(obj).reduce((a, [c, v]) => a + (ex.has(c) ? 0 : v), 0);
+  const spend = (m) => sumEx(m.categories);
+  const income = (m) => sumEx(m.creditByCategory);
   const idx = months.findIndex((m) => m.month === state.month);
   const m = months[idx];
   const s = spend(m);
+  const inc = income(m);
   const prev = months.slice(Math.max(0, idx - 3), idx);
   const avg = prev.length ? prev.reduce((a, x) => a + spend(x), 0) / prev.length : null;
-  const net = m.credit - s;
+  const net = inc - s;
   $('sp-tiles').innerHTML = [
-    tile('Money in', fmt(m.credit, true)),
+    tile('Income', fmt(inc, true), 'excl. transfers & redemptions', 'muted'),
     tile('Spend', fmt(s, true), avg ? `${pct(s / avg - 1, 0)} vs prior 3-mo avg` : '', avg ? (s > avg ? 'down' : 'up') : ''),
     tile('Net', `<span class="${cls(net)}">${fmt(net, true)}</span>`),
-    tile('Savings rate', m.credit ? pctPlain(net / m.credit, 0) : '–', 'money in minus spend', 'muted'),
+    tile('Savings rate', inc > 0 ? pctPlain(net / inc, 0) : '–', 'income minus spend', 'muted'),
   ].join('');
 
   columns($('sp-monthly'), months.map((x) => ({ label: monthLabel(x.month), value: spend(x), active: x.month === state.month, month: x.month })), {
     format: fmt,
-    onClick: (it) => { state.month = it.month; renderSpending(); },
+    onClick: (it) => { state.month = it.month; state.txCategory = ''; renderSpending(); },
   });
 
   const cats = Object.entries(m.categories).filter(([c]) => !ex.has(c)).sort((a, b) => b[1] - a[1]);
   $('sp-cat-title').textContent = `By category: ${monthLabel(state.month)}`;
-  hBars($('sp-cats'), cats.map(([c, v]) => ({ label: c, value: v, tip: `<div class="t-title">${esc(c)}</div><div class="t-value">${esc(fmt(v))} · ${esc(pctPlain(s ? v / s : 0))}</div>` })), { format: fmt });
+  hBars($('sp-cats'), cats.map(([c, v]) => ({ label: c, value: v, tip: `<div class="t-title">${esc(c)}</div><div class="t-value">${esc(fmt(v))} · ${esc(pctPlain(s ? v / s : 0))}</div><div class="muted">Click to list these transactions</div>` })), {
+    format: fmt,
+    onClick: (it) => { state.txCategory = it.label; renderTransactions(); $('tx-table').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); },
+  });
+
+  renderTransactions();
 
   $('sp-exclude').innerHTML = data.categories.map((c) => `<label><input type="checkbox" value="${esc(c)}" ${ex.has(c) ? 'checked' : ''}/>${esc(c)}</label>`).join('');
   $('sp-exclude').querySelectorAll('input').forEach((inp) => (inp.onchange = () => {
@@ -244,6 +311,33 @@ function renderSpending() {
     localStorage.setItem(exclKey(cur), JSON.stringify([...set]));
     renderSpending();
   }));
+}
+
+function renderTransactions() {
+  const data = (DATA.spending || {})[state.currency];
+  if (!data) { $('tx-table').innerHTML = ''; return; }
+  const ex = getExcluded(state.currency);
+  const fmt = (v) => (v ? money(v, state.currency) : '');
+  const inMonth = data.transactions.filter((t) => t.month === state.month);
+
+  const cats = [...new Set(inMonth.map((t) => t.category))].sort();
+  if (state.txCategory && !cats.includes(state.txCategory)) state.txCategory = '';
+  $('tx-cat').innerHTML = ['<option value="">All categories</option>', ...cats.map((c) => `<option value="${esc(c)}" ${c === state.txCategory ? 'selected' : ''}>${esc(c)}${ex.has(c) ? ' (excluded)' : ''}</option>`)].join('');
+  $('tx-cat').onchange = (e) => { state.txCategory = e.target.value; renderTransactions(); };
+  $('tx-search').value = state.txSearch;
+  $('tx-search').oninput = (e) => { state.txSearch = e.target.value; renderTransactions(); };
+
+  const q = state.txSearch.trim().toLowerCase();
+  const rows = inMonth.filter((t) => (!state.txCategory || t.category === state.txCategory) && (!q || `${t.description} ${t.category} ${t.account}`.toLowerCase().includes(q)));
+  const out = rows.reduce((a, t) => a + t.debit, 0);
+  const inn = rows.reduce((a, t) => a + t.credit, 0);
+  $('tx-count').innerHTML = `<span class="muted">· ${monthLabel(state.month)} · ${rows.length} of ${inMonth.length} · out ${money(out, state.currency)} · in ${money(inn, state.currency)}</span>`;
+
+  if (!rows.length) { $('tx-table').innerHTML = '<div class="empty" style="padding:12px">No matching transactions</div>'; return; }
+  const day = (iso) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' });
+  $('tx-table').innerHTML = `<table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Account</th><th>Debit</th><th>Credit</th></tr></thead><tbody>${rows
+    .map((t) => `<tr class="${ex.has(t.category) ? 'excluded' : ''}"><td>${day(t.date)}</td><td class="desc">${esc(t.description)}</td><td>${esc(t.category)}${ex.has(t.category) ? '<span class="tag">excluded</span>' : ''}</td><td>${esc(t.account)}</td><td>${fmt(t.debit)}</td><td class="up">${fmt(t.credit)}</td></tr>`)
+    .join('')}</tbody></table>`;
 }
 
 // ---------- load ----------
@@ -258,7 +352,7 @@ function renderAll() {
   renderAllocation();
   renderEquity();
   renderMF();
-  renderWatchlist();
+  renderRetirement();
   renderSpending();
   const t = new Date(DATA.generatedAt);
   $('meta').textContent = `Updated ${t.toLocaleString()}${DATA.cached ? ' (cached)' : ''}`;

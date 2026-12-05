@@ -106,36 +106,95 @@ export function equityInsights(holdings) {
 
 // ---------- mutual funds ----------
 
-export function mutualFundInsights(funds) {
+const fmtInr = (v) => `₹${Math.round(v).toLocaleString('en-IN')}`;
+const pctS = (x, d = 1) => `${(x * 100).toFixed(d)}%`;
+const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+
+/** Verdict on a fund's annualised return vs the hurdle (a fixed-deposit-like rate). */
+function verdict(cagr, hurdle, days) {
+  if (cagr === null) return { level: 'unknown', label: 'No NAV' };
+  if ((days ?? 0) < 365) return { level: 'info', label: 'Too early' };
+  if (cagr >= hurdle + 0.05) return { level: 'positive', label: 'Strong' };
+  if (cagr >= hurdle) return { level: 'info', label: 'Beats FD' };
+  return { level: 'warning', label: 'Below FD' };
+}
+
+export function mutualFundInsights(funds, { hurdle = 0.07 } = {}) {
   if (!funds.length) return null;
   const priced = funds.filter((f) => !f.priceMissing);
   const invested = sum(funds, (f) => f.invested);
   const value = sum(funds, (f) => f.value);
   const pricedInvested = sum(priced, (f) => f.invested);
   const pnl = sum(priced, (f) => f.value - f.invested);
-  const rows = funds
-    .map((f) => ({ ...f, pnl: f.priceMissing ? null : f.value - f.invested, pnlPct: f.priceMissing || !f.invested ? null : (f.value - f.invested) / f.invested, share: value ? f.value / value : 0 }))
-    .sort((a, b) => b.value - a.value);
 
-  // Value-weighted annualised return; funds held < 6 months are skipped (annualising a short
-  // window exaggerates returns).
+  // Category & fund-house split
+  const group = (key) => {
+    const m = new Map();
+    for (const f of funds) {
+      const g = m.get(f[key]) || { name: f[key], value: 0, invested: 0, funds: [] };
+      g.value += f.value;
+      g.invested += f.invested;
+      g.funds.push(f.short);
+      m.set(f[key], g);
+    }
+    return [...m.values()].map((g) => ({ ...g, share: value ? g.value / value : 0 })).sort((a, b) => b.value - a.value);
+  };
+  const categories = group('category');
+  const houses = group('house');
+
+  // Value-weighted annualised return (funds held >= 6 months)
   let wSum = 0;
   let wCagr = 0;
   for (const f of priced) {
-    let cagr = f.cagr;
-    if (cagr === null && f.invested && f.days >= 180) cagr = Math.pow(f.value / f.invested, 365 / f.days) - 1;
-    if (cagr === null || !Number.isFinite(cagr) || (f.days ?? 0) < 180) continue;
+    if (f.cagr === null || !Number.isFinite(f.cagr) || (f.days ?? 0) < 180) continue;
     wSum += f.value;
-    wCagr += cagr * f.value;
+    wCagr += f.cagr * f.value;
   }
+
+  const rows = funds
+    .map((f) => {
+      const share = value ? f.value / value : 0;
+      const pnlF = f.priceMissing ? null : f.value - f.invested;
+      const pnlPct = f.priceMissing || !f.invested ? null : pnlF / f.invested;
+      const postTaxGain = pnlF === null ? null : pnlF - f.estTax;
+      const years = (f.days ?? 0) / 365;
+      const postTaxCagr = postTaxGain !== null && f.invested && years >= 1 ? Math.pow((f.invested + postTaxGain) / f.invested, 1 / years) - 1 : null;
+      const navVsAvg = f.nav && f.avgNav ? f.nav / f.avgNav - 1 : null;
+      const ltcgDate = f.date ? addDays(f.date, 366) : null;
+      const sameCategory = categories.find((c) => c.name === f.category);
+      const v = verdict(f.cagr, hurdle, f.days);
+
+      const notes = [];
+      if (f.priceMissing) notes.push({ level: 'warning', text: 'No current NAV (GOOGLEFINANCE lookup failed). Valued at cost.' });
+      if (f.cagr !== null && (f.days ?? 0) >= 365) {
+        const diff = f.cagr - hurdle;
+        notes.push({
+          level: diff >= 0 ? 'positive' : 'warning',
+          text: `${pctS(f.cagr)} a year over ${years.toFixed(1)} years: ${diff >= 0 ? `${pctS(diff)} above` : `${pctS(-diff)} below`} the ${pctS(hurdle, 0)} FD hurdle.`,
+        });
+        if (diff < 0 && f.invested) {
+          const fdValue = f.invested * Math.pow(1 + hurdle, years);
+          notes.push({ level: 'info', text: `An FD at ${pctS(hurdle, 0)} would be worth about ${fmtInr(fdValue)} now, ${fmtInr(fdValue - f.value)} more than this fund.` });
+        }
+      }
+      if (navVsAvg !== null) notes.push({ level: 'info', text: `NAV ${f.nav.toFixed(2)} is ${pctS(Math.abs(navVsAvg))} ${navVsAvg >= 0 ? 'above' : 'below'} your average cost of ${f.avgNav.toFixed(2)}.` });
+      if (f.ltcg) notes.push({ level: 'info', text: `Long-term holding. Tax if redeemed today ≈ ${fmtInr(f.estTax)}${postTaxGain !== null ? `, leaving a post-tax gain of ${fmtInr(postTaxGain)}` : ''}.` });
+      else if (ltcgDate) notes.push({ level: 'info', text: `Short-term until ${ltcgDate}. Redeeming before then is taxed as STCG (≈ ${fmtInr(f.estTax)} today).` });
+      if (sameCategory && sameCategory.funds.length > 1) notes.push({ level: 'warning', text: `One of ${sameCategory.funds.length} ${f.category} funds you hold (${pctS(sameCategory.share, 0)} of MF together). Holdings likely overlap.` });
+      if (share > 0.2) notes.push({ level: 'warning', text: `${pctS(share, 0)} of your mutual-fund portfolio sits in this one fund.` });
+
+      return { ...f, share, pnl: pnlF, pnlPct, postTaxGain, postTaxCagr, navVsAvg, ltcgDate, verdict: v, notes };
+    })
+    .sort((a, b) => b.value - a.value);
 
   const lt = funds.filter((f) => f.ltcg);
   const soonLtcg = funds
     .filter((f) => !f.ltcg && f.days !== null && f.days >= 335 && f.days <= 365)
-    .map((f) => ({ fund: f.fund, date: f.date, value: f.value, daysToLtcg: 366 - f.days }));
+    .map((f) => ({ fund: f.short, date: f.date, value: f.value, daysToLtcg: 366 - f.days }));
 
   return {
     count: funds.length,
+    hurdle,
     invested,
     value,
     pnl,
@@ -145,43 +204,45 @@ export function mutualFundInsights(funds) {
     ltcgGain: sum(lt.filter((f) => !f.priceMissing), (f) => f.value - f.invested),
     stcgValue: value - sum(lt, (f) => f.value),
     estTax: sum(funds, (f) => f.estTax),
-    missingPrices: funds.filter((f) => f.priceMissing).map((f) => f.fund),
+    belowHurdle: rows.filter((f) => f.verdict.label === 'Below FD').map((f) => f.short),
+    missingPrices: funds.filter((f) => f.priceMissing).map((f) => f.short),
+    categories,
+    houses,
     funds: rows,
     soonLtcg,
   };
 }
 
+// ---------- PRS & EPF (Malaysia, MYR) ----------
 
-// ---------- watchlist ----------
-
-export function watchlistInsights(items) {
-  const rows = items.map((w) => {
-    let zone = 'Above buy zone';
-    if (w.buyLow !== null && w.cmp < w.buyLow) zone = 'Below buy zone';
-    else if (w.buyLow !== null && w.buyHigh !== null && w.cmp <= w.buyHigh) zone = 'In buy zone';
-    else if (w.buyLow === null && w.buyHigh !== null && w.cmp <= w.buyHigh) zone = 'In buy zone';
-    if (w.bear !== null && w.cmp <= w.bear) zone = 'At/below bear case';
-    return {
-      ...w,
-      zone,
-      upsideBase: w.base ? w.base / w.cmp - 1 : null,
-      upsideBull: w.bull ? w.bull / w.cmp - 1 : null,
-      downsideBear: w.bear ? w.bear / w.cmp - 1 : null,
-      // Distance above the top of the buy zone (how much it needs to fall to become a buy)
-      toBuyZone: w.buyHigh && w.cmp > w.buyHigh ? w.buyHigh / w.cmp - 1 : 0,
-    };
-  });
-  const rank = { 'In buy zone': 0, 'Below buy zone': 1, 'At/below bear case': 2, 'Above buy zone': 3 };
-  rows.sort((a, b) => rank[a.zone] - rank[b.zone] || (b.upsideBase ?? -9) - (a.upsideBase ?? -9));
-  return { items: rows, inZone: rows.filter((r) => r.zone !== 'Above buy zone') };
+export function retirementInsights(items) {
+  if (!items.length) return null;
+  const rows = items.map((r) => ({
+    ...r,
+    gain: r.value - r.invested,
+    gainPct: r.invested ? (r.value - r.invested) / r.invested : null,
+  }));
+  const byKind = (k) => {
+    const xs = rows.filter((r) => r.kind === k);
+    return { invested: sum(xs, (r) => r.invested), value: sum(xs, (r) => r.value), valueINR: sum(xs, (r) => r.valueINR), investedINR: sum(xs, (r) => r.investedINR) };
+  };
+  return {
+    items: rows,
+    prs: byKind('PRS'),
+    epf: byKind('EPF'),
+    fx: rows.find((r) => r.fx !== 1)?.fx ?? null,
+    totalINR: sum(rows, (r) => r.valueINR),
+  };
 }
+
 
 // ---------- spending ----------
 
 export function spendingInsights(txns) {
   const byCurrency = {};
   for (const t of txns) {
-    const cur = (byCurrency[t.currency] ||= { months: {}, categories: new Set() });
+    const cur = (byCurrency[t.currency] ||= { months: {}, categories: new Set(), transactions: [] });
+    cur.transactions.push(t);
     const m = (cur.months[t.month] ||= { month: t.month, categories: {}, credit: 0, debit: 0, creditByCategory: {}, lastDate: t.date });
     m.debit += t.debit;
     m.credit += t.credit;
@@ -196,7 +257,11 @@ export function spendingInsights(txns) {
     // The newest month is "partial" if its data stops before the 25th (bank export not yet complete).
     const last = months[months.length - 1];
     for (const m of months) m.partial = m === last && Number(m.lastDate.slice(8, 10)) < 25;
-    out[currency] = { categories: [...v.categories].sort(), months, lastDate: last.lastDate };
+    // Newest first; `month` lets the UI filter without re-deriving it.
+    const transactions = v.transactions
+      .map(({ date, month, description, category, account, debit, credit }) => ({ date, month, description, category, account, debit, credit }))
+      .sort((a, b) => b.date.localeCompare(a.date));
+    out[currency] = { categories: [...v.categories].sort(), months, lastDate: last.lastDate, transactions };
   }
   return out;
 }
@@ -215,7 +280,7 @@ export function monthTotals(m, excluded) {
 const pct = (x, d = 0) => `${(x * 100).toFixed(d)}%`;
 const monthName = (ym) => new Date(ym + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-export function buildMessages({ netWorth, equity, mf, watchlist, spending }, excludedCategories = []) {
+export function buildMessages({ netWorth, equity, mf, retirement, spending }, excludedCategories = []) {
   const msgs = [];
   const add = (level, area, text) => msgs.push({ level, area, text });
 
@@ -242,18 +307,20 @@ export function buildMessages({ netWorth, equity, mf, watchlist, spending }, exc
   }
 
   if (mf) {
-    if (mf.missingPrices.length) add('warning', 'Mutual funds', `No current NAV for ${mf.missingPrices.length} fund(s) (${mf.missingPrices.join(', ')}). The GOOGLEFINANCE lookup failed, so they're valued at cost.`);
+    if (mf.missingPrices.length) add('warning', 'Mutual funds', `No current NAV for ${mf.missingPrices.join(', ')}. The GOOGLEFINANCE lookup failed, so these are valued at cost.`);
     if (mf.soonLtcg.length) add('info', 'Mutual funds', `${mf.soonLtcg.length} fund(s) turn long-term within 30 days. Wait before redeeming them to avoid STCG.`);
-    if (mf.funds[0] && mf.funds[0].share > 0.35) add('warning', 'Mutual funds', `${mf.funds[0].fund} is ${pct(mf.funds[0].share)} of your MF portfolio.`);
-    if (mf.weightedCagr !== null) add('info', 'Mutual funds', `Value-weighted annualised return across funds ≈ ${pct(mf.weightedCagr, 1)} a year.`);
-    const laggard = mf.funds.filter((f) => f.cagr !== null && (f.days ?? 0) >= 365).sort((a, b) => a.cagr - b.cagr)[0];
-    if (laggard && laggard.cagr < 0.06) add('warning', 'Mutual funds', `${laggard.fund} has returned ${pct(laggard.cagr, 1)} a year over ${((laggard.days || 0) / 365).toFixed(1)} years, below a fixed deposit. Worth reviewing.`);
+    if (mf.funds[0] && mf.funds[0].share > 0.35) add('warning', 'Mutual funds', `${mf.funds[0].short} is ${pct(mf.funds[0].share)} of your MF portfolio.`);
+    if (mf.weightedCagr !== null) add(mf.weightedCagr < mf.hurdle ? 'warning' : 'info', 'Mutual funds', `Your funds return ≈ ${pct(mf.weightedCagr, 1)} a year (value-weighted)${mf.weightedCagr < mf.hurdle ? `, below a ${pct(mf.hurdle)} fixed deposit` : ''}.`);
+    if (mf.belowHurdle.length) add('warning', 'Mutual funds', `${mf.belowHurdle.length} of ${mf.count} funds return less than a ${pct(mf.hurdle)} FD after 1+ year: ${mf.belowHurdle.join(', ')}.`);
+    const overlap = mf.categories.filter((c) => c.funds.length > 1 && c.name !== 'Other');
+    for (const c of overlap) add('warning', 'Mutual funds', `You hold ${c.funds.length} ${c.name} funds (${pct(c.share)} of MF). They likely own many of the same stocks; consider consolidating.`);
     if (mf.estTax > 0) add('info', 'Mutual funds', `Estimated capital-gains tax if you redeemed everything today: ₹${Math.round(mf.estTax).toLocaleString('en-IN')} (from your sheet's tax columns).`);
   }
 
-  if (watchlist && watchlist.inZone.length) {
-    const names = watchlist.inZone.slice(0, 4).map((w) => w.name).join(', ');
-    add('positive', 'Watchlist', `${watchlist.inZone.length} watchlist stock(s) are in or below their buy zone: ${names}.`);
+  if (retirement) {
+    for (const r of retirement.items.filter((x) => x.kind === 'PRS' && x.cagr !== null)) add('info', 'PRS & EPF', `${r.holder ? r.holder + "'s " : ''}PRS fund returns ${pct(r.cagr, 1)} a year (${pct(r.gainPct ?? 0)} total since ${r.date}).`);
+    const zeroEpf = retirement.items.filter((x) => x.kind === 'EPF' && !x.value);
+    if (zeroEpf.length) add('info', 'PRS & EPF', `No EPF balance recorded for ${zeroEpf.map((x) => x.holder || x.fund).join(', ')}. Update the MutualFund tab if that's out of date.`);
   }
 
   if (spending && spending.INR) {

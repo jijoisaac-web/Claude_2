@@ -16,7 +16,7 @@
       <a href="#allocation">Allocation</a>
       <a href="#equity">Equity</a>
       <a href="#mf">Mutual funds</a>
-      <a href="#watchlist">Watchlist</a>
+      <a href="#retirement">PRS &amp; EPF</a>
       <a href="#spending">Spending</a>
     </nav>
     <span class="spacer"></span>
@@ -71,22 +71,37 @@
 
     <section class="card" id="mf">
       <h2>Mutual funds</h2>
-      <p class="sub">Aggregated from purchase lots in MF_History. LTCG = held more than 1 year.</p>
+      <p class="sub">Indian funds from the MutualFund tab. Each fund is judged against a fixed-deposit hurdle (<span id="mf-hurdle"></span> a year). LT = held more than 1 year.</p>
       <div class="tiles" id="mf-tiles"></div>
-      <div class="chart" id="mf-chart"></div>
-      <details open><summary>Funds table</summary><div class="table-wrap" id="mf-table"></div></details>
+      <div class="grid2">
+        <div>
+          <h3 class="sub" style="margin-bottom:8px">Annualised return (CAGR) by fund</h3>
+          <div class="chart" id="mf-cagr"></div>
+        </div>
+        <div>
+          <h3 class="sub" style="margin-bottom:8px">By category</h3>
+          <div class="chart" id="mf-cat"></div>
+          <div class="legend" id="mf-cat-legend"></div>
+          <h3 class="sub" style="margin:20px 0 8px">By fund house</h3>
+          <div class="chart" id="mf-house"></div>
+        </div>
+      </div>
+      <h3 class="sub" style="margin:24px 0 8px">Fund by fund</h3>
+      <div class="fund-cards" id="mf-cards"></div>
+      <details><summary>Table view</summary><div class="table-wrap" id="mf-table"></div></details>
       <div id="mf-soon"></div>
     </section>
 
-    <section class="card" id="watchlist">
-      <h2>Watchlist signals</h2>
-      <p class="sub">From the TRacker tab: where each stock's price (CMP) sits relative to your buy zone and its bear, base and bull targets.</p>
-      <div class="table-wrap" id="wl-table"></div>
+    <section class="card" id="retirement">
+      <h2>PRS &amp; EPF (Malaysia)</h2>
+      <p class="sub" id="ret-sub">Retirement holdings from the PRS and EPF blocks of the MutualFund tab, in MYR, with INR values at the rate your sheet uses.</p>
+      <div class="tiles" id="ret-tiles"></div>
+      <div class="table-wrap" id="ret-table"></div>
     </section>
 
     <section class="card" id="spending">
       <h2>Spending &amp; cash flow</h2>
-      <p class="sub">Debits and credits by month and category from your bank tabs.</p>
+      <p class="sub">From the BankDataINR tab. Click a month or a category bar to filter the transactions below.</p>
       <div class="controls">
         <span id="sp-currency"></span>
         <select id="sp-month" aria-label="Month"></select>
@@ -102,7 +117,15 @@
           <div class="chart" id="sp-cats"></div>
         </div>
       </div>
-      <details><summary>Exclude categories from “spend” (e.g. transfers to savings)</summary>
+      <div class="tx-head">
+        <h3 class="sub" style="margin:0">Transactions <span id="tx-count"></span></h3>
+        <div class="controls" style="margin:0">
+          <select id="tx-cat" aria-label="Category filter"></select>
+          <input id="tx-search" type="search" placeholder="Search description…" aria-label="Search transactions" />
+        </div>
+      </div>
+      <div class="table-wrap tx-wrap" id="tx-table"></div>
+      <details><summary>Excluded categories: transfers &amp; investments, not counted as spend or income</summary>
         <div class="checks" id="sp-exclude" style="margin-top:8px"></div>
       </details>
     </section>

@@ -17,6 +17,8 @@ SHEET_ID = "1rb88bBTcS3Zq_VYTCc9hvdJhVgXdd_KdmI-auAc2_Mc"
 CACHE_SECONDS = "300"
 # Categories that are transfers or investments, not spending/income. Excluded by default; toggle in the UI.
 DEFAULT_EXCLUDED_CATEGORIES = "Savings,Mutual Fund,Equity,Fixed Deposit NEW,FD:Auto Redeem,Fund Transfer,India Conversion,Transfer,PRS"
+# Annual return a fund must beat to count as "good" (a fixed-deposit-like hurdle).
+MF_HURDLE_RATE = "0.07"
 # Cloudflare Access settings - fill these in after creating the Access application (see README).
 # ACCESS_TEAM_DOMAIN = "yourteam.cloudflareaccess.com"
 # ACCESS_AUD = "<Application Audience (AUD) Tag>"

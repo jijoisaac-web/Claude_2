@@ -5,9 +5,9 @@ A private dashboard on Cloudflare Workers that reads the **Finance** Google Shee
 - **Net worth**: current total, 1D/1W/1M/YTD/1Y change, all-time high, max drawdown and a trend chart (`History_Log_2`)
 - **Asset allocation**: share by asset class and 30-day change per class
 - **Equity**: P/L per stock, concentration, market-cap split (`Equity`)
-- **Mutual funds**: per-fund gains, LTCG vs STCG value, lots about to turn long-term (`MF_History`)
-- **Watchlist signals**: stocks in or below their buy zone and upside to base/bull targets (`TRacker`)
-- **Spending**: monthly money in, spend, net and savings rate, plus spend by category, for INR and MYR (`BankDataINR`, `MYR_Track`)
+- **Mutual funds**: a card per fund with its verdict against an FD hurdle (`MF_HURDLE_RATE`, default 7%), CAGR and post-tax CAGR, average cost vs NAV, LT/ST status and tax, overlap with funds in the same category, and what an FD would have earned. Also shows CAGR by fund, category split and fund-house split (`MutualFund` tab, INR block)
+- **PRS & EPF (Malaysia)**: each PRS and EPF holding by holder in MYR and INR, using the rate the sheet uses (`MutualFund` tab, PRS and EPF blocks)
+- **Spending**: monthly income, spend, net and savings rate, spend by category, and a searchable transaction list (`BankDataINR`)
 - **Insights**: rule-based messages such as concentration warnings, spending spikes and LTCG timing. No data is sent to any AI service.
 
 ```
@@ -75,6 +75,7 @@ The Worker checks the Access JWT signature, audience, issuer, expiry and email o
 |---|---|---|
 | `SHEET_ID` | `wrangler.toml` | The spreadsheet to read |
 | `CACHE_SECONDS` | `wrangler.toml` | How long computed insights are cached (the **Refresh** button bypasses it) |
+| `MF_HURDLE_RATE` | `wrangler.toml` | Annual return a fund must beat to count as good (default 0.07) |
 | `DEFAULT_EXCLUDED_CATEGORIES` | `wrangler.toml` | Categories not counted as "spend" by default. You can also toggle them in the UI, and the choice is saved per browser |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | secret | Service-account key |
 | `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ALLOWED_EMAILS` | `wrangler.toml` | Cloudflare Access verification |

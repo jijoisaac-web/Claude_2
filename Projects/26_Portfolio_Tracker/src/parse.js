@@ -67,7 +67,7 @@ const cell = (row, i) => (i >= 0 ? row[i] : undefined);
 
 export function parseNetWorthHistory(rows) {
   const hi = findHeaderRow(rows, [/^time/]);
-  if (hi < 0) return { assets: [], points: [] };
+  if (hi < 0) return { assets: [], points: [], glitches: [] };
   const headers = rows[hi];
   const iTime = col(headers, [/^time/]);
   const iGrand = col(headers, [/^grand/]);
@@ -93,7 +93,19 @@ export function parseNetWorthHistory(rows) {
   const byDay = new Map();
   for (const p of points) if (!byDay.has(p.date)) byDay.set(p.date, p);
   const sorted = [...byDay.values()].sort((a, b) => a.date.localeCompare(b.date));
-  return { assets: assetIdx.map((a) => a.name), points: sorted };
+
+  // Drop one-day glitches (e.g. a snapshot taken while price lookups failed): a total that is
+  // < 75% or > 133% of BOTH neighbours is not a real market move.
+  const glitches = [];
+  const clean = sorted.filter((p, i) => {
+    const a = sorted[i - 1];
+    const b = sorted[i + 1];
+    if (!a || !b) return true;
+    const bad = p.total < 0.75 * Math.min(a.total, b.total) || p.total > 1.33 * Math.max(a.total, b.total);
+    if (bad) glitches.push(p.date);
+    return !bad;
+  });
+  return { assets: assetIdx.map((a) => a.name), points: clean, glitches };
 }
 
 // ---------- Equity: per-stock holdings ----------
@@ -158,13 +170,60 @@ export function parseEquity(rows) {
   return out;
 }
 
-// ---------- MutualFund: one row per fund (first block of the tab only) ----------
+// ---------- MutualFund tab: Indian MFs, then PRS and EPF blocks (MYR) ----------
+// Each block = header row, one row per holding, then totals. Non-INR blocks have two totals rows
+// (native currency, then INR), which gives the conversion rate the sheet uses.
 
-const cleanText = (v) => (/^#/.test(str(v)) ? '' : str(v)); // drop "#REF!", "#N/A" ...
+const isMfHeader = (r) => {
+  const cells = (r || []).map(norm);
+  return cells.some((c) => /^name$/.test(c)) && cells.some((c) => /^units/.test(c));
+};
 
-export function parseMutualFunds(rows) {
-  const hi = findHeaderRow(rows, [/^name$/, /^units/, /^liquidate|^evaluation|^valu|^current/]);
-  if (hi < 0) return [];
+/** "PUBLIC MUTUAL(JIJO)" -> "Jijo";  "KWSP - Ansa Mathew | Malaysia EPF" -> "Ansa Mathew" */
+function holderOf(house, name) {
+  const m = house.match(/\(([^)]+)\)/) || name.match(/-\s*([^|]+?)\s*\|/);
+  if (!m) return '';
+  return m[1].trim().toLowerCase().replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+const ACRONYMS = new Set(['HDFC', 'SBI', 'ICICI', 'UTI', 'DSP', 'IDFC', 'LIC', 'HSBC', 'PGIM', 'KWSP', 'EPF', 'PRS', 'ELSS', 'ETF']);
+const titleIfCaps = (t) =>
+  t === t.toUpperCase() ? t.split(' ').map((w) => (ACRONYMS.has(w) ? w : w.charAt(0) + w.slice(1).toLowerCase())).join(' ') : t;
+
+/** "NIPPON INDIA LARGE CAP FUND - DIRECT GROWTH PLAN" -> "Nippon India Large Cap" */
+export function shortFundName(name) {
+  let n = name.replace(/^\d+\s+/, '').replace(/\s*\|.*$/, '');
+  n = n.split(/\s+fund\b|\s+-\s+direct|\s+direct\b|\s+scheme\b/i)[0].trim();
+  return titleIfCaps(n || name);
+}
+
+/** "AXIS MUTUAL FUND " -> "Axis";  "Quant FUND" -> "Quant";  "PUBLIC MUTUAL(JIJO)" -> "Public Mutual" */
+export function shortHouse(house) {
+  const h = house.replace(/\(.*?\)/g, '').replace(/\s*(mutual\s+)?fund\s*$/i, '').trim();
+  return titleIfCaps(h) || house.trim();
+}
+
+/** Fund category from its name, for overlap and allocation analysis. */
+export function fundCategory(name) {
+  const n = name.toLowerCase();
+  if (/small ?cap/.test(n)) return 'Small Cap';
+  if (/mid ?cap|emerging equity/.test(n)) return 'Mid Cap';
+  if (/large ?(&|and) ?mid/.test(n)) return 'Large & Mid Cap';
+  if (/large ?cap|bluechip|blue chip|nifty 50|sensex|top 100/.test(n)) return 'Large Cap';
+  if (/flexi ?cap/.test(n)) return 'Flexi Cap';
+  if (/multi ?cap/.test(n)) return 'Multi Cap';
+  if (/multi ?asset/.test(n)) return 'Multi Asset';
+  if (/elss|tax ?saver/.test(n)) return 'ELSS';
+  if (/hybrid|balanced|advantage/.test(n)) return 'Hybrid';
+  if (/value|contra/.test(n)) return 'Value / Contra';
+  if (/focused/.test(n)) return 'Focused';
+  if (/index|etf|nifty/.test(n)) return 'Index';
+  if (/debt|liquid|bond|gilt/.test(n)) return 'Debt';
+  if (/active/.test(n)) return 'Multi Cap';
+  return 'Other';
+}
+
+function parseBlock(rows, hi) {
   const h = rows[hi];
   const c = {
     start: col(h, [/^start/, /date/]),
@@ -177,36 +236,44 @@ export function parseMutualFunds(rows) {
     units: col(h, [/^units/]),
     value: col(h, [/^liquidate/, /^evaluation/, /^valu/, /^current/]),
     pnl: col(h, [/^profit/]),
+    avgNav: col(h, [/^avg/]),
     days: col(h, [/^days/]),
     cagr: col(h, [/^cagr/]),
     ltcg: col(h, [/^ltcg$/]),
     tax: col(h, [/^total tax/]),
   };
-  const out = [];
-  for (const r of rows.slice(hi + 1)) {
+  const items = [];
+  let i = hi + 1;
+  for (; i < rows.length; i++) {
+    const r = rows[i] || [];
     const name = str(cell(r, c.name));
-    if (!name) break; // the block ends at its totals row; later blocks (PRS, EPF) use other currencies
+    if (!name) break;
     const units = num(cell(r, c.units)) ?? 0;
     const invested = num(cell(r, c.invested)) ?? 0;
-    if (units <= 0 && invested <= 0) continue; // fully redeemed
-    const navRaw = num(cell(r, c.nav));
     let value = num(cell(r, c.value));
-    const priceMissing = value === null || (value === 0 && units > 0);
-    if (priceMissing) value = invested; // keep totals sane; flagged in the UI
+    const plan = str(cell(r, c.plan));
+    const isEpf = /epf/i.test(plan);
+    const priceMissing = !isEpf && (value === null || (value === 0 && units > 0));
+    if (priceMissing) value = invested;
     const d = parseDate(cell(r, c.start));
     const days = num(cell(r, c.days)) ?? (d ? Math.floor((Date.now() - d.getTime()) / 86400000) : null);
     const ltcgRaw = cell(r, c.ltcg);
-    out.push({
+    const house = str(cell(r, c.house));
+    items.push({
       fund: name,
-      house: str(cell(r, c.house)),
-      plan: str(cell(r, c.plan)),
+      short: shortFundName(name),
+      house: shortHouse(house),
+      plan,
+      holder: holderOf(house, name),
       date: d ? isoDay(d) : null,
-      sip: num(cell(r, c.sip)) === 1,
+      sip: (num(cell(r, c.sip)) ?? 0) > 0,
+      sipAmount: num(cell(r, c.sip)) ?? 0,
       units,
-      nav: navRaw,
+      nav: num(cell(r, c.nav)),
+      avgNav: num(cell(r, c.avgNav)),
       invested,
-      value,
-      pnl: priceMissing ? 0 : num(cell(r, c.pnl)) ?? value - invested,
+      value: value ?? 0,
+      pnl: priceMissing ? 0 : num(cell(r, c.pnl)) ?? (value ?? 0) - invested,
       cagr: priceMissing ? null : num(cell(r, c.cagr)),
       days,
       ltcg: ltcgRaw === undefined || ltcgRaw === '' ? (days ?? 0) > 365 : num(ltcgRaw) === 1,
@@ -214,82 +281,45 @@ export function parseMutualFunds(rows) {
       priceMissing,
     });
   }
-  return out;
-}
-
-// ---------- TRacker: watchlist with buy zones & targets ----------
-// The tab holds two tables: the main one (Bull/Base/Bear, numeric "Upside %") and an older one
-// whose columns are shifted (two targets, P/E, ROCE, growth, signal, action). Rows of the older
-// layout are recognised by a text value in the "Upside %" column. Duplicate symbols keep the first.
-
-export function parseWatchlist(rows) {
-  const hi = findHeaderRow(rows, [/^cmp/, /^bull/]);
-  if (hi < 0) return [];
-  const h = rows[hi];
-  const iBuyLow = col(h, [/^buy low/]);
-  const c = {
-    name: col(h, [/^stoc/, /^name/, /^company/]),
-    symbol: col(h, [/^nse/, /^symbol/, /^ticker/]),
-    cmp: col(h, [/^cmp/, /^ltp/]),
-    buyLow: iBuyLow,
-    buyHigh: col(h, [/^buy high/, /^buy/], [iBuyLow]),
-    bull: col(h, [/^bull/]),
-    base: col(h, [/^base/]),
-    bear: col(h, [/^bear/]),
-    pe: col(h, [/p\/e/, /^pe$/]),
-    growth: col(h, [/^grow/]),
-    status: col(h, [/^status/]),
-    upside: col(h, [/^upside/]),
-    roce: col(h, [/^roce/]),
-  };
-  const out = [];
-  const seen = new Set();
-  for (const r of rows.slice(hi + 1)) {
-    const cmp = num(cell(r, c.cmp));
-    const name = str(cell(r, c.name)) || str(cell(r, c.symbol));
-    if (!name || cmp === null) continue;
-    const symbol = str(cell(r, c.symbol)).toUpperCase();
-    const key = symbol || name.toUpperCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
-
-    const upsideCell = cell(r, c.upside);
-    const legacy = c.upside >= 0 && typeof upsideCell === 'string' && upsideCell !== '' && num(upsideCell) === null;
-    const item = {
-      name,
-      symbol,
-      cmp,
-      buyLow: num(cell(r, c.buyLow)),
-      buyHigh: num(cell(r, c.buyHigh)),
-      bull: num(cell(r, c.bull)),
-      base: num(cell(r, c.base)),
-      bear: num(cell(r, c.bear)),
-      pe: num(cell(r, c.pe)),
-      growth: num(cell(r, c.growth)),
-      roce: num(cell(r, c.roce)),
-      sheetStatus: cleanText(cell(r, c.status)),
-      legacyLayout: legacy,
-    };
-    if (legacy) {
-      // Older table: [.., Buy Low, Buy High, Target 1, Target 2, P/E, ROCE, Growth, Signal, Action]
-      const t1 = num(cell(r, c.bull));
-      const t2 = num(cell(r, c.base));
-      item.base = t1 !== null && t2 !== null ? Math.min(t1, t2) : t1 ?? t2;
-      item.bull = t1 !== null && t2 !== null ? Math.max(t1, t2) : null;
-      item.bear = null;
-      item.pe = num(cell(r, c.bear));
-      item.roce = num(cell(r, c.pe));
-      item.growth = num(cell(r, c.growth));
-      item.sheetStatus = [cleanText(cell(r, c.status)), cleanText(upsideCell)].filter(Boolean).join(' / ');
-    }
-    out.push(item);
+  // Totals rows (no name) directly below the block
+  const totals = [];
+  for (; i < rows.length && totals.length < 2; i++) {
+    const r = rows[i] || [];
+    if (str(cell(r, c.name)) || !r.some((x) => num(x) !== null)) break;
+    totals.push({ invested: num(cell(r, c.invested)), value: num(cell(r, c.value)) });
   }
-  return out;
+  let fx = 1;
+  if (totals.length === 2) {
+    const [a, b] = totals;
+    if (a.value && b.value) fx = b.value / a.value;
+    else if (a.invested && b.invested) fx = b.invested / a.invested;
+  }
+  return { items, fx, end: i };
 }
 
-// ---------- Bank transactions (BankDataINR, MYR_Track) ----------
+export function parseMutualFundTab(rows) {
+  const funds = [];
+  const retirement = [];
+  for (let i = 0; i < rows.length; i++) {
+    if (!isMfHeader(rows[i])) continue;
+    const { items, fx, end } = parseBlock(rows, i);
+    const currency = Math.abs(fx - 1) < 0.01 ? 'INR' : 'MYR';
+    for (const it of items) {
+      const kind = /epf/i.test(it.plan) ? 'EPF' : /prs/i.test(it.plan) ? 'PRS' : currency === 'INR' ? 'MF' : 'Other';
+      const row = { ...it, kind, currency, fx, investedINR: it.invested * fx, valueINR: it.value * fx };
+      if (kind === 'MF') {
+        if (it.units <= 0 && it.invested <= 0) continue; // fully redeemed
+        funds.push({ ...row, category: fundCategory(it.fund) });
+      } else retirement.push(row);
+    }
+    i = end - 1;
+  }
+  return { funds, retirement };
+}
 
-export function parseTransactions(rows, currency) {
+// ---------- Bank transactions (BankDataINR) ----------
+
+export function parseTransactions(rows, currency = 'INR') {
   const hi = findHeaderRow(rows, [/^debit/, /^credit/]);
   if (hi < 0) return [];
   const h = rows[hi];
@@ -311,6 +341,7 @@ export function parseTransactions(rows, currency) {
     out.push({
       date: isoDay(d),
       month: monthKey(d),
+      description: str(cell(r, c.desc)),
       category: str(cell(r, c.category)) || 'Uncategorised',
       account: str(cell(r, c.account)),
       debit,
