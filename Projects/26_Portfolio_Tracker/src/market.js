@@ -4,7 +4,7 @@
 // Everything here is best-effort: a failure adds a warning and the dashboard still loads.
 
 const MFAPI = 'https://api.mfapi.in/mf';
-const FX_URL = 'https://api.frankfurter.dev/v1/latest?base=MYR&symbols=INR';
+const FX_URL = 'https://api.frankfurter.dev/v1/latest?base=USD&symbols=INR,MYR';
 const DAY = 86400000;
 const YEAR = 365.25 * DAY;
 const NAV_TTL = 6 * 3600 * 1000;
@@ -148,12 +148,16 @@ async function getHistory(code, fromT) {
   return entry;
 }
 
-async function getFx() {
-  if (fxCache && Date.now() - fxCache.at < NAV_TTL) return fxCache.fx;
+/** Today's USD->INR and MYR->INR (ECB reference rates). */
+export async function getRates() {
+  if (fxCache && Date.now() - fxCache.at < NAV_TTL) return fxCache.rates;
   const j = await getJson(FX_URL, 21600);
-  const fx = j?.rates?.INR ? { rate: j.rates.INR, date: j.date, source: 'ECB via Frankfurter' } : null;
-  fxCache = { at: Date.now(), fx };
-  return fx;
+  const usdInr = j?.rates?.INR;
+  const usdMyr = j?.rates?.MYR;
+  if (!usdInr) throw new Error('no INR rate in response');
+  const rates = { usdInr, myrInr: usdMyr ? usdInr / usdMyr : null, date: j.date, source: 'ECB via Frankfurter' };
+  fxCache = { at: Date.now(), rates };
+  return rates;
 }
 
 // ---------- the market block of the payload ----------
@@ -162,18 +166,16 @@ const toT = (iso) => (iso ? Date.parse(iso + 'T00:00:00Z') : NaN);
 
 /**
  * funds: parsed MutualFund rows ({fund, short, date, units, nav, invested, value, sip}).
- * Returns { funds:[...], totals, benchmarks, fx, warnings }.
+ * rates: from getRates() (or null). Returns { funds:[...], totals, benchmarks, fx, warnings }.
  */
-export async function marketData(funds) {
+export async function marketData(funds, rates = null) {
   const warnings = [];
   const held = funds.filter((f) => f.units > 0);
   const fiveYearsAgo = Date.now() - 5 * YEAR;
   const earliest = Math.min(fiveYearsAgo, ...held.map((f) => toT(f.date)).filter(Number.isFinite));
 
-  const [matches, fx] = await Promise.all([
-    Promise.all(held.map((f) => matchScheme(f.fund).catch(() => null))),
-    getFx().catch((e) => { warnings.push(`Live MYR→INR rate unavailable (${e.message}).`); return null; }),
-  ]);
+  const fx = rates?.myrInr ? { rate: rates.myrInr, date: rates.date, source: rates.source } : null;
+  const matches = await Promise.all(held.map((f) => matchScheme(f.fund).catch(() => null)));
 
   const histories = await Promise.all(held.map((f, i) => (matches[i] ? getHistory(matches[i].code, earliest).catch(() => null) : null)));
 

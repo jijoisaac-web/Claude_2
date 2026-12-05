@@ -76,6 +76,31 @@ export function netWorthInsights(history) {
 
 // ---------- equity ----------
 
+/**
+ * Converts non-INR holdings to INR at today's rate, keeping the native prices for display.
+ * Holdings whose currency has no rate are dropped with a warning.
+ */
+export function convertEquity(holdings, rates, warnings = []) {
+  const out = [];
+  for (const h of holdings) {
+    if (h.currency === 'INR' || !h.currency) { out.push({ ...h, currency: 'INR', fx: 1 }); continue; }
+    const fx = h.currency === 'USD' ? rates?.usdInr : null;
+    if (!fx) { warnings.push(`${h.name} (${h.currency}) left out of Equity: no live ${h.currency}→INR rate right now.`); continue; }
+    out.push({
+      ...h,
+      fx,
+      nativeInvested: h.invested,
+      nativeCurrent: h.current,
+      nativePnl: h.pnl,
+      invested: h.invested * fx,
+      current: h.current * fx,
+      pnl: h.pnl * fx,
+      dividend: h.dividend * fx,
+    });
+  }
+  return out;
+}
+
 export function equityInsights(holdings) {
   if (!holdings.length) return null;
   const invested = sum(holdings, (h) => h.invested);
@@ -101,6 +126,7 @@ export function equityInsights(holdings) {
     topWinners: byPnl.filter((h) => h.pnl > 0).slice(0, 3),
     topLosers: byPnl.filter((h) => h.pnl < 0).reverse().slice(0, 3),
     top3Weight: sum(withWeight.slice(0, 3), (h) => h.weight),
+    foreign: withWeight.filter((h) => h.currency !== 'INR').map((h) => ({ ticker: h.ticker, currency: h.currency, fx: h.fx })),
   };
 }
 

@@ -117,6 +117,8 @@ function normCap(s) {
   return s || 'Unclassified';
 }
 
+const US_EXCHANGES = new Set(['NYSE', 'NASDAQ', 'NYSEARCA', 'NYSEAMERICAN', 'AMEX']);
+
 export function parseEquity(rows) {
   const hi = findHeaderRow(rows, [/^ticker/, /^ltp|^cmp/]);
   if (hi < 0) return [];
@@ -141,18 +143,23 @@ export function parseEquity(rows) {
     const ticker = str(cell(r, c.ticker));
     const qty = num(cell(r, c.qty)) ?? 0;
     if (!ticker || qty <= 0) continue;
-    // Only Indian listings: foreign tickers (e.g. NYSE:DELL) are in another currency and are
-    // tracked separately in the net-worth log.
+    // Indian listings are in INR; US listings (e.g. NYSE:DELL) are kept in USD here and
+    // converted to INR by the Worker at today's rate.
     const exch = ticker.includes(':') ? ticker.split(':')[0].toUpperCase() : 'NSE';
-    if (!['NSE', 'BOM', 'BSE'].includes(exch)) continue;
+    const currency = ['NSE', 'BOM', 'BSE'].includes(exch) ? 'INR' : US_EXCHANGES.has(exch) ? 'USD' : null;
+    if (!currency) continue;
     const avg = num(cell(r, c.avg)) ?? 0;
     const ltp = num(cell(r, c.ltp)) ?? 0;
     const invested = num(cell(r, c.invested)) ?? qty * avg;
     const current = num(cell(r, c.current)) ?? qty * ltp;
-    const pnl = num(cell(r, c.pnl)) ?? current - invested;
+    // The US block's own columns are laid out differently, so compute its P/L rather than trust a column.
+    const pnl = currency === 'INR' ? num(cell(r, c.pnl)) ?? current - invested : current - invested;
+    const rawName = str(cell(r, c.name));
     out.push({
-      name: str(cell(r, c.name)) || ticker,
-      ticker: ticker.replace(/^NSE:|^BOM:/i, ''),
+      name: rawName ? (currency === 'INR' ? rawName : titleIfCaps(rawName)) : ticker.split(':').pop(),
+      ticker: ticker.split(':').pop(),
+      exchange: exch,
+      currency,
       qty,
       avg,
       ltp,
@@ -164,7 +171,7 @@ export function parseEquity(rows) {
       cagr: num(cell(r, c.cagr)),
       years: num(cell(r, c.years)),
       sector: str(cell(r, c.sector)) || null,
-      mcap: normCap(str(cell(r, c.mcap))),
+      mcap: currency === 'INR' ? normCap(str(cell(r, c.mcap))) : 'US stock',
     });
   }
   return out;

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { num, parseDate, parseNetWorthHistory, parseEquity, parseMutualFundTab, parseTransactions } from '../src/parse.js';
-import { netWorthInsights, equityInsights, mutualFundInsights, retirementInsights, spendingInsights, buildMessages } from '../src/insights.js';
+import { netWorthInsights, convertEquity, equityInsights, mutualFundInsights, retirementInsights, spendingInsights, buildMessages } from '../src/insights.js';
 import { sampleSheets } from '../fixtures/sample.js';
 
 test('num handles sheet formats', () => {
@@ -36,11 +36,22 @@ test('full pipeline on sample data', () => {
   assert.ok(nw.allocation.length >= 5);
   assert.ok(Math.abs(nw.allocation.reduce((a, x) => a + x.share, 0) - 1) < 0.01);
 
-  const eqRows = parseEquity(s.Equity);
-  assert.equal(eqRows.length, 6, 'zero-qty, totals and foreign-currency rows are skipped');
-  assert.equal(eqRows[0].mcap, 'Large Cap', 'LargeCap normalised');
-  assert.equal(eqRows[0].ticker, 'ALPHABK');
+  const parsed = parseEquity(s.Equity);
+  assert.equal(parsed.length, 7, 'zero-qty and totals rows are skipped; the US stock is kept');
+  assert.equal(parsed[0].mcap, 'Large Cap', 'LargeCap normalised');
+  assert.equal(parsed[0].ticker, 'ALPHABK');
+  const us = parsed.find((r) => r.currency === 'USD');
+  assert.equal(us.ticker, 'USSTK');
+  assert.equal(us.pnl, us.current - us.invested, 'US P/L computed, not read from a column');
+  const warn = [];
+  assert.equal(convertEquity(parsed, null, warn).length, 6, 'US stock dropped without a USD rate');
+  assert.equal(warn.length, 1);
+  const eqRows = convertEquity(parsed, { usdInr: 80 });
+  const usInr = eqRows.find((r) => r.currency === 'USD');
+  assert.equal(usInr.current, us.current * 80);
+  assert.equal(usInr.ltp, us.ltp, 'native price kept for display');
   const eq = equityInsights(eqRows);
+  assert.equal(eq.foreign.length, 1);
 
   const tab = parseMutualFundTab(s.MutualFund);
   const funds = tab.funds;

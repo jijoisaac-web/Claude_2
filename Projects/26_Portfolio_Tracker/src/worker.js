@@ -1,8 +1,9 @@
 import { verifyAccess, AuthError } from './access.js';
 import { batchGet } from './google.js';
 import { parseNetWorthHistory, parseEquity, parseMutualFundTab, parseTransactions } from './parse.js';
-import { netWorthInsights, equityInsights, mutualFundInsights, retirementInsights, spendingInsights, buildMessages } from './insights.js';
-import { marketData, marketMessages } from './market.js';
+import { netWorthInsights, convertEquity, equityInsights, mutualFundInsights, retirementInsights, spendingInsights, buildMessages } from './insights.js';
+import { marketData, marketMessages, getRates } from './market.js';
+import { stockResearch } from './stocks.js';
 import { sampleSheets } from '../fixtures/sample.js';
 
 // Tabs read from the Finance sheet. Bank tabs are limited to their transaction columns so the
@@ -15,6 +16,7 @@ const RANGES = {
 };
 
 let memo = null; // { at, payload } per isolate
+let stocksMemo = null; // { at, payload } per isolate
 
 async function loadSheets(env) {
   if (env.MOCK_DATA === 'true') return { sheets: sampleSheets(), warnings: ['Showing synthetic sample data (MOCK_DATA=true).'] };
@@ -43,16 +45,20 @@ async function buildPayload(env) {
   const history = parseNetWorthHistory(get('History_Log_2'));
   if (history.glitches.length) warnings.push(`Ignored ${history.glitches.length} glitchy snapshot(s) in History_Log_2 (${history.glitches.join(', ')}): the total was far off both neighbouring days.`);
   const netWorth = netWorthInsights(history);
-  const equity = equityInsights(parseEquity(get('Equity')));
+  // Today's FX (USD->INR for US stocks, MYR->INR for PRS/EPF). Sample data uses fixed rates.
+  const liveOn = env.MOCK_DATA !== 'true' && env.MARKET_DATA !== 'false';
+  let rates = env.MOCK_DATA === 'true' ? { usdInr: 83, myrInr: 18, date: 'sample', source: 'sample rate' } : null;
+  if (liveOn) rates = await getRates().catch((e) => { warnings.push(`Live exchange rates unavailable (${e.message}).`); return null; });
+  const equity = equityInsights(convertEquity(parseEquity(get('Equity')), rates, warnings));
   const mfTab = parseMutualFundTab(get('MutualFund'));
   const mf = mutualFundInsights(mfTab.funds, { hurdle: Number(env.MF_HURDLE_RATE || 0.07) });
   const retirement = retirementInsights(mfTab.retirement);
   const spending = spendingInsights(parseTransactions(get('BankDataINR'), 'INR'));
   // Live NAVs, index comparison and FX from free public APIs (skipped for synthetic data).
   let market = null;
-  if (env.MOCK_DATA !== 'true' && env.MARKET_DATA !== 'false' && mfTab.funds.length) {
+  if (liveOn && mfTab.funds.length) {
     try {
-      market = await marketData(mfTab.funds);
+      market = await marketData(mfTab.funds, rates);
       warnings.push(...market.warnings);
     } catch (err) {
       warnings.push(`Live market data unavailable: ${err.message}`);
@@ -110,6 +116,18 @@ export default {
       }
 
       // Setup aid: shows the first rows of each tab so you can check that headers are detected.
+      // News and quarterly results per stock. Separate from /api/insights so the dashboard
+      // loads first and this fills in after; it reads only the Equity tab.
+      if (url.pathname === '/api/stocks') {
+        const force = url.searchParams.get('refresh') === '1';
+        if (!force && stocksMemo && Date.now() - stocksMemo.at < 30 * 60 * 1000) return json({ ...stocksMemo.payload, cached: true });
+        if (env.MOCK_DATA === 'true' || env.MARKET_DATA === 'false') return json({ generatedAt: new Date().toISOString(), stocks: [], warnings: ['Stock news and results are off for sample data.'] });
+        const sheets = await batchGet(env, [RANGES.Equity]);
+        const payload = await stockResearch(parseEquity(sheets.Equity || []));
+        stocksMemo = { at: Date.now(), payload };
+        return json(payload);
+      }
+
       if (url.pathname === '/api/debug/headers') {
         const tab = url.searchParams.get('tab');
         if (tab && env.MOCK_DATA !== 'true') {

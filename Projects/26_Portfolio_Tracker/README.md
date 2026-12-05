@@ -4,7 +4,8 @@ A private dashboard on Cloudflare Workers that reads the **Finance** Google Shee
 
 - **Net worth**: current total, 1D/1W/1M/YTD/1Y change, all-time high, max drawdown and a trend chart (`History_Log_2`)
 - **Asset allocation**: share by asset class and 30-day change per class
-- **Equity**: P/L per stock, concentration, market-cap split (`Equity`)
+- **Equity**: P/L per stock, concentration, market-cap split (`Equity`). US-listed stocks (e.g. `NYSE:DELL`) are included, converted to INR at today's USD rate
+- **Stock research**: for every stock held, headlines from the last 14 days (Google News, filtered to the company) and the last four reported quarters (Yahoo Finance) with a rule-based view: Strengthening, Steady, Mixed or Weakening, with the reasons. Loaded separately from `/api/stocks`, cached 30 minutes
 - **Mutual funds**: a card per fund with its verdict against an FD hurdle (`MF_HURDLE_RATE`, default 7%), CAGR and post-tax CAGR, average cost vs NAV, LT/ST status and tax, overlap with funds in the same category, and what an FD would have earned. Also shows CAGR by fund, category split and fund-house split (`MutualFund` tab, INR block)
 - **PRS & EPF (Malaysia)**: each PRS and EPF holding by holder in MYR and INR, using the rate the sheet uses (`MutualFund` tab, PRS and EPF blocks)
 - **Market check** (live, not in the sheet): each fund matched to its AMFI scheme, valued at the live NAV, with 1/3/5-year returns, worst fall and distance from its 1-year high, compared with its category index fund (Nifty 50, Midcap 150, Smallcap 250 or Nifty 500). Shows what fund choice earned or cost versus those index funds for the same money and start dates
@@ -13,7 +14,7 @@ A private dashboard on Cloudflare Workers that reads the **Finance** Google Shee
 - **Spending**: monthly income, spend, net and savings rate, spend by category, and a searchable transaction list (`BankDataINR`)
 - **Insights**: rule-based messages such as concentration warnings, spending spikes, LTCG timing and funds trailing their index, also scrolled across the top of the page. No data is sent to any AI service.
 
-Live data comes from free public APIs with no keys: NAVs from [mfapi.in](https://www.mfapi.in/) (AMFI data) and FX from [Frankfurter](https://frankfurter.dev/) (ECB data). Only fund names and scheme codes are sent to them, never amounts. They are cached for 6 hours per Worker instance; if either is down the rest of the dashboard still loads.
+Live data comes from free public sources with no keys: NAVs from [mfapi.in](https://www.mfapi.in/) (AMFI data), FX from [Frankfurter](https://frankfurter.dev/) (ECB data), quarterly results from Yahoo Finance and headlines from Google News. Only fund names, tickers and company names are sent to them, never quantities or amounts. Yahoo's free feed doesn't cover every Indian company (for example it has no recent HDFC Bank results); those stocks show news and an "Out of date" note instead of a view. They are cached for 6 hours per Worker instance; if either is down the rest of the dashboard still loads.
 
 ```
 Browser ──► Cloudflare Access (only your email) ──► Worker
@@ -94,5 +95,6 @@ The Worker checks the Access JWT signature, audience, issuer, expiry and email o
 - `src/parse.js`: one parser per tab (header-based)
 - `src/insights.js`: calculations and rule-based messages
 - `src/market.js`: live NAVs, scheme matching, index comparison, FX
+- `src/stocks.js`: per-stock news and quarterly results with the rule-based view
 - `public/`: UI (no framework, no CDN; charts are hand-rolled SVG)
 - `fixtures/sample.js`: synthetic data for local dev

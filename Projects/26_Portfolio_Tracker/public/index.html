@@ -20,6 +20,7 @@
       <a href="#networth">Net worth</a>
       <a href="#allocation">Allocation</a>
       <a href="#equity">Equity</a>
+      <a href="#stocks">Stock research</a>
       <a href="#mf">Mutual funds</a>
       <a href="#market">Market check</a>
       <a href="#retirement">PRS &amp; EPF</a>
@@ -123,7 +124,7 @@
     <section class="card" id="equity">
       <p class="eyebrow">Direct stocks</p>
       <h2>Equity holdings</h2>
-      <p class="sub">Direct stocks from the Equity tab (open positions only).</p>
+      <p class="sub" id="eq-sub">Direct stocks from the Equity tab (open positions only).</p>
       <div class="tiles" id="eq-tiles"></div>
       <div class="grid2">
         <div>
@@ -137,6 +138,13 @@
         </div>
       </div>
       <details open><summary>Holdings table</summary><div class="table-wrap" id="eq-table"></div></details>
+    </section>
+
+    <section class="card feature" id="stocks">
+      <p class="eyebrow">News and results, stock by stock</p>
+      <h2>Stock research</h2>
+      <p class="sub" id="st-sub">Latest headlines and the last four reported quarters for each stock you hold.</p>
+      <div class="stock-list" id="st-list"></div>
     </section>
 
     <section class="card" id="mf">
@@ -235,7 +243,7 @@
       </div>
     </section>
 
-    <footer class="foot">Data: your Google Sheet · NAVs: AMFI via mfapi.in · FX: ECB via Frankfurter · Computed privately in your Cloudflare Worker</footer>
+    <footer class="foot">Data: your Google Sheet · NAVs: AMFI via mfapi.in · Results: Yahoo Finance · News: Google News · FX: ECB via Frankfurter · Computed privately in your Cloudflare Worker</footer>
   </main>
 
   <script type="module" src="/app.js"></script>

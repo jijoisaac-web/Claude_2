@@ -95,9 +95,12 @@ function renderAllocation() {
   $('alloc-table').innerHTML = table(['Asset class', 'Value', 'Share', '30-day change'], rows);
 }
 
+const priceFmt = (v, cur) => (cur === 'USD' ? '$' + v.toFixed(2) : v.toFixed(2));
 function renderEquity() {
   const eq = DATA.equity;
   if (!eq) { $('eq-tiles').innerHTML = '<div class="empty">No equity data</div>'; return; }
+  const fx = (eq.foreign || []).map((f) => `${f.ticker} in ₹ at today's ${f.currency} rate of ₹${f.fx.toFixed(2)}`);
+  $('eq-sub').textContent = `Direct stocks from the Equity tab (open positions only)${fx.length ? `. ${fx.join('; ')}` : ''}.`;
   $('eq-tiles').innerHTML = [
     tile('Current value', inr(eq.current, true)),
     tile('Invested', inr(eq.invested, true)),
@@ -108,7 +111,7 @@ function renderEquity() {
   hBars($('eq-pnl'), byPnl.map((h) => ({
     label: h.name,
     value: h.pnl,
-    tip: `<div class="t-title">${esc(h.name)} (${esc(h.ticker)})</div><div class="t-value">${esc(inr(h.pnl))} · ${esc(pct(h.pnlPct))}</div><div>Avg ${esc(h.avg.toFixed(2))} → LTP ${esc(h.ltp.toFixed(2))}</div>`,
+    tip: `<div class="t-title">${esc(h.name)} (${esc(h.ticker)})</div><div class="t-value">${esc(inr(h.pnl))} · ${esc(pct(h.pnlPct))}</div><div>Avg ${esc(priceFmt(h.avg, h.currency))} → LTP ${esc(priceFmt(h.ltp, h.currency))}</div>`,
   })), { format: inr, diverging: true });
   const capItems = eq.capSplit.map((c, i) => ({ label: c.name, value: c.value, color: `var(${SLOTS[i] || '--other'})`, ink: INK[SLOTS[i]] }));
   segBar($('eq-cap'), capItems, { format: inr });
@@ -118,8 +121,8 @@ function renderEquity() {
     eq.holdings.map((h) => [
       `${esc(h.name)} <span class="muted">${esc(h.ticker)}</span>`,
       h.qty.toLocaleString('en-IN'),
-      h.avg.toFixed(2),
-      h.ltp.toFixed(2),
+      priceFmt(h.avg, h.currency),
+      priceFmt(h.ltp, h.currency),
       inr(h.invested),
       inr(h.current),
       `<span class="${cls(h.pnl)}">${inr(h.pnl)}</span>`,
@@ -370,12 +373,13 @@ function renderHero() {
 
 function renderTicker() {
   const msgs = DATA.messages || [];
-  if (!msgs.length) { $('ticker').hidden = true; return; }
+  if (!msgs.length && !STOCKS?.stocks?.length) { $('ticker').hidden = true; return; }
   $('ticker').hidden = false;
-  const items = msgs.map((m) => `<span class="tk-item"><b>${esc(m.area)}</b> ${esc(m.text)}</span>`).join('');
+  const heads = (typeof STOCKS !== 'undefined' && STOCKS?.stocks ? STOCKS.stocks : []).filter((s) => s.news.length).map((s) => ({ area: s.ticker, text: s.news[0].title }));
+  const items = [...heads, ...msgs].map((m) => `<span class="tk-item"><b>${esc(m.area)}</b> ${esc(m.text)}</span>`).join('');
   // Two copies so the loop is seamless; speed scales with length.
   $('ticker-track').innerHTML = items + items;
-  $('ticker-track').style.animationDuration = `${Math.max(40, msgs.length * 9)}s`;
+  $('ticker-track').style.animationDuration = `${Math.max(40, (msgs.length + 6) * 9)}s`;
 }
 
 // ---------- market check (live data, not in the sheet) ----------
@@ -531,6 +535,86 @@ function renderLiveFx() {
   $('ret-tiles').insertAdjacentHTML('beforeend', tile(`At today's rate (₹${fx.rate.toFixed(2)})`, inr(live, true), `${live >= r.totalINR ? '+' : '−'}${inr(Math.abs(live - r.totalINR), true)} vs sheet rate · ECB ${fx.date}`, cls(live - r.totalINR)));
 }
 
+// ---------- stock research: news + last 4 quarters (loaded after the main data) ----------
+
+let STOCKS = null;
+const VIEW_LEVEL = { positive: 'positive', info: 'info', warning: 'warning', critical: 'critical', stale: 'unknown', none: 'unknown' };
+
+function bigMoney(v, cur) {
+  if (v === null || v === undefined) return '–';
+  if (cur === 'USD') return Math.abs(v) >= 1e9 ? '$' + (v / 1e9).toFixed(2) + 'B' : '$' + (v / 1e6).toFixed(0) + 'M';
+  return `₹${(v / 1e7).toLocaleString('en-IN', { maximumFractionDigits: 0 })} Cr`;
+}
+function ago(iso) {
+  if (!iso) return '';
+  const h = (Date.now() - Date.parse(iso)) / 3600000;
+  if (h < 1) return 'just now';
+  if (h < 24) return `${Math.round(h)}h ago`;
+  const d = Math.round(h / 24);
+  return d === 1 ? 'yesterday' : `${d} days ago`;
+}
+const qLabel = (iso) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', year: '2-digit', timeZone: 'UTC' });
+
+function renderStocks() {
+  const box = $('st-list');
+  if (!STOCKS) { box.innerHTML = '<div class="empty">Loading news and results…</div>'; return; }
+  if (STOCKS.error) { box.innerHTML = `<div class="empty">Could not load stock research: ${esc(STOCKS.error)}</div>`; return; }
+  if (!STOCKS.stocks.length) { box.innerHTML = `<div class="empty">${esc((STOCKS.warnings || [])[0] || 'No stocks found.')}</div>`; return; }
+  const held = new Map((DATA?.equity?.holdings || []).map((h) => [h.ticker, h]));
+  $('st-sub').textContent = `Headlines from the last 14 days (Google News) and the last four reported quarters (Yahoo Finance). The view is a rule-based reading of the reported numbers, not a recommendation. Updated ${new Date(STOCKS.generatedAt).toLocaleString()}.`;
+  const order = [...STOCKS.stocks].sort((a, b) => (held.get(b.ticker)?.current || 0) - (held.get(a.ticker)?.current || 0));
+  box.innerHTML = order.map((s) => {
+    const h = held.get(s.ticker);
+    const r = s.results;
+    const qs = r.quarters || [];
+    const maxRev = Math.max(...qs.map((q) => q.revenue || 0), 1);
+    const resultRows = qs.map((q) => `<tr>
+        <td>${esc(qLabel(q.date))}</td>
+        <td><span class="qbar" style="width:${Math.round(((q.revenue || 0) / maxRev) * 100)}%"></span>${esc(bigMoney(q.revenue, s.currency))}</td>
+        <td class="${q.net < 0 ? 'down' : ''}">${esc(bigMoney(q.net, s.currency))}</td>
+        <td>${q.revenue ? `${((q.net / q.revenue) * 100).toFixed(1)}%` : '–'}</td></tr>`).join('');
+    const news = s.news.map((n) => `<li>
+        <span class="dot ${n.tone === 'up' ? 'positive' : n.tone === 'down' ? 'warning' : 'unknown'}" title="${n.tone === 'up' ? 'Positive keywords' : n.tone === 'down' ? 'Negative keywords' : 'Neutral'}"></span>
+        <span>${n.link ? `<a href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">${esc(n.title)}</a>` : esc(n.title)}
+        <small class="muted">${esc(n.source || '')}${n.date ? ` · ${esc(ago(n.date))}` : ''}</small></span></li>`);
+    return `<article class="stock-card">
+      <div class="sc-head">
+        <div>
+          <div class="sc-name">${esc(s.company)}</div>
+          <div class="chips"><span class="chip">${esc(s.ticker)} · ${esc(s.exchange)}</span>${s.sector ? `<span class="chip">${esc(s.sector)}</span>` : ''}${h ? `<span class="chip">${pctPlain(h.weight, 0)} of equity</span><span class="chip ${cls(h.pnl)}">${pct(h.pnlPct, 0)} on cost</span>` : ''}</div>
+        </div>
+        <span class="badge ${VIEW_LEVEL[r.status] || 'unknown'}"><span class="dot"></span>${esc(r.label)}</span>
+      </div>
+      <div class="sc-body">
+        <div>
+          <h4>Last ${qs.length || 4} quarters${r.latest ? ` <span class="muted">to ${esc(qLabel(r.latest))}</span>` : ''}</h4>
+          ${qs.length ? `<table class="qtable"><thead><tr><th>Quarter</th><th>Revenue</th><th>Net profit</th><th>Margin</th></tr></thead><tbody>${resultRows}</tbody></table>` : ''}
+          <ul class="reasons">${(r.reasons || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+        </div>
+        <div>
+          <h4>Latest news</h4>
+          ${news.length ? `<ul class="news">${news.slice(0, 5).join('')}</ul>${news.length > 5 ? `<details><summary>${news.length - 5} more</summary><ul class="news">${news.slice(5).join('')}</ul></details>` : ''}` : '<div class="empty">No headlines naming this company in the last 14 days.</div>'}
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+  renderTicker();
+}
+
+async function loadStocks(refresh = false) {
+  STOCKS = null;
+  renderStocks();
+  try {
+    const res = await fetch(`/api/stocks${refresh ? '?refresh=1' : ''}`, { credentials: 'same-origin' });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.detail || body.error || `HTTP ${res.status}`);
+    STOCKS = body;
+  } catch (err) {
+    STOCKS = { error: err.message };
+  }
+  renderStocks();
+}
+
 // ---------- load ----------
 
 function renderAll() {
@@ -544,6 +628,7 @@ function renderAll() {
   renderNetWorth();
   renderAllocation();
   renderEquity();
+  renderStocks();
   renderMF();
   renderMarket();
   renderRetirement();
@@ -562,6 +647,7 @@ async function load(refresh = false) {
     if (!res.ok) throw new Error(res.status === 401 ? `Not authorised (${body.detail || 'sign in through Cloudflare Access'})` : body.detail || `HTTP ${res.status}`);
     DATA = body;
     renderAll();
+    loadStocks(refresh);
   } catch (err) {
     $('meta').textContent = 'Error';
     $('banners').innerHTML = `<div class="banner error">Could not load data: ${esc(err.message)}</div>`;
