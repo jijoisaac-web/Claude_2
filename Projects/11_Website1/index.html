@@ -483,7 +483,7 @@ document.addEventListener('DOMContentLoaded',function(){
         <div class="hrp-send-block">
           <span class="hrp-send-lbl">You send</span>
           <div class="hrp-inp-row">
-            <input class="hrp-inp" id="heroWidgetAmt" type="number" value="1000" min="1" oninput="updateHeroWidget()"/>
+            <input class="hrp-inp" id="heroWidgetAmt" type="number" value="1000" min="1" oninput="syncAmount(this.value);renderRates()"/>
             <span class="hrp-send-cur" id="heroWidgetCurLabel">AED</span>
           </div>
         </div>
@@ -3918,7 +3918,7 @@ document.addEventListener('DOMContentLoaded',function(){
 
 
 
-<script src="/site.js?v=14.6"></script>
+<script src="/site.js?v=14.7"></script>
 
 <!-- MOBILE BOTTOM NAVIGATION BAR -->
 <nav class="mob-bnav" id="mobBnav" aria-label="Mobile bottom navigation">

@@ -1453,6 +1453,8 @@ window.addEventListener('DOMContentLoaded',()=>{
         const pill=document.querySelector('.cflag[data-cur="'+cur+'"]');
         if(pill)pill.classList.add('active');
         updateHeroBg(cur);
+        // Keep hero converter labels + country strip in step with the detected currency
+        if(typeof syncHeroCurrencyUI==='function') syncHeroCurrencyUI(cur,el);
       }
     }
   }
@@ -2507,7 +2509,8 @@ function updateHeroWidget(){
     var bestInr=0;
     P[baseCur].forEach(function(p){
       var rate=midRate*(1-p.spread);
-      var inr=Math.max(0,amt-(p.fee||0))*rate;
+      // Same fee logic as the provider rows (renderRatePreview) so the headline matches the BEST row
+      var inr=Math.max(0,amt-getDynFee(p,amt))*rate;
       if(inr>bestInr)bestInr=inr;
     });
     el.textContent=bestInr>0?'₹'+Math.round(bestInr).toLocaleString('en-IN'):'₹—';
@@ -2515,19 +2518,28 @@ function updateHeroWidget(){
     el.textContent='₹—';
   }
 }
+// Sync hero converter flag/labels and the "Where are you based?" pills to a currency.
+// Used by manual selection AND IP auto-detection (previously only manual selection updated them,
+// so a detected MYR showed MYR rates under an "AED" label).
+function syncHeroCurrencyUI(cur,item){
+  if(!cur)return;
+  item=item||document.querySelector('.cur-item[data-val="'+cur+'"]');
+  var flagEl=document.getElementById('heroWidgetFlag');
+  var curEl=document.getElementById('heroWidgetCur');
+  var curLbl=document.getElementById('heroWidgetCurLabel');
+  var srcFlag=item&&item.querySelector('.ci-flag');
+  if(flagEl&&srcFlag)flagEl.innerHTML=srcFlag.innerHTML;
+  if(curEl)curEl.textContent=cur;
+  if(curLbl)curLbl.textContent=cur;
+  if(typeof updateHeroStrip==='function')updateHeroStrip(cur);
+  updateHeroWidget();
+}
 // Update hero widget when currency changes
 var _origSelectCurrency=typeof selectCurrency==='function'?selectCurrency:null;
 if(_origSelectCurrency){
   selectCurrency=function(el){
     _origSelectCurrency(el);
-    var cur=el.getAttribute('data-val');
-    var flagEl=document.getElementById('heroWidgetFlag');
-    var curEl=document.getElementById('heroWidgetCur');
-    var curLbl=document.getElementById('heroWidgetCurLabel');
-    if(flagEl)flagEl.innerHTML=el.querySelector('.ci-flag').innerHTML;
-    if(curEl)curEl.textContent=cur;
-    if(curLbl)curLbl.textContent=cur;
-    updateHeroWidget();
+    syncHeroCurrencyUI(el.getAttribute('data-val'),el);
   };
 }
 setTimeout(updateHeroWidget,1000);
