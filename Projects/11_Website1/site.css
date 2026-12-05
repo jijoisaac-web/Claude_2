@@ -2945,3 +2945,26 @@ details[open].fl-win-fare-details>.fl-win-fare-summary::before{transform:rotate(
   60%{letter-spacing:1.5px;opacity:.9;}
   100%{letter-spacing:.8px;opacity:1;}
 }
+
+/* ── v14.9 Tool view: opening a tool from the header hides the homepage sections so the tool
+   shows at the top, instead of scrolling ~7,000px past them (see showTab/showHome in site.js) ── */
+body.tool-view > #heroSection,
+body.tool-view > .stats-section,
+body.tool-view > .section,
+body.tool-view > .steps-section,
+body.tool-view > .tools-section,
+body.tool-view > .rtp-section,
+body.tool-view > .guides-section,
+body.tool-view > .cta-banner,
+body.tool-view > .all-tools-section{display:none!important;}
+/* Each affiliate banner sits right after its own tool (rates, NRE/NRO): in tool view show it only
+   with that tool, so e.g. Home Loan doesn't open under two unrelated banners */
+body.tool-view .main > .tool-section:not(.active) + .aff-banner,
+body.tool-view .main > .tool-section:not(.active) + .aff-banner + .aff-disclaimer{display:none!important;}
+
+/* ── v14.9 Phone: hero stats wrap to a 2×2 grid instead of being cut off at the screen edges ── */
+@media (max-width:600px){
+  .hero-stats{flex-wrap:wrap;row-gap:14px;max-width:340px;}
+  .hero-stat-item{flex:0 0 50%;padding:0 6px;box-sizing:border-box;}
+  .hero-stat-sep{display:none;}
+}

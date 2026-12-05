@@ -1386,12 +1386,60 @@ function closeDrawer(){
   document.getElementById('drawerOverlay').classList.remove('open');
   document.body.style.overflow='';
 }
-function showTab(id,btn){setActiveBottomTab(id);
-  if(history&&history.pushState)history.pushState(null,'','#'+id);
+// ── NAVIGATION: tool view + history ─────────────────────────────
+// Opening a tool hides the homepage sections (body.tool-view, see site.css) and jumps to the top,
+// instead of smooth-scrolling ~7,000px (12,000px on mobile) past the homepage.
+// Back/Forward re-open the tool named in the URL hash.
+var TAB_IDS=['rates','timer','invest','nrenro','homeloan','return','dtaa','realty','edplan','edabroad','taxres','articles','proptds','epf','panaadhaar','budget','flights','deals','cards','nrifi'];
+var _navFromHistory=false; // true while restoring from URL (load/Back/Forward): don't push a new history entry
+function openTool(id){
+  var btn=document.querySelector('[data-tab="'+id+'"]');
+  window.showTab(id,btn);
+  if(id==='timer'&&typeof initRateTimer==='function')initRateTimer();
+  if(id==='edabroad'){if(typeof initEdAbroad==='function')initEdAbroad();if(typeof initEdExtraTools==='function')initEdExtraTools();}
+  if(id==='deals'&&typeof initDeals==='function')initDeals();
+  if(id==='cards'&&typeof initCards==='function')initCards();
+}
+function showHome(push){
+  document.body.classList.remove('tool-view');
+  if(push!==false&&location.hash&&history.pushState)history.pushState(null,'',location.pathname+location.search);
+  window.scrollTo({top:0,behavior:'instant'});
+  return false;
+}
+// Apply the current URL hash. Returns true if it was a navigation hash we handle.
+function applyNavHash(){
+  var h=decodeURIComponent(location.hash.slice(1));
+  _navFromHistory=true;
+  try{
+    if(h.indexOf('article/')===0){
+      openTool('articles');
+      var key=h.slice(8);setTimeout(function(){if(typeof openArticle==='function')openArticle(key);},100);
+      return true;
+    }
+    if(h==='guides'){openTool('articles');var rd=document.getElementById('art-reader');if(rd&&rd.style.display==='block'&&typeof closeArticle==='function')closeArticle();return true;}
+    if(TAB_IDS.indexOf(h)>=0){openTool(h);return true;}
+    if(h==='tools'){
+      showHome(false);
+      var at=document.getElementById('allToolsSection');
+      if(at)window.scrollTo({top:at.getBoundingClientRect().top+window.scrollY-70,behavior:'instant'});
+      return true;
+    }
+    if(h===''){if(document.body.classList.contains('tool-view'))showHome(false);return true;}
+    return false; // ordinary in-page anchor (#faq etc.) — leave it alone
+  }finally{_navFromHistory=false;}
+}
+window.addEventListener('popstate',applyNavHash);
+// We position the page ourselves on Back/Forward; stop the browser restoring the old (tall homepage) scroll offset
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+
+function showTab(id,btn){
+  const tabEl=document.getElementById('tab-'+id);if(!tabEl)return;
+  setActiveBottomTab(id);
+  if(!_navFromHistory&&history&&history.pushState&&location.hash!=='#'+id)history.pushState(null,'','#'+id);
   document.querySelectorAll('.tool-section').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.drawer-item').forEach(t=>t.classList.remove('active'));
-  const tabEl=document.getElementById('tab-'+id);if(!tabEl)return;
   tabEl.classList.add('active');
+  document.body.classList.add('tool-view');
   // Mark active in drawer
   const drawerItem=document.querySelector(`.drawer-item[data-tab="${id}"]`);
   if(drawerItem)drawerItem.classList.add('active');
@@ -1401,36 +1449,18 @@ function showTab(id,btn){setActiveBottomTab(id);
   const name=document.getElementById('atbName');
   if(icon)icon.innerHTML=meta.icon;
   if(name)name.textContent=meta.name;
-  // Close drawer & scroll to the active tab section (skip hero/rates header)
+  // Close drawer & jump (no long animated scroll) — homepage sections are hidden in tool view
   closeDrawer();
-  setTimeout(()=>{
-    const el=document.getElementById('tab-'+id);
-    if(el)window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-82,behavior:'smooth'});
-  },50);
+  window.scrollTo({top:0,behavior:'instant'});
 }
 
 // ── INIT ─────────────────────────────────────────
 window.addEventListener('DOMContentLoaded',()=>{
-  // Deep-link: open specific tool tab when arriving from a guide page or standalone page
-  const hash=location.hash;
-  const TAB_IDS=['rates','timer','invest','nrenro','homeloan','return','dtaa','realty','edplan','edabroad','taxres','articles','proptds','epf','panaadhaar','budget','flights','deals','cards'];
-  const _startTab=window._defaultTab||(hash&&TAB_IDS.includes(hash.slice(1))?hash.slice(1):null);
-  if(_startTab){
-    const btn=document.querySelector('[data-tab="'+_startTab+'"]');
-    if(btn){
-      showTab(_startTab,btn);
-      if(_startTab==='timer')initRateTimer();
-      if(_startTab==='edabroad'){initEdAbroad();if(typeof initEdExtraTools==='function')initEdExtraTools();}
-      if(_startTab==='deals')initDeals();
-      if(_startTab==='cards')initCards();
-      setTimeout(()=>{const m=document.querySelector('.main');if(m)window.scrollTo({top:m.getBoundingClientRect().top+window.scrollY-80,behavior:'smooth'});},120);
-    }
-  }
-  // Deep-link: handle #article/key in URL
-  if(hash.startsWith('#article/')){
-    const key=hash.replace('#article/','');
-    showTab('articles',document.querySelector('[data-tab=articles]'));
-    setTimeout(()=>openArticle(key),100);
+  // Deep-link: a URL hash (#homeloan, #guides, #article/x, #tools) wins; otherwise a standalone
+  // calculator page's window._defaultTab. Restored without adding a history entry.
+  if(!(location.hash&&applyNavHash())&&window._defaultTab&&TAB_IDS.indexOf(window._defaultTab)>=0){
+    _navFromHistory=true;
+    try{openTool(window._defaultTab);}finally{_navFromHistory=false;}
   }
   updateExpTotal();
   // ── Render default (AED) IMMEDIATELY so page is not blank ──
