@@ -340,6 +340,197 @@ function renderTransactions() {
     .join('')}</tbody></table>`;
 }
 
+// ---------- hero & ticker ----------
+
+function compactInr(v) {
+  const a = Math.abs(v);
+  if (a >= 1e7) return { num: (v / 1e7).toFixed(2), unit: 'Cr' };
+  if (a >= 1e5) return { num: (v / 1e5).toFixed(1), unit: 'L' };
+  return { num: Math.round(v).toLocaleString('en-IN'), unit: '' };
+}
+
+function renderHero() {
+  const nw = DATA.netWorth;
+  const h = new Date().getHours();
+  $('hero-kicker').textContent = `${h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'}. Your net worth`;
+  if (!nw) { $('hero-number').textContent = '–'; return; }
+  const c = compactInr(nw.total);
+  $('hero-number').innerHTML = `<span class="cur">₹</span>${esc(c.num)}<span class="unit">${esc(c.unit)}</span>`;
+  const m = nw.changes.find((x) => x.label === '1 month' && x.available);
+  const y = nw.changes.find((x) => x.label === '1 year' && x.available);
+  const chips = [
+    m && `<span class="hero-chip">${arrow(m.abs)} ${pct(m.pct)} <em>this month</em></span>`,
+    y && `<span class="hero-chip">${arrow(y.abs)} ${pct(y.pct)} <em>this year</em></span>`,
+    `<span class="hero-chip">${nw.allTimeHigh.fromHighPct > -0.005 ? 'At its all-time high' : `${pct(nw.allTimeHigh.fromHighPct)} <em>from the high</em>`}</span>`,
+    DATA.market?.totals?.navDate && `<span class="hero-chip"><em>Live NAVs</em> ${esc(DATA.market.totals.navDate)}</span>`,
+  ].filter(Boolean);
+  $('hero-chips').innerHTML = chips.join('');
+  $('hero-asof').textContent = `As of ${nw.asOf}`;
+}
+
+function renderTicker() {
+  const msgs = DATA.messages || [];
+  if (!msgs.length) { $('ticker').hidden = true; return; }
+  $('ticker').hidden = false;
+  const items = msgs.map((m) => `<span class="tk-item"><b>${esc(m.area)}</b> ${esc(m.text)}</span>`).join('');
+  // Two copies so the loop is seamless; speed scales with length.
+  $('ticker-track').innerHTML = items + items;
+  $('ticker-track').style.animationDuration = `${Math.max(40, msgs.length * 9)}s`;
+}
+
+// ---------- market check (live data, not in the sheet) ----------
+
+function renderMarket() {
+  const mk = DATA.market;
+  if (!mk || !mk.funds.length) {
+    $('mk-tiles').innerHTML = '<div class="empty">Live market data is unavailable right now. Try Refresh in a minute.</div>';
+    ['mk-vs', 'mk-ret', 'mk-table'].forEach((id) => ($(id).innerHTML = ''));
+    return;
+  }
+  const t = mk.totals;
+  $('mk-sub').textContent = `Live from AMFI (via mfapi.in), NAVs of ${t.navDate}. Each fund is compared with an index fund for its category. None of this is in your sheet.`;
+  const d = t.liveValue - t.sheetValue;
+  $('mk-tiles').innerHTML = [
+    tile('Value at live NAVs', inr(t.liveValue, true), `${d >= 0 ? '+' : '−'}${inr(Math.abs(d), true)} vs sheet`, cls(d)),
+    tile('Beating their index (3Y)', `${t.beatingIndex3y} of ${t.withIndex3y}`, 'funds with 3+ years of history', 'muted'),
+    tile('Fund choice vs index', `<span class="${cls(t.selectionEdge)}">${t.selectionEdge >= 0 ? '+' : '−'}${inr(Math.abs(t.selectionEdge), true)}</span>`, 'same money, same start dates', 'muted'),
+    ...Object.values(mk.benchmarks).slice(0, 2).map((b) => tile(`${b.name}, 3 years`, pctPlain(b.r3y), `1Y ${pct(b.r1y)}`, cls(b.r1y))),
+  ].join('');
+
+  const vs = mk.funds.filter((r) => r.vsIndex3y !== null).sort((a, b) => b.vsIndex3y - a.vsIndex3y);
+  hBars($('mk-vs'), vs.map((r) => ({
+    label: r.short,
+    value: r.vsIndex3y,
+    tip: `<div class="t-title">${esc(r.short)} vs ${esc(r.benchmark)}</div><div class="t-value">${esc(pct(r.vsIndex3y))} a year</div><div>Fund ${esc(pctPlain(r.r3y))} · index ${esc(pctPlain(r.bench3y))} (3Y)</div>`,
+  })), { format: (v) => pct(v), diverging: true, labelWidth: 170 });
+
+  const edge = mk.funds.filter((r) => r.selectionEdge !== null).sort((a, b) => b.selectionEdge - a.selectionEdge);
+  hBars($('mk-ret'), edge.map((r) => ({
+    label: r.short,
+    value: r.selectionEdge,
+    tip: `<div class="t-title">${esc(r.short)} since ${esc(r.sinceDate)}</div><div class="t-value">${esc(r.selectionEdge >= 0 ? '+' : '−')}${esc(inr(Math.abs(r.selectionEdge)))}</div><div>Fund ${esc(pctPlain(r.sinceCagr))} a year · ${esc(r.benchmark)} ${esc(pctPlain(r.benchSinceCagr))}</div>`,
+  })), { format: (v) => `${v >= 0 ? '+' : '−'}${inr(Math.abs(v), true)}`, diverging: true, labelWidth: 170 });
+
+  $('mk-table').innerHTML = table(
+    ['Fund', 'Category', 'Live NAV', '1Y', '3Y', '5Y', 'Index', 'Index 3Y', 'vs index', 'Worst fall (3Y)', 'Off 1Y high', 'Live value'],
+    mk.funds.map((r) => [
+      `<span title="${esc(r.schemeName)} (AMFI ${r.schemeCode})">${esc(r.short)}</span>`,
+      esc(r.category),
+      `${r.liveNav.toFixed(2)} <span class="muted">${esc(r.navDate.slice(5))}</span>`,
+      `<span class="${cls(r.r1y)}">${pct(r.r1y)}</span>`,
+      r.r3y === null ? '–' : pctPlain(r.r3y),
+      r.r5y === null ? '–' : pctPlain(r.r5y),
+      esc(r.benchmark || '–'),
+      r.bench3y === null ? '–' : pctPlain(r.bench3y),
+      r.vsIndex3y === null ? '–' : `<span class="${cls(r.vsIndex3y)}">${pct(r.vsIndex3y)}</span>`,
+      r.maxDrawdown === null ? '–' : `<span class="down">${pct(r.maxDrawdown, 0)}</span>`,
+      r.fromHigh === null ? '–' : pct(r.fromHigh, 0),
+      inr(r.liveValue),
+    ]),
+  );
+}
+
+// ---------- financial independence planner (all in today's rupees) ----------
+
+const FI_KEY = 'fiPlanner';
+function fiDefaults() {
+  const out = { corpus: Math.round(DATA.netWorth?.total || 0), expense: 0, invest: 0, ret: 10, infl: 6, swr: 3.5 };
+  const d = DATA.spending?.INR;
+  if (d) {
+    const ex = getExcluded('INR');
+    const sumEx = (obj) => Object.entries(obj).reduce((a, [c, v]) => a + (ex.has(c) ? 0 : v), 0);
+    const months = d.months.filter((m) => !m.partial).slice(-12);
+    if (months.length) {
+      const spend = months.reduce((a, m) => a + sumEx(m.categories), 0) / months.length;
+      const income = months.reduce((a, m) => a + sumEx(m.creditByCategory), 0) / months.length;
+      out.expense = Math.round(spend / 1000) * 1000;
+      out.invest = Math.max(0, Math.round((income - spend) / 1000) * 1000);
+      out.basis = `average of your last ${months.length} complete months in BankDataINR`;
+    }
+  }
+  return out;
+}
+
+function fiSimulate({ corpus, expense, invest, ret, infl, swr }, maxYears = 50) {
+  const target = (expense * 12) / (swr / 100);
+  const real = (1 + ret / 100) / (1 + infl / 100) - 1;
+  const rm = Math.pow(1 + real, 1 / 12) - 1;
+  const path = [];
+  let c = corpus;
+  let fiMonth = c >= target ? 0 : null;
+  for (let k = 0; k <= maxYears * 12; k++) {
+    if (k) c = c * (1 + rm) + invest;
+    if (fiMonth === null && c >= target) fiMonth = k;
+    path.push({ k, value: c });
+    if (fiMonth !== null && k >= fiMonth + 60 && k >= 120) break;
+  }
+  return { target, fiMonth, path, real };
+}
+
+function monthsLabel(m) {
+  if (m === null) return 'Not within 50 years';
+  if (m === 0) return 'Already there';
+  const y = Math.floor(m / 12);
+  const mo = m % 12;
+  return `${y ? `${y} yr${y > 1 ? 's' : ''}` : ''}${y && mo ? ' ' : ''}${mo ? `${mo} mo` : ''}`;
+}
+const addMonths = (k) => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + k); return d.toISOString().slice(0, 10); };
+
+function renderFI() {
+  const defs = fiDefaults();
+  const saved = JSON.parse(localStorage.getItem(FI_KEY) || '{}');
+  const v = { ...defs, ...saved };
+  const fields = [
+    ['corpus', 'Invested today (₹)', 'Defaults to your net worth', 10000],
+    ['expense', 'Monthly expenses (₹)', defs.basis ? `Default: ${defs.basis}. Indian accounts only, so add your Malaysia living costs (in ₹).` : 'Your monthly living costs', 1000],
+    ['invest', 'Monthly investing (₹)', 'Default: average income minus spend', 1000],
+    ['ret', 'Expected return (% a year)', 'Before inflation', 0.5],
+    ['infl', 'Inflation (% a year)', 'India CPI has averaged about 5–6%', 0.5],
+    ['swr', 'Safe withdrawal rate (%)', '3–4% is common; lower is safer', 0.25],
+  ];
+  $('fi-form').innerHTML = fields.map(([k, label, hint, step]) => `
+    <label class="fi-field"><span>${esc(label)}</span>
+      <input type="number" inputmode="decimal" step="${step}" min="0" data-k="${k}" value="${v[k]}" />
+      <small>${esc(hint)}</small></label>`).join('') +
+    `<div class="fi-actions"><button id="fi-reset" type="button">Reset to my data</button></div>`;
+  $('fi-form').querySelectorAll('input').forEach((inp) => (inp.oninput = () => {
+    const cur = JSON.parse(localStorage.getItem(FI_KEY) || '{}');
+    const n = Number(inp.value);
+    if (Number.isFinite(n)) { cur[inp.dataset.k] = n; localStorage.setItem(FI_KEY, JSON.stringify(cur)); drawFI({ ...defs, ...cur }); }
+  }));
+  $('fi-reset').onclick = () => { localStorage.removeItem(FI_KEY); renderFI(); };
+  drawFI(v);
+}
+
+function drawFI(v) {
+  if (!(v.swr > 0) || !(v.expense > 0)) { $('fi-tiles').innerHTML = '<div class="empty">Enter monthly expenses and a withdrawal rate.</div>'; $('fi-chart').innerHTML = ''; return; }
+  const sim = fiSimulate(v);
+  const coast = fiSimulate({ ...v, invest: 0 });
+  const plus = fiSimulate({ ...v, invest: v.invest + 10000 });
+  const progress = v.corpus / sim.target;
+  const runway = v.corpus / (v.expense * 12);
+  const saved = sim.fiMonth !== null && plus.fiMonth !== null ? sim.fiMonth - plus.fiMonth : null;
+  $('fi-tiles').innerHTML = [
+    tile('FI number', inr(sim.target, true), `${inr(v.expense * 12, true)} a year ÷ ${v.swr}%`, 'muted'),
+    tile('Progress', pctPlain(Math.min(progress, 9.99), 0), progress >= 1 ? 'you have reached it' : `${inr(sim.target - v.corpus, true)} to go`, progress >= 1 ? 'up' : 'muted'),
+    tile('Time to FI', monthsLabel(sim.fiMonth), sim.fiMonth ? `around ${new Date(addMonths(sim.fiMonth)).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}` : '', 'muted'),
+    tile('If you stop investing', monthsLabel(coast.fiMonth), 'growth alone (coast FI)', 'muted'),
+    tile('Runway today', `${runway.toFixed(1)} years`, 'of expenses, with no growth', 'muted'),
+    tile('+₹10k a month', saved === null ? '–' : saved > 0 ? `${monthsLabel(saved)} sooner` : 'no change', 'extra investing', 'muted'),
+  ].join('');
+  $('fi-note').textContent = `Real return ${pctPlain(sim.real)} a year (${v.ret}% minus ${v.infl}% inflation). Figures are in today's rupees. This is a simple projection, not financial advice.`;
+  const pts = sim.path.filter((p, i) => i % 3 === 0 || i === sim.path.length - 1).map((p) => ({ date: addMonths(p.k), value: p.value }));
+  lineChart($('fi-chart'), pts, { format: inr, label: 'Projected corpus', refLine: { value: sim.target, label: `FI ${inr(sim.target, true)}` } });
+}
+
+function renderLiveFx() {
+  const r = DATA.retirement;
+  const fx = DATA.market?.fx;
+  if (!r || !fx) return;
+  const live = r.totalINR * (fx.rate / r.fx);
+  $('ret-tiles').insertAdjacentHTML('beforeend', tile(`At today's rate (₹${fx.rate.toFixed(2)})`, inr(live, true), `${live >= r.totalINR ? '+' : '−'}${inr(Math.abs(live - r.totalINR), true)} vs sheet rate · ECB ${fx.date}`, cls(live - r.totalINR)));
+}
+
 // ---------- load ----------
 
 function renderAll() {
@@ -347,13 +538,18 @@ function renderAll() {
   $('banners').innerHTML = banners;
   $('banners').style.display = banners ? 'grid' : 'none';
   $('banners').style.gap = '8px';
+  renderHero();
+  renderTicker();
   renderMessages();
   renderNetWorth();
   renderAllocation();
   renderEquity();
   renderMF();
+  renderMarket();
   renderRetirement();
+  renderLiveFx();
   renderSpending();
+  renderFI();
   const t = new Date(DATA.generatedAt);
   $('meta').textContent = `Updated ${t.toLocaleString()}${DATA.cached ? ' (cached)' : ''}`;
 }
@@ -387,5 +583,25 @@ addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => DATA && renderAll(), 150);
 });
+
+
+// Header turns solid once the hero scrolls away; the sky layer drifts slower than the page.
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let scrollTick = false;
+function onScroll() {
+  if (scrollTick) return;
+  scrollTick = true;
+  requestAnimationFrame(() => {
+    const y = scrollY;
+    const heroH = $('hero').offsetHeight;
+    const mast = $('top');
+    mast.classList.toggle('solid', y > heroH - mast.offsetHeight - 10);
+    document.documentElement.style.setProperty('--mast-h', `${mast.offsetHeight + 16}px`);
+    if (!reduceMotion && y < heroH) document.querySelector('.hero-back').style.transform = `translateY(${(y * 0.25).toFixed(1)}px)`;
+    scrollTick = false;
+  });
+}
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();
 
 load();

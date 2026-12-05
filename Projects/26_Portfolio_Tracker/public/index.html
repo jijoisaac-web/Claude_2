@@ -8,42 +8,111 @@
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
+  <div class="masthead" id="top">
+  <div class="ticker" id="ticker" hidden><div class="ticker-track" id="ticker-track"></div></div>
   <header class="top">
-    <h1>Portfolio Insights</h1>
+    <a class="brand" href="#hero" aria-label="Back to top">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M2 26 L11 12 L16 19 L21 9 L30 26 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="23" cy="6" r="2.4" fill="currentColor"/></svg>
+      <span>Portfolio<br /><em>Insights</em></span>
+    </a>
     <nav class="tabs">
       <a href="#insights">Insights</a>
       <a href="#networth">Net worth</a>
       <a href="#allocation">Allocation</a>
       <a href="#equity">Equity</a>
       <a href="#mf">Mutual funds</a>
+      <a href="#market">Market check</a>
       <a href="#retirement">PRS &amp; EPF</a>
       <a href="#spending">Spending</a>
+      <a href="#fi">FI planner</a>
     </nav>
     <span class="spacer"></span>
     <span class="meta" id="meta">Loading…</span>
-    <button id="refresh" title="Re-read the Google Sheet">Refresh</button>
-    <button id="theme" title="Toggle light/dark">◐</button>
+    <button id="refresh" class="icon-btn" title="Re-read the Google Sheet and live prices" aria-label="Refresh">↻</button>
+    <button id="theme" class="icon-btn" title="Toggle light/dark" aria-label="Toggle theme">◐</button>
   </header>
+  </div>
+
+  <section class="hero" id="hero" aria-label="Net worth summary">
+    <svg class="hero-back" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#141a33" />
+          <stop offset="0.38" stop-color="#4a3462" />
+          <stop offset="0.62" stop-color="#b8506a" />
+          <stop offset="0.8" stop-color="#f08a4b" />
+          <stop offset="1" stop-color="#ffc27a" />
+        </linearGradient>
+        <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#fff3d1" stop-opacity="1" />
+          <stop offset="0.25" stop-color="#ffd38a" stop-opacity="0.85" />
+          <stop offset="1" stop-color="#ff9a5a" stop-opacity="0" />
+        </radialGradient>
+        <filter id="soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="18" /></filter>
+        <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffb070" stop-opacity="0" />
+          <stop offset="1" stop-color="#ffb070" stop-opacity="0.35" />
+        </linearGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#sky)" />
+      <circle cx="1060" cy="640" r="330" fill="url(#sun)" />
+      <g filter="url(#soft)" opacity="0.55">
+        <ellipse cx="300" cy="260" rx="380" ry="40" fill="#e9a28c" />
+        <ellipse cx="1250" cy="200" rx="420" ry="34" fill="#d98a9a" />
+        <ellipse cx="820" cy="420" rx="520" ry="30" fill="#ffc59a" />
+        <ellipse cx="200" cy="480" rx="300" ry="22" fill="#f6a27a" />
+      </g>
+      <path d="M0 700 L140 610 L260 650 L420 560 L560 640 L700 590 L860 660 L1010 600 L1180 650 L1330 580 L1480 640 L1600 610 L1600 900 L0 900 Z" fill="#7a4a6e" opacity="0.75" />
+      <path d="M0 760 L120 700 L300 740 L460 680 L640 750 L820 700 L980 760 L1160 710 L1340 770 L1500 720 L1600 750 L1600 900 L0 900 Z" fill="#4a2f52" />
+      <rect y="560" width="1600" height="340" fill="url(#haze)" />
+    </svg>
+
+    <div class="hero-type">
+      <p class="hero-kicker" id="hero-kicker">Your net worth</p>
+      <h1 class="hero-number" id="hero-number">&nbsp;</h1>
+    </div>
+
+    <svg class="hero-front" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path d="M0 820 L30 800 L45 770 L60 800 L80 790 L95 755 L110 795 L135 785 L150 745 L168 790 L190 780 L205 750 L222 792 L250 800 L270 768 L288 805 L320 812 L340 780 L356 815 L400 822 L420 790 L438 826 L480 830 L520 806 L560 834 L620 830 L660 812 L700 838 L760 842 L820 826 L880 846 L960 850 L1600 860 L1600 900 L0 900 Z" fill="#191426" />
+      <path d="M1080 900 L1100 790 L1150 740 L1230 712 L1300 716 L1370 745 L1430 800 L1460 900 Z" fill="#120e1c" />
+      <path d="M1150 742 L1230 714 L1300 718 L1330 732 L1260 728 L1200 740 Z" fill="#2b2238" />
+      <g fill="#120e1c">
+        <circle cx="1262" cy="566" r="13" />
+        <path d="M1250 584 Q1262 578 1274 584 L1280 640 L1272 642 L1276 712 L1266 712 L1262 660 L1258 712 L1248 712 L1252 642 L1244 640 Z" />
+        <path d="M1252 590 L1205 540 L1198 546 L1246 604 Z" />
+        <path d="M1272 590 L1318 538 L1325 544 L1278 604 Z" />
+      </g>
+    </svg>
+
+    <div class="hero-foot">
+      <div class="hero-chips" id="hero-chips"></div>
+      <span class="hero-asof" id="hero-asof"></span>
+    </div>
+    <a class="scroll-cue" href="#insights">Scroll to discover</a>
+  </section>
 
   <main>
     <div id="banners"></div>
 
     <section class="card" id="insights">
+      <p class="eyebrow">What stands out</p>
       <h2>Insights</h2>
-      <p class="sub">Rule-based observations computed from your sheet. These are not financial advice.</p>
+      <p class="sub">Rule-based observations from your sheet and live market data. These are not financial advice.</p>
       <ul class="messages" id="messages"></ul>
     </section>
 
     <section class="card" id="networth">
+      <p class="eyebrow">The big picture</p>
       <h2>Net worth</h2>
       <p class="sub" id="nw-sub"></p>
-      <div class="hero" id="nw-hero">–</div>
+      <div class="hero-inline" id="nw-hero">–</div>
       <div class="tiles" id="nw-tiles" style="margin-top:12px"></div>
       <div class="controls" id="nw-range"></div>
       <div class="chart" id="nw-chart"></div>
     </section>
 
     <section class="card" id="allocation">
+      <p class="eyebrow">Where it sits</p>
       <h2>Asset allocation</h2>
       <p class="sub">Share of net worth by asset class, with the change over the last 30 days.</p>
       <div class="chart" id="alloc-chart"></div>
@@ -52,6 +121,7 @@
     </section>
 
     <section class="card" id="equity">
+      <p class="eyebrow">Direct stocks</p>
       <h2>Equity holdings</h2>
       <p class="sub">Direct stocks from the Equity tab (open positions only).</p>
       <div class="tiles" id="eq-tiles"></div>
@@ -70,6 +140,7 @@
     </section>
 
     <section class="card" id="mf">
+      <p class="eyebrow">Fund by fund</p>
       <h2>Mutual funds</h2>
       <p class="sub">Indian funds from the MutualFund tab. Each fund is judged against a fixed-deposit hurdle (<span id="mf-hurdle"></span> a year). LT = held more than 1 year.</p>
       <div class="tiles" id="mf-tiles"></div>
@@ -92,14 +163,34 @@
       <div id="mf-soon"></div>
     </section>
 
+    <section class="card feature" id="market">
+      <p class="eyebrow">Live, not in your sheet</p>
+      <h2>Market check</h2>
+      <p class="sub" id="mk-sub">Live NAVs and index comparisons.</p>
+      <div class="tiles" id="mk-tiles"></div>
+      <div class="grid2">
+        <div>
+          <h3 class="sub" style="margin-bottom:8px">Fund vs its index: 3-year return gap (% a year)</h3>
+          <div class="chart" id="mk-vs"></div>
+        </div>
+        <div>
+          <h3 class="sub" style="margin-bottom:8px">Fund choice vs index fund, since you invested (₹)</h3>
+          <div class="chart" id="mk-ret"></div>
+        </div>
+      </div>
+      <details open><summary>Fund returns, risk and index comparison</summary><div class="table-wrap" id="mk-table"></div></details>
+    </section>
+
     <section class="card" id="retirement">
-      <h2>PRS &amp; EPF (Malaysia)</h2>
+      <p class="eyebrow">Malaysia</p>
+      <h2>PRS &amp; EPF</h2>
       <p class="sub" id="ret-sub">Retirement holdings from the PRS and EPF blocks of the MutualFund tab, in MYR, with INR values at the rate your sheet uses.</p>
       <div class="tiles" id="ret-tiles"></div>
       <div class="table-wrap" id="ret-table"></div>
     </section>
 
     <section class="card" id="spending">
+      <p class="eyebrow">Money in, money out</p>
       <h2>Spending &amp; cash flow</h2>
       <p class="sub">From the BankDataINR tab. Click a month or a category bar to filter the transactions below.</p>
       <div class="controls">
@@ -129,6 +220,22 @@
         <div class="checks" id="sp-exclude" style="margin-top:8px"></div>
       </details>
     </section>
+
+    <section class="card feature" id="fi">
+      <p class="eyebrow">The road ahead</p>
+      <h2>Financial independence planner</h2>
+      <p class="sub">When could your investments cover your expenses? Starts from your own numbers; change any of them. Your edits are saved in this browser only.</p>
+      <div class="fi-layout">
+        <form class="fi-form" id="fi-form" onsubmit="return false"></form>
+        <div>
+          <div class="tiles" id="fi-tiles"></div>
+          <div class="chart" id="fi-chart"></div>
+          <p class="sub" id="fi-note" style="margin-top:8px"></p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot">Data: your Google Sheet · NAVs: AMFI via mfapi.in · FX: ECB via Frankfurter · Computed privately in your Cloudflare Worker</footer>
   </main>
 
   <script type="module" src="/app.js"></script>

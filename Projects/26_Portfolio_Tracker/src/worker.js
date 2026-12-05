@@ -2,6 +2,7 @@ import { verifyAccess, AuthError } from './access.js';
 import { batchGet } from './google.js';
 import { parseNetWorthHistory, parseEquity, parseMutualFundTab, parseTransactions } from './parse.js';
 import { netWorthInsights, equityInsights, mutualFundInsights, retirementInsights, spendingInsights, buildMessages } from './insights.js';
+import { marketData, marketMessages } from './market.js';
 import { sampleSheets } from '../fixtures/sample.js';
 
 // Tabs read from the Finance sheet. Bank tabs are limited to their transaction columns so the
@@ -47,6 +48,16 @@ async function buildPayload(env) {
   const mf = mutualFundInsights(mfTab.funds, { hurdle: Number(env.MF_HURDLE_RATE || 0.07) });
   const retirement = retirementInsights(mfTab.retirement);
   const spending = spendingInsights(parseTransactions(get('BankDataINR'), 'INR'));
+  // Live NAVs, index comparison and FX from free public APIs (skipped for synthetic data).
+  let market = null;
+  if (env.MOCK_DATA !== 'true' && env.MARKET_DATA !== 'false' && mfTab.funds.length) {
+    try {
+      market = await marketData(mfTab.funds);
+      warnings.push(...market.warnings);
+    } catch (err) {
+      warnings.push(`Live market data unavailable: ${err.message}`);
+    }
+  }
   const defaultExcluded = (env.DEFAULT_EXCLUDED_CATEGORIES || '').split(',').map((s) => s.trim()).filter(Boolean);
 
   for (const [label, ok] of [
@@ -59,11 +70,12 @@ async function buildPayload(env) {
   return {
     generatedAt: new Date().toISOString(),
     warnings,
-    messages: buildMessages({ netWorth, equity, mf, retirement, spending }, defaultExcluded),
+    messages: [...buildMessages({ netWorth, equity, mf, retirement, spending }, defaultExcluded), ...marketMessages(market, retirement)],
     netWorth,
     equity,
     mutualFunds: mf,
     retirement,
+    market,
     spending,
     defaultExcludedCategories: defaultExcluded,
   };

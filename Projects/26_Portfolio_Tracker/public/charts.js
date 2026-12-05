@@ -45,15 +45,16 @@ function niceTicks(min, max, count = 4) {
 
 const shortDate = (iso) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit', timeZone: 'UTC' });
 
-/** Line chart with crosshair tooltip. data: [{date, value}] */
-export function lineChart(el, data, { format, label = 'Value' } = {}) {
+/** Line chart with crosshair tooltip. data: [{date, value}]. refLine: {value, label} draws a dashed target line. */
+export function lineChart(el, data, { format, label = 'Value', refLine } = {}) {
   if (!data.length) { el.innerHTML = '<div class="empty">No data</div>'; return; }
   const { svg, width, height, show, hide } = setup(el, 260);
   const m = { l: 64, r: 72, t: 12, b: 28 };
   const iw = width - m.l - m.r;
   const ih = height - m.t - m.b;
   const vals = data.map((d) => d.value);
-  const { lo, hi, ticks } = niceTicks(Math.min(...vals), Math.max(...vals));
+  const domain = refLine ? [...vals, refLine.value] : vals;
+  const { lo, hi, ticks } = niceTicks(Math.min(...domain), Math.max(...domain));
   const x = (i) => m.l + (data.length === 1 ? iw / 2 : (i / (data.length - 1)) * iw);
   const y = (v) => m.t + ih - ((v - lo) / (hi - lo)) * ih;
 
@@ -69,6 +70,10 @@ export function lineChart(el, data, { format, label = 'Value' } = {}) {
     svgEl('text', { x: x(i), y: height - 8, 'text-anchor': k === 0 ? 'start' : k === nx - 1 ? 'end' : 'middle' }, svg).textContent = shortDate(data[i].date);
   }
 
+  if (refLine) {
+    svgEl('line', { x1: m.l, x2: m.l + iw, y1: y(refLine.value), y2: y(refLine.value), stroke: 'var(--text-secondary)', 'stroke-width': 1, 'stroke-dasharray': '4 4' }, svg);
+    svgEl('text', { x: m.l + 4, y: y(refLine.value) - 6, class: 'label-strong' }, svg).textContent = refLine.label;
+  }
   const d = data.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join('');
   svgEl('path', { d, fill: 'none', stroke: 'var(--s1)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
 

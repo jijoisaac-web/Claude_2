@@ -1,0 +1,305 @@
+// Live market data that the sheet doesn't have:
+//  - mutual-fund NAV history from mfapi.in (free, no key; AMFI data)
+//  - MYR -> INR rate from Frankfurter (free, no key; ECB data)
+// Everything here is best-effort: a failure adds a warning and the dashboard still loads.
+
+const MFAPI = 'https://api.mfapi.in/mf';
+const FX_URL = 'https://api.frankfurter.dev/v1/latest?base=MYR&symbols=INR';
+const DAY = 86400000;
+const YEAR = 365.25 * DAY;
+const NAV_TTL = 6 * 3600 * 1000;
+const MATCH_TTL = 7 * 24 * 3600 * 1000;
+
+// Direct-plan index funds used as each category's benchmark (long NAV histories).
+export const BENCHMARKS = {
+  large: { code: 120716, name: 'Nifty 50' }, // UTI Nifty 50 Index Fund
+  mid: { code: 147622, name: 'Nifty Midcap 150' }, // Motilal Oswal Nifty Midcap 150 Index Fund
+  small: { code: 147623, name: 'Nifty Smallcap 250' }, // Motilal Oswal Nifty Smallcap 250 Index Fund
+  broad: { code: 147625, name: 'Nifty 500' }, // Motilal Oswal Nifty 500 Index Fund
+};
+
+export function benchmarkKey(category = '') {
+  const c = category.toLowerCase();
+  if (/hybrid|debt|multi asset|arbitrage|liquid|gold/.test(c)) return null;
+  if (/large & mid|large and mid/.test(c)) return 'broad';
+  if (/large cap/.test(c)) return 'large';
+  if (/mid cap/.test(c)) return 'mid';
+  if (/small cap/.test(c)) return 'small';
+  if (/equity|flexi|multi cap|focused|elss|value|contra/.test(c)) return 'broad';
+  return null;
+}
+
+// ---------- scheme matching ----------
+
+const STOP = new Set(['fund', 'direct', 'plan', 'growth', 'option', 'regular', 'the', 'scheme', 'mutual']);
+const norm = (s) => s.toLowerCase().replace(/(multi|mid|small|large|flexi)cap/g, '$1 cap').replace(/&/g, ' and ').replace(/[^a-z0-9 ]/g, ' ');
+const tokens = (s) => norm(s).split(/\s+/).filter((t) => t && !STOP.has(t));
+const rawTokens = (s) => s.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((t) => t && !STOP.has(t));
+
+/** Picks the Direct-Growth scheme whose name best matches the sheet's fund name. */
+export function pickScheme(fundName, candidates) {
+  const key = [...new Set(tokens(fundName))];
+  let best = null;
+  for (const c of candidates) {
+    if (!/direct/i.test(c.schemeName) || !/growth/i.test(c.schemeName)) continue;
+    if (/idcw|dividend|bonus|segregated|institutional/i.test(c.schemeName)) continue;
+    const ct = new Set(tokens(c.schemeName));
+    const score = key.filter((t) => ct.has(t)).length * 2 - [...ct].filter((t) => !key.includes(t)).length;
+    if (!best || score > best.score) best = { code: c.schemeCode, name: c.schemeName, score };
+  }
+  return best && best.score > 0 ? best : null;
+}
+
+// ---------- NAV maths (series: [{t, nav}] oldest first) ----------
+
+/** mfapi rows ({date:'dd-mm-yyyy', nav:'123.4'}, newest first) -> [{t, nav}] oldest first. */
+export function parseNavRows(rows = []) {
+  const out = [];
+  for (const r of rows) {
+    const [d, m, y] = String(r.date).split('-').map(Number);
+    const nav = Number(r.nav);
+    if (!y || !(nav > 0)) continue;
+    out.push({ t: Date.UTC(y, m - 1, d), nav });
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+
+/** NAV on or before t (falls back to the first point if t is before the series, within 10 days). */
+export function navOn(series, t) {
+  if (!series.length || t < series[0].t - 10 * DAY) return null;
+  let lo = 0;
+  let hi = series.length - 1;
+  if (t <= series[0].t) return series[0];
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (series[mid].t <= t) lo = mid; else hi = mid - 1;
+  }
+  return series[lo];
+}
+
+const cagr = (from, to, years) => (from > 0 && years > 0 ? Math.pow(to / from, 1 / years) - 1 : null);
+
+/** Point-to-point annualised return over the last `years` (null if history is too short). */
+export function trailingReturn(series, years) {
+  const last = series.at(-1);
+  if (!last) return null;
+  const start = navOn(series, last.t - years * YEAR);
+  if (!start || last.t - start.t < (years * YEAR) - 15 * DAY) return null;
+  return years <= 1 ? last.nav / start.nav - 1 : cagr(start.nav, last.nav, years);
+}
+
+/** Return from date t to the latest NAV, plus the growth factor. */
+export function returnSince(series, t) {
+  const last = series.at(-1);
+  const start = navOn(series, t);
+  if (!last || !start) return null;
+  const years = (last.t - t) / YEAR;
+  return { factor: last.nav / start.nav, cagr: years >= 1 ? cagr(start.nav, last.nav, years) : null, years };
+}
+
+/** Worst peak-to-trough fall within the last `years`, and how far today's NAV is below its 1-year high. */
+export function drawdowns(series, years = 3) {
+  const last = series.at(-1);
+  if (!last) return { maxDrawdown: null, fromHigh: null };
+  const since = last.t - years * YEAR;
+  let peak = 0;
+  let maxDd = 0;
+  let high1y = 0;
+  for (const p of series) {
+    if (p.t < since) continue;
+    peak = Math.max(peak, p.nav);
+    maxDd = Math.min(maxDd, p.nav / peak - 1);
+    if (p.t >= last.t - YEAR) high1y = Math.max(high1y, p.nav);
+  }
+  return { maxDrawdown: maxDd, fromHigh: high1y ? last.nav / high1y - 1 : null };
+}
+
+// ---------- fetching (with per-isolate caches) ----------
+
+const navCache = new Map(); // code -> { at, meta, series }
+const matchCache = new Map(); // fund name -> { at, match }
+let fxCache = null;
+
+async function getJson(url, ttlSeconds) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(10000), cf: { cacheTtl: ttlSeconds, cacheEverything: true } });
+  if (!res.ok) throw new Error(`${new URL(url).host} returned ${res.status}`);
+  return res.json();
+}
+
+async function matchScheme(fundName) {
+  const hit = matchCache.get(fundName);
+  if (hit && Date.now() - hit.at < MATCH_TTL) return hit.match;
+  const queries = [...new Set([[...new Set(tokens(fundName))].join(' '), [...new Set(rawTokens(fundName))].join(' ')])];
+  const lists = await Promise.all(queries.map((q) => getJson(`${MFAPI}/search?q=${encodeURIComponent(q)}`, 86400).catch(() => [])));
+  const seen = new Map();
+  for (const r of lists.flat()) seen.set(r.schemeCode, r);
+  const match = pickScheme(fundName, [...seen.values()]);
+  matchCache.set(fundName, { at: Date.now(), match });
+  return match;
+}
+
+async function getHistory(code, fromT) {
+  const hit = navCache.get(code);
+  if (hit && Date.now() - hit.at < NAV_TTL && hit.series[0]?.t <= fromT + 10 * DAY) return hit;
+  const iso = (t) => new Date(t).toISOString().slice(0, 10);
+  const j = await getJson(`${MFAPI}/${code}?startDate=${iso(fromT - 15 * DAY)}&endDate=${iso(Date.now())}`, 21600);
+  const entry = { at: Date.now(), meta: j.meta || {}, series: parseNavRows(j.data) };
+  navCache.set(code, entry);
+  return entry;
+}
+
+async function getFx() {
+  if (fxCache && Date.now() - fxCache.at < NAV_TTL) return fxCache.fx;
+  const j = await getJson(FX_URL, 21600);
+  const fx = j?.rates?.INR ? { rate: j.rates.INR, date: j.date, source: 'ECB via Frankfurter' } : null;
+  fxCache = { at: Date.now(), fx };
+  return fx;
+}
+
+// ---------- the market block of the payload ----------
+
+const toT = (iso) => (iso ? Date.parse(iso + 'T00:00:00Z') : NaN);
+
+/**
+ * funds: parsed MutualFund rows ({fund, short, date, units, nav, invested, value, sip}).
+ * Returns { funds:[...], totals, benchmarks, fx, warnings }.
+ */
+export async function marketData(funds) {
+  const warnings = [];
+  const held = funds.filter((f) => f.units > 0);
+  const fiveYearsAgo = Date.now() - 5 * YEAR;
+  const earliest = Math.min(fiveYearsAgo, ...held.map((f) => toT(f.date)).filter(Number.isFinite));
+
+  const [matches, fx] = await Promise.all([
+    Promise.all(held.map((f) => matchScheme(f.fund).catch(() => null))),
+    getFx().catch((e) => { warnings.push(`Live MYR→INR rate unavailable (${e.message}).`); return null; }),
+  ]);
+
+  const histories = await Promise.all(held.map((f, i) => (matches[i] ? getHistory(matches[i].code, earliest).catch(() => null) : null)));
+
+  const rows = [];
+  const needBench = new Set();
+  held.forEach((f, i) => {
+    const m = matches[i];
+    const h = histories[i];
+    if (!m || !h?.series.length) {
+      warnings.push(`No live NAV for ${f.short}: ${m ? 'NAV history unavailable' : 'no matching scheme on AMFI'}.`);
+      return;
+    }
+    const last = h.series.at(-1);
+    // Guard against a wrong match: the sheet's NAV (if any) should be close to the live one.
+    if (f.nav > 0 && Math.abs(last.nav / f.nav - 1) > 0.15) {
+      warnings.push(`Skipped live NAV for ${f.short}: matched "${m.name}" but its NAV ${last.nav} is far from the sheet's ${f.nav}.`);
+      return;
+    }
+    const category = h.meta.scheme_category || '';
+    const bKey = benchmarkKey(category);
+    if (bKey) needBench.add(bKey);
+    rows.push({ f, m, h, last, category, bKey });
+  });
+
+  const benchHist = {};
+  await Promise.all([...needBench].map(async (k) => {
+    try { benchHist[k] = await getHistory(BENCHMARKS[k].code, earliest); } catch { warnings.push(`Benchmark ${BENCHMARKS[k].name} unavailable.`); }
+  }));
+  const benchmarks = Object.fromEntries(Object.entries(benchHist).map(([k, h]) => [k, {
+    name: BENCHMARKS[k].name,
+    r1y: trailingReturn(h.series, 1),
+    r3y: trailingReturn(h.series, 3),
+    r5y: trailingReturn(h.series, 5),
+  }]));
+
+  const out = rows.map(({ f, m, h, last, category, bKey }) => {
+    const liveValue = f.units * last.nav;
+    const startT = toT(f.date);
+    const since = Number.isFinite(startT) ? returnSince(h.series, startT) : null;
+    const bh = bKey ? benchHist[bKey] : null;
+    const bSince = bh && Number.isFinite(startT) ? returnSince(bh.series, startT) : null;
+    const r3y = trailingReturn(h.series, 3);
+    const b3y = bKey && benchmarks[bKey] ? benchmarks[bKey].r3y : null;
+    // Fund-vs-index on equal terms: the invested amount put into each on the same start date.
+    // (Your actual value differs because top-ups went in later; that timing effect is excluded.)
+    const fundSameTiming = since && bSince && f.invested ? f.invested * since.factor : null;
+    const indexValue = fundSameTiming !== null ? f.invested * bSince.factor : null;
+    return {
+      fund: f.fund,
+      short: f.short,
+      schemeCode: m.code,
+      schemeName: m.name,
+      category: category.replace(/^Equity Schemes? - /, '').replace(/^Hybrid Scheme - /, 'Hybrid: '),
+      navDate: new Date(last.t).toISOString().slice(0, 10),
+      liveNav: last.nav,
+      sheetNav: f.nav || null,
+      units: f.units,
+      invested: f.invested,
+      sheetValue: f.value,
+      liveValue,
+      r1y: trailingReturn(h.series, 1),
+      r3y,
+      r5y: trailingReturn(h.series, 5),
+      ...drawdowns(h.series, 3),
+      benchmark: bKey ? BENCHMARKS[bKey].name : null,
+      bench1y: bKey && benchmarks[bKey] ? benchmarks[bKey].r1y : null,
+      bench3y: b3y,
+      vsIndex3y: r3y !== null && b3y !== null ? r3y - b3y : null,
+      sinceDate: f.date,
+      sinceCagr: since?.cagr ?? null,
+      benchSinceCagr: bSince?.cagr ?? null,
+      vsIndexSince: since?.cagr != null && bSince?.cagr != null ? since.cagr - bSince.cagr : null,
+      fundSameTiming,
+      indexValue,
+      selectionEdge: fundSameTiming !== null ? fundSameTiming - indexValue : null,
+      sip: !!f.sip,
+    };
+  }).sort((a, b) => b.liveValue - a.liveValue);
+
+  const s = (k) => out.reduce((a, r) => a + (r[k] || 0), 0);
+  const compared = out.filter((r) => r.indexValue !== null);
+  const totals = {
+    liveValue: s('liveValue'),
+    sheetValue: s('sheetValue'),
+    invested: s('invested'),
+    matched: out.length,
+    held: held.length,
+    navDate: out.map((r) => r.navDate).sort().at(-1) || null,
+    indexValue: compared.reduce((a, r) => a + r.indexValue, 0),
+    comparedValue: compared.reduce((a, r) => a + r.fundSameTiming, 0),
+    selectionEdge: compared.reduce((a, r) => a + r.selectionEdge, 0),
+    comparedCount: compared.length,
+    beatingIndex3y: out.filter((r) => r.vsIndex3y !== null && r.vsIndex3y > 0).length,
+    withIndex3y: out.filter((r) => r.vsIndex3y !== null).length,
+  };
+  return { funds: out, totals, benchmarks, fx, warnings };
+}
+
+// ---------- rule-based messages ----------
+
+const pctS = (v, d = 1) => `${(Math.abs(v) * 100).toFixed(d)}%`;
+const inrS = (v) => `₹${Math.round(Math.abs(v)).toLocaleString('en-IN')}`;
+
+export function marketMessages(market, retirement) {
+  const msgs = [];
+  if (!market) return msgs;
+  const add = (level, text) => msgs.push({ level, area: 'Market', text });
+  const t = market.totals;
+
+  if (t.sheetValue && Math.abs(t.liveValue / t.sheetValue - 1) > 0.01) {
+    const d = t.liveValue - t.sheetValue;
+    add('info', `At live NAVs (${t.navDate}) your ${t.matched} funds are worth ${inrS(t.liveValue)}, ${inrS(d)} ${d >= 0 ? 'more' : 'less'} than the sheet shows.`);
+  }
+  if (t.comparedCount) {
+    const d = t.selectionEdge;
+    add(d >= 0 ? 'positive' : 'warning', `Fund choice vs index funds: picking these ${t.comparedCount} active funds instead of their category index ${d >= 0 ? 'earned' : 'cost'} about ${inrS(d)} (same amounts, same start dates).`);
+  }
+  const lagging = market.funds.filter((r) => r.vsIndex3y !== null && r.vsIndex3y < -0.02);
+  if (lagging.length) add('warning', `Trailing their index by more than 2% a year over 3 years: ${lagging.map((r) => `${r.short} (${pctS(r.vsIndex3y)} behind ${r.benchmark})`).join(', ')}.`);
+  const beating = market.funds.filter((r) => r.vsIndex3y !== null && r.vsIndex3y > 0.02);
+  if (beating.length) add('positive', `Beating their index by more than 2% a year over 3 years: ${beating.map((r) => r.short).join(', ')}.`);
+  const dipped = market.funds.filter((r) => r.fromHigh !== null && r.fromHigh < -0.15);
+  if (dipped.length) add('info', `More than 15% below their 1-year high: ${dipped.map((r) => `${r.short} (${pctS(r.fromHigh, 0)})`).join(', ')}.`);
+  if (market.fx && retirement?.fx && Math.abs(market.fx.rate / retirement.fx - 1) > 0.02) {
+    const d = retirement.totalINR * (market.fx.rate / retirement.fx - 1);
+    add('info', `Your sheet converts MYR at ₹${retirement.fx.toFixed(2)}; today's rate is ₹${market.fx.rate.toFixed(2)}, which changes PRS + EPF by ${d >= 0 ? '+' : '−'}${inrS(d)}.`);
+  }
+  return msgs;
+}
