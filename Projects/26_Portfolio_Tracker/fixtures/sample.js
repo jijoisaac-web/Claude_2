@@ -114,5 +114,5 @@ export function sampleSheets(today = new Date()) {
     }
   }
 
-  return { History_Log_2: history, Equity: equity, MF_History: mf, TRacker: tracker, BankDataINR: inr, MYR_Track: myr };
+  return { History_Log_2: history, Equity: equity, MutualFund: mf, TRacker: tracker, BankDataINR: inr, MYR_Track: myr };
 }
