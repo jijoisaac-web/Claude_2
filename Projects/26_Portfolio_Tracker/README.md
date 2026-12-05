@@ -59,13 +59,13 @@ Then delete the downloaded key file, or move it somewhere safe. The site is now 
 1. Cloudflare dashboard → **Workers & Pages → portfolio-tracker → Settings → Domains & Routes**. Next to the `workers.dev` route, enable **Cloudflare Access**. This creates an Access application. Alternatively, add a custom domain and create a *Self-hosted* application for it under **Zero Trust → Access → Applications**.
 2. Edit that application's policy: **Allow**, *Include → Emails →* your email address.
 3. From the application's overview, copy the **Application Audience (AUD) Tag**. Your **team domain** is shown under **Zero Trust → Settings → Custom Pages** (`<team>.cloudflareaccess.com`).
-4. Uncomment and fill these in `wrangler.toml`:
-   ```toml
-   ACCESS_TEAM_DOMAIN = "<team>.cloudflareaccess.com"
-   ACCESS_AUD = "<aud tag>"
-   ALLOWED_EMAILS = "you@example.com"
+4. Store them as Worker secrets, which keeps your email out of the repo. Each command prompts for the value:
+   ```powershell
+   npx wrangler secret put ACCESS_TEAM_DOMAIN   # <team>.cloudflareaccess.com
+   npx wrangler secret put ACCESS_AUD           # the AUD tag
+   npx wrangler secret put ALLOWED_EMAILS       # you@example.com (comma-separated for more)
    ```
-5. Run `npx wrangler deploy` again.
+   Secrets take effect immediately; no redeploy is needed.
 
 The Worker checks the Access JWT signature, audience, issuer, expiry and email on every API call. The `DEV_BYPASS_AUTH` flag only works on `localhost`/`127.0.0.1`.
 
@@ -78,7 +78,7 @@ The Worker checks the Access JWT signature, audience, issuer, expiry and email o
 | `MF_HURDLE_RATE` | `wrangler.toml` | Annual return a fund must beat to count as good (default 0.07) |
 | `DEFAULT_EXCLUDED_CATEGORIES` | `wrangler.toml` | Categories not counted as "spend" by default. You can also toggle them in the UI, and the choice is saved per browser |
 | `GOOGLE_SERVICE_ACCOUNT_JSON` | secret | Service-account key |
-| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ALLOWED_EMAILS` | `wrangler.toml` | Cloudflare Access verification |
+| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ALLOWED_EMAILS` | secrets | Cloudflare Access verification |
 
 ## Files
 
