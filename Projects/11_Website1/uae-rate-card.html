@@ -431,7 +431,7 @@ async function fetchAndRender(){
 }
 
 function copyLink(){
-  const url=window.location.href.split('?')[0]||'https://nrifinancehub.com/uae-rate-card.html';
+  const url=window.location.href.split('?')[0]||'https://nrifinancehub.com/uae-rate-card';
   navigator.clipboard.writeText(url).then(()=>{
     const btn=event.currentTarget,orig=btn.innerHTML;
     btn.textContent='✓ Copied!';

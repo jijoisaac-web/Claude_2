@@ -1,0 +1,90 @@
+# Portfolio Insights
+
+A private dashboard on Cloudflare Workers that reads the **Finance** Google Sheet and shows:
+
+- **Net worth**: current total, 1D/1W/1M/YTD/1Y change, all-time high, max drawdown and a trend chart (`History_Log_2`)
+- **Asset allocation**: share by asset class and 30-day change per class
+- **Equity**: P/L per stock, concentration, market-cap split (`Equity`)
+- **Mutual funds**: per-fund gains, LTCG vs STCG value, lots about to turn long-term (`MF_History`)
+- **Watchlist signals**: stocks in or below their buy zone and upside to base/bull targets (`TRacker`)
+- **Spending**: monthly money in, spend, net and savings rate, plus spend by category, for INR and MYR (`BankDataINR`, `MYR_Track`)
+- **Insights**: rule-based messages such as concentration warnings, spending spikes and LTCG timing. No data is sent to any AI service.
+
+```
+Browser ──► Cloudflare Access (only your email) ──► Worker
+                                                    ├─ /           static UI (public/)
+                                                    └─ /api/*      verifies Access JWT
+                                                                   → Google Sheets API (service account, read-only)
+                                                                   → parse + compute insights (cached 5 min)
+```
+
+Columns are found **by header name**, not by column letter. Adding or reordering columns in the sheet is fine; renaming a header or a tab may need a tweak in `src/parse.js` or `RANGES` in `src/worker.js`.
+
+## 1. Run locally with sample data
+
+```powershell
+npm install
+copy .dev.vars.example .dev.vars
+npx wrangler dev
+```
+
+Open http://127.0.0.1:8787. It uses synthetic data (`MOCK_DATA=true`), so no credentials are needed. Run the tests with `npm test`.
+
+## 2. Connect your Google Sheet (service account)
+
+1. Open the [Google Cloud console](https://console.cloud.google.com/) and create (or pick) a project.
+2. **APIs & Services → Library**: enable the **Google Sheets API**.
+3. **IAM & Admin → Service Accounts → Create service account**, e.g. `portfolio-reader`. It needs no roles.
+4. Open the account, go to **Keys → Add key → JSON**, and download the key file.
+5. In the Finance sheet, click **Share**, add the service account's email (`…@….iam.gserviceaccount.com`) as **Viewer**, and untick "Notify".
+
+Test with your real data locally:
+- In `.dev.vars`, set `MOCK_DATA=false`.
+- Add `GOOGLE_SERVICE_ACCOUNT_JSON=` followed by the key file's JSON on one line.
+- Restart `wrangler dev`.
+- If a section is empty, open http://127.0.0.1:8787/api/debug/headers to see the first rows of each tab the Worker read.
+
+## 3. Deploy to Cloudflare
+
+```powershell
+npx wrangler login
+Get-Content .\path\to\key.json -Raw | npx wrangler secret put GOOGLE_SERVICE_ACCOUNT_JSON
+npx wrangler deploy
+```
+
+Then delete the downloaded key file, or move it somewhere safe. The site is now at `https://portfolio-tracker.<your-subdomain>.workers.dev`. Until step 4 is done, `/api/*` returns **401**: the Worker fails closed.
+
+## 4. Lock it down with Cloudflare Access (free for up to 50 users)
+
+1. Cloudflare dashboard → **Workers & Pages → portfolio-tracker → Settings → Domains & Routes**. Next to the `workers.dev` route, enable **Cloudflare Access**. This creates an Access application. Alternatively, add a custom domain and create a *Self-hosted* application for it under **Zero Trust → Access → Applications**.
+2. Edit that application's policy: **Allow**, *Include → Emails →* your email address.
+3. From the application's overview, copy the **Application Audience (AUD) Tag**. Your **team domain** is shown under **Zero Trust → Settings → Custom Pages** (`<team>.cloudflareaccess.com`).
+4. Uncomment and fill these in `wrangler.toml`:
+   ```toml
+   ACCESS_TEAM_DOMAIN = "<team>.cloudflareaccess.com"
+   ACCESS_AUD = "<aud tag>"
+   ALLOWED_EMAILS = "you@example.com"
+   ```
+5. Run `npx wrangler deploy` again.
+
+The Worker checks the Access JWT signature, audience, issuer, expiry and email on every API call. The `DEV_BYPASS_AUTH` flag only works on `localhost`/`127.0.0.1`.
+
+## Configuration
+
+| Setting | Where | Purpose |
+|---|---|---|
+| `SHEET_ID` | `wrangler.toml` | The spreadsheet to read |
+| `CACHE_SECONDS` | `wrangler.toml` | How long computed insights are cached (the **Refresh** button bypasses it) |
+| `DEFAULT_EXCLUDED_CATEGORIES` | `wrangler.toml` | Categories not counted as "spend" by default. You can also toggle them in the UI, and the choice is saved per browser |
+| `GOOGLE_SERVICE_ACCOUNT_JSON` | secret | Service-account key |
+| `ACCESS_TEAM_DOMAIN`, `ACCESS_AUD`, `ALLOWED_EMAILS` | `wrangler.toml` | Cloudflare Access verification |
+
+## Files
+
+- `src/worker.js`: routing, auth gate, cache, which tabs are read
+- `src/google.js`: service-account JWT → OAuth token → Sheets `values:batchGet`
+- `src/access.js`: Cloudflare Access JWT verification
+- `src/parse.js`: one parser per tab (header-based)
+- `src/insights.js`: calculations and rule-based messages
+- `public/`: UI (no framework, no CDN; charts are hand-rolled SVG)
+- `fixtures/sample.js`: synthetic data for local dev

@@ -1,0 +1,11 @@
+# Copy to .dev.vars for local development (wrangler dev). Never commit .dev.vars.
+
+# Skip Cloudflare Access verification. Only honoured when the request host is localhost/127.0.0.1.
+DEV_BYPASS_AUTH=true
+
+# Use built-in synthetic sample data instead of calling Google (no credentials needed).
+MOCK_DATA=true
+
+# To use your real sheet locally, set MOCK_DATA=false and paste the service-account key
+# as a single line of JSON:
+# GOOGLE_SERVICE_ACCOUNT_JSON={"type":"service_account","client_email":"...","private_key":"-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n", ...}

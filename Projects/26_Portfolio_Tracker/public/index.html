@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Portfolio Insights</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="top">
+    <h1>Portfolio Insights</h1>
+    <nav class="tabs">
+      <a href="#insights">Insights</a>
+      <a href="#networth">Net worth</a>
+      <a href="#allocation">Allocation</a>
+      <a href="#equity">Equity</a>
+      <a href="#mf">Mutual funds</a>
+      <a href="#watchlist">Watchlist</a>
+      <a href="#spending">Spending</a>
+    </nav>
+    <span class="spacer"></span>
+    <span class="meta" id="meta">Loading…</span>
+    <button id="refresh" title="Re-read the Google Sheet">Refresh</button>
+    <button id="theme" title="Toggle light/dark">◐</button>
+  </header>
+
+  <main>
+    <div id="banners"></div>
+
+    <section class="card" id="insights">
+      <h2>Insights</h2>
+      <p class="sub">Rule-based observations computed from your sheet. These are not financial advice.</p>
+      <ul class="messages" id="messages"></ul>
+    </section>
+
+    <section class="card" id="networth">
+      <h2>Net worth</h2>
+      <p class="sub" id="nw-sub"></p>
+      <div class="hero" id="nw-hero">–</div>
+      <div class="tiles" id="nw-tiles" style="margin-top:12px"></div>
+      <div class="controls" id="nw-range"></div>
+      <div class="chart" id="nw-chart"></div>
+    </section>
+
+    <section class="card" id="allocation">
+      <h2>Asset allocation</h2>
+      <p class="sub">Share of net worth by asset class, with the change over the last 30 days.</p>
+      <div class="chart" id="alloc-chart"></div>
+      <div class="legend" id="alloc-legend"></div>
+      <details><summary>Table view</summary><div class="table-wrap" id="alloc-table"></div></details>
+    </section>
+
+    <section class="card" id="equity">
+      <h2>Equity holdings</h2>
+      <p class="sub">Direct stocks from the Equity tab (open positions only).</p>
+      <div class="tiles" id="eq-tiles"></div>
+      <div class="grid2">
+        <div>
+          <h3 class="sub" style="margin-bottom:8px">Profit / loss by stock</h3>
+          <div class="chart" id="eq-pnl"></div>
+        </div>
+        <div>
+          <h3 class="sub" style="margin-bottom:8px">Market-cap split</h3>
+          <div class="chart" id="eq-cap"></div>
+          <div class="legend" id="eq-cap-legend"></div>
+        </div>
+      </div>
+      <details open><summary>Holdings table</summary><div class="table-wrap" id="eq-table"></div></details>
+    </section>
+
+    <section class="card" id="mf">
+      <h2>Mutual funds</h2>
+      <p class="sub">Aggregated from purchase lots in MF_History. LTCG = held more than 1 year.</p>
+      <div class="tiles" id="mf-tiles"></div>
+      <div class="chart" id="mf-chart"></div>
+      <details open><summary>Funds table</summary><div class="table-wrap" id="mf-table"></div></details>
+      <div id="mf-soon"></div>
+    </section>
+
+    <section class="card" id="watchlist">
+      <h2>Watchlist signals</h2>
+      <p class="sub">From the TRacker tab: where each stock's price (CMP) sits relative to your buy zone and its bear, base and bull targets.</p>
+      <div class="table-wrap" id="wl-table"></div>
+    </section>
+
+    <section class="card" id="spending">
+      <h2>Spending &amp; cash flow</h2>
+      <p class="sub">Debits and credits by month and category from your bank tabs.</p>
+      <div class="controls">
+        <span id="sp-currency"></span>
+        <select id="sp-month" aria-label="Month"></select>
+      </div>
+      <div class="tiles" id="sp-tiles"></div>
+      <div class="grid2">
+        <div>
+          <h3 class="sub" style="margin-bottom:8px">Monthly spend</h3>
+          <div class="chart" id="sp-monthly"></div>
+        </div>
+        <div>
+          <h3 class="sub" style="margin-bottom:8px" id="sp-cat-title">By category</h3>
+          <div class="chart" id="sp-cats"></div>
+        </div>
+      </div>
+      <details><summary>Exclude categories from “spend” (e.g. transfers to savings)</summary>
+        <div class="checks" id="sp-exclude" style="margin-top:8px"></div>
+      </details>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

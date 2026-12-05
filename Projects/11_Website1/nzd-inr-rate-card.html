@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <meta name="description" content="Live NZD to INR exchange rate comparison. 15 New Zealand to India money transfer providers ranked by best rate."/>
-<link rel="canonical" href="https://nrifinancehub.com/nzd-inr-rate-card.html"/>
+<link rel="canonical" href="https://nrifinancehub.com/nzd-inr-rate-card"/>
 <title>NZD → INR Live Rate Card | NRI Finance Hub</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -204,7 +204,7 @@ html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sa
     <div class="footer-row">
       <div class="source-text">
         Rate source: Frankfurter / ECB API. Rates are indicative — not guaranteed.<br>
-        Full comparison at <a href="https://nrifinancehub.com/nzd-inr-rate-card.html" target="_blank">nrifinancehub.com</a>
+        Full comparison at <a href="https://nrifinancehub.com/nzd-inr-rate-card" target="_blank">nrifinancehub.com</a>
       </div>
       <button class="share-btn" onclick="copyLink()">🔗 Share</button>
     </div>
@@ -494,7 +494,7 @@ async function fetchAndRender(){
 }
 
 function copyLink(){
-  const url=window.location.href.split('?')[0]||'https://nrifinancehub.com/nzd-inr-rate-card.html';
+  const url=window.location.href.split('?')[0]||'https://nrifinancehub.com/nzd-inr-rate-card';
   navigator.clipboard.writeText(url).then(()=>{
     const btn=event.currentTarget,orig=btn.innerHTML;
     btn.textContent='✓ Copied!';

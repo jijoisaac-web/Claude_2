@@ -1,0 +1,26 @@
+name = "portfolio-tracker"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+# No per-version preview URLs: only the Access-protected route should exist.
+preview_urls = false
+
+# Static frontend (public/). Requests that don't match a file fall through to the Worker,
+# which serves /api/*. The HTML/JS contain no data; all numbers come from /api/insights.
+[assets]
+directory = "./public"
+run_worker_first = ["/api/*"]
+
+[vars]
+# Google Sheet ID (from the sheet URL). Not secret, but keep the sheet itself private.
+SHEET_ID = "1rb88bBTcS3Zq_VYTCc9hvdJhVgXdd_KdmI-auAc2_Mc"
+# Seconds to cache the computed insights inside the Worker isolate.
+CACHE_SECONDS = "300"
+# Categories that are transfers or investments, not spending/income. Excluded by default; toggle in the UI.
+DEFAULT_EXCLUDED_CATEGORIES = "Savings,Mutual Fund,Equity,Fixed Deposit NEW,FD:Auto Redeem,Fund Transfer,India Conversion,Transfer,PRS"
+# Cloudflare Access settings - fill these in after creating the Access application (see README).
+# ACCESS_TEAM_DOMAIN = "yourteam.cloudflareaccess.com"
+# ACCESS_AUD = "<Application Audience (AUD) Tag>"
+# ALLOWED_EMAILS = "you@example.com"
+
+# Secrets (set with `npx wrangler secret put <NAME>`, never commit):
+#   GOOGLE_SERVICE_ACCOUNT_JSON  - full JSON key of the read-only service account

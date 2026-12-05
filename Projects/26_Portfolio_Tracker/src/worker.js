@@ -1,0 +1,122 @@
+import { verifyAccess, AuthError } from './access.js';
+import { batchGet } from './google.js';
+import { parseNetWorthHistory, parseEquity, parseMutualFunds, parseWatchlist, parseTransactions } from './parse.js';
+import { netWorthInsights, equityInsights, mutualFundInsights, watchlistInsights, spendingInsights, buildMessages } from './insights.js';
+import { sampleSheets } from '../fixtures/sample.js';
+
+// Tabs read from the Finance sheet. Bank tabs are limited to their transaction columns so the
+// pivot tables next to them are ignored.
+const RANGES = {
+  History_Log_2: 'History_Log_2!A1:Z',
+  Equity: 'Equity!A1:Z',
+  MutualFund: 'MutualFund!A1:Z',
+  TRacker: 'TRacker!A1:Z',
+  BankDataINR: 'BankDataINR!A1:J',
+  MYR_Track: 'MYR_Track!A1:H',
+};
+
+let memo = null; // { at, payload } per isolate
+
+async function loadSheets(env) {
+  if (env.MOCK_DATA === 'true') return { sheets: sampleSheets(), warnings: ['Showing synthetic sample data (MOCK_DATA=true).'] };
+  try {
+    return { sheets: await batchGet(env, Object.values(RANGES)), warnings: [] };
+  } catch (err) {
+    // A missing/renamed tab fails the whole batch; retry one by one so the rest still loads.
+    if (!/error 400/.test(String(err.message))) throw err;
+    const sheets = {};
+    const warnings = [];
+    for (const [name, range] of Object.entries(RANGES)) {
+      try {
+        Object.assign(sheets, await batchGet(env, [range]));
+      } catch {
+        warnings.push(`Could not read tab "${name}" - was it renamed?`);
+      }
+    }
+    return { sheets, warnings };
+  }
+}
+
+async function buildPayload(env) {
+  const { sheets, warnings } = await loadSheets(env);
+  const get = (n) => sheets[n] || [];
+
+  const history = parseNetWorthHistory(get('History_Log_2'));
+  const netWorth = netWorthInsights(history);
+  const equity = equityInsights(parseEquity(get('Equity')));
+  const mf = mutualFundInsights(parseMutualFunds(get('MutualFund')));
+  const watchlist = watchlistInsights(parseWatchlist(get('TRacker')));
+  const spending = spendingInsights([
+    ...parseTransactions(get('BankDataINR'), 'INR'),
+    ...parseTransactions(get('MYR_Track'), 'MYR'),
+  ]);
+  const defaultExcluded = (env.DEFAULT_EXCLUDED_CATEGORIES || '').split(',').map((s) => s.trim()).filter(Boolean);
+
+  for (const [label, ok] of [
+    ['net-worth history (History_Log_2)', !!netWorth],
+    ['equity holdings (Equity)', !!equity],
+    ['mutual funds (MutualFund)', !!mf],
+    ['watchlist (TRacker)', watchlist.items.length > 0],
+  ]) if (!ok) warnings.push(`No data parsed for ${label}.`);
+
+  return {
+    generatedAt: new Date().toISOString(),
+    warnings,
+    messages: buildMessages({ netWorth, equity, mf, watchlist, spending }, defaultExcluded),
+    netWorth,
+    equity,
+    mutualFunds: mf,
+    watchlist,
+    spending,
+    defaultExcludedCategories: defaultExcluded,
+  };
+}
+
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'private, no-store' },
+  });
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+
+    try {
+      await verifyAccess(request, env);
+    } catch (err) {
+      if (err instanceof AuthError) return json({ error: 'Unauthorized', detail: err.message }, 401);
+      throw err;
+    }
+
+    try {
+      if (url.pathname === '/api/insights') {
+        const ttl = Number(env.CACHE_SECONDS || 300) * 1000;
+        const force = url.searchParams.get('refresh') === '1';
+        if (!force && memo && Date.now() - memo.at < ttl) return json({ ...memo.payload, cached: true });
+        const payload = await buildPayload(env);
+        memo = { at: Date.now(), payload };
+        return json({ ...payload, cached: false });
+      }
+
+      // Setup aid: shows the first rows of each tab so you can check that headers are detected.
+      if (url.pathname === '/api/debug/headers') {
+        const tab = url.searchParams.get('tab');
+        if (tab && env.MOCK_DATA !== 'true') {
+          const rows = Number(url.searchParams.get('rows') || 60);
+          const data = await batchGet(env, [`'${tab.replace(/'/g, "''")}'!A1:Z${rows}`]);
+          return json({ tab, rows: Object.values(data)[0] || [] });
+        }
+        const { sheets, warnings } = await loadSheets(env);
+        const preview = Object.fromEntries(Object.entries(sheets).map(([k, rows]) => [k, rows.slice(0, 5).map((r) => r.slice(0, 26))]));
+        return json({ warnings, preview });
+      }
+
+      return json({ error: 'Not found' }, 404);
+    } catch (err) {
+      console.error(err);
+      return json({ error: 'Failed to load data', detail: String(err.message || err) }, 502);
+    }
+  },
+};
