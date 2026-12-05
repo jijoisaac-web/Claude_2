@@ -439,6 +439,21 @@ function getLastUpdatedStr(){
   }catch(e){return null;}
 }
 
+/* ── FRANKFURTER (ECB) ─────────────────────────────────────
+   api.frankfurter.app now 301-redirects to api.frankfurter.dev/v1 without CORS headers,
+   so browsers blocked every call. ECB also has no Gulf currencies; those are USD-pegged,
+   so derive them from USD→INR. Resolves to the INR rate for `date` ('latest' or YYYY-MM-DD). */
+var USD_PEG={AED:3.6725,SAR:3.75,QAR:3.64,OMR:0.3845,BHD:0.376};
+var ECB_CURS=['AUD','BRL','CAD','CHF','CNY','CZK','DKK','EUR','GBP','HKD','HUF','IDR','ILS','ISK','JPY','KRW','MXN','MYR','NOK','NZD','PHP','PLN','RON','SEK','SGD','THB','TRY','USD','ZAR'];
+function frankfurterINR(cur,date){
+  var peg=USD_PEG[cur];
+  var from=peg?'USD':cur;
+  if(ECB_CURS.indexOf(from)<0)return Promise.reject('unsupported'); // e.g. KWD (basket peg) — skip, no 404 noise
+  return fetch('https://api.frankfurter.dev/v1/'+(date||'latest')+'?from='+from+'&to=INR')
+    .then(function(r){return r.ok?r.json():Promise.reject();})
+    .then(function(d){var v=d.rates&&d.rates.INR;if(!v)throw 0;return peg?v/peg:v;});
+}
+
 async function fetchRate(c){
   // Return cache if fresh
   const cached=getCachedRate(c);
@@ -449,7 +464,7 @@ async function fetchRate(c){
   const safe=(p)=>Promise.race([p,tout(6000)]);
   const s1=safe(fetch(`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/${cu}.json`).then(r=>r.ok?r.json():Promise.reject()).then(d=>{const v=d[cu]&&d[cu].inr;if(v)return v;throw 0;}));
   const s2=safe(fetch(`https://latest.currency-api.pages.dev/v1/currencies/${cu}.json`).then(r=>r.ok?r.json():Promise.reject()).then(d=>{const v=d[cu]&&d[cu].inr;if(v)return v;throw 0;}));
-  const s3=safe(fetch(`https://api.frankfurter.app/latest?from=${c}&to=INR`).then(r=>r.ok?r.json():Promise.reject()).then(d=>{const v=d.rates&&d.rates.INR;if(v)return v;throw 0;}));
+  const s3=safe(frankfurterINR(c));
   try{
     const v=await Promise.any([s1,s2,s3]);
     rateIsLive=true;
@@ -466,12 +481,12 @@ async function fetchRateCrossCheck(c){
   function safeFetch(p){return Promise.race([p,tout(7000)]).catch(function(){return null;});}
   var r1=safeFetch(fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/'+cu+'.json').then(function(r){return r.ok?r.json():Promise.reject();}).then(function(d){var v=d[cu]&&d[cu].inr;if(v)return v;throw 0;}));
   var r2=safeFetch(fetch('https://latest.currency-api.pages.dev/v1/currencies/'+cu+'.json').then(function(r){return r.ok?r.json():Promise.reject();}).then(function(d){var v=d[cu]&&d[cu].inr;if(v)return v;throw 0;}));
-  var r3=safeFetch(fetch('https://api.frankfurter.app/latest?from='+c+'&to=INR').then(function(r){return r.ok?r.json():Promise.reject();}).then(function(d){var v=d.rates&&d.rates.INR;if(v)return v;throw 0;}));
+  var r3=safeFetch(frankfurterINR(c));
   var results=await Promise.all([r1,r2,r3]);
   return [
     {label:'jsDelivr / fawazahmed0',v:results[0]},
     {label:'currency-api.pages.dev',v:results[1]},
-    {label:'Frankfurter (ECB)',v:results[2]}
+    {label:USD_PEG[c]?'Frankfurter (ECB, via USD peg)':'Frankfurter (ECB)',v:results[2]}
   ];
 }
 
@@ -669,18 +684,18 @@ function setRatesAmt(v){
 }
 
 function fetchRateTrend(cur){
-  if(_trendCache[cur]!==undefined){renderTrendBadge(_trendCache[cur],cur);return;}
+  // Cache the 30-day-old rate (not the % change): midRate may still be the FB fallback on the
+  // first render and only become live later, so the change must be recomputed each time.
+  function show(hist){
+    if(!hist||!midRate||cur!==baseCur)return;
+    renderTrendBadge((midRate-hist)/hist*100,cur);
+  }
+  if(_trendCache[cur]!==undefined){show(_trendCache[cur]);return;}
   var d=new Date();d.setDate(d.getDate()-30);
   var ds=d.toISOString().split('T')[0];
-  fetch('https://api.frankfurter.app/'+ds+'?from='+cur+'&to=INR')
-    .then(function(r){return r.json();})
-    .then(function(data){
-      var hist=data.rates&&data.rates.INR;
-      if(!hist||!midRate)return;
-      var change=(midRate-hist)/hist*100;
-      _trendCache[cur]=change;
-      renderTrendBadge(change,cur);
-    }).catch(function(){});
+  frankfurterINR(cur,ds)
+    .then(function(hist){_trendCache[cur]=hist;show(hist);})
+    .catch(function(){});
 }
 function renderTrendBadge(change,cur){
   var el=document.getElementById('rate-trend-badge');
@@ -1461,7 +1476,6 @@ window.addEventListener('DOMContentLoaded',()=>{
   const t=(ms)=>new Promise((_,r)=>setTimeout(()=>r('timeout'),ms));
   Promise.any([
     Promise.race([fetch('https://ipapi.co/json/').then(r=>r.json()).then(d=>d.country_code),t(4000)]),
-    Promise.race([fetch('https://ip-api.com/json/').then(r=>r.json()).then(d=>d.countryCode),t(4000)]),
     Promise.race([fetch('https://ipinfo.io/json').then(r=>r.json()).then(d=>d.country),t(4000)]),
   ]).then(cc=>{if(cc&&cc!=='timeout')applyDetectedCur(cc);})
     .catch(()=>{})

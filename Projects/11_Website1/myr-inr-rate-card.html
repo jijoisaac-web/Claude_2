@@ -402,7 +402,7 @@ function setAmt(val,btn,custom=false){
 
 async function fetchMidRate(){
   try{const r=await fetch('https://api.exchangerate-api.com/v4/latest/'+FROM_CUR);const d=await r.json();if(d.rates&&d.rates.INR)return d.rates.INR;}catch(e){}
-  try{const r=await fetch('https://api.frankfurter.app/latest?from='+FROM_CUR+'&to=INR');const d=await r.json();if(d.rates&&d.rates.INR)return d.rates.INR;}catch(e){}
+  try{const r=await fetch('https://api.frankfurter.dev/v1/latest?from='+FROM_CUR+'&to=INR');const d=await r.json();if(d.rates&&d.rates.INR)return d.rates.INR;}catch(e){}
   try{const r=await fetch('https://latest.currency-api.pages.dev/v1/currencies/'+FWZ_KEY+'.json');const d=await r.json();if(d[FWZ_KEY]&&d[FWZ_KEY].inr)return d[FWZ_KEY].inr;}catch(e){}
   return null;
 }
@@ -474,7 +474,7 @@ async function fetchHistoricalRate(daysAgo){
   const d=new Date();d.setDate(d.getDate()-daysAgo);
   const ds=d.toISOString().split('T')[0];
   try{
-    const r=await fetch(`https://api.frankfurter.app/${ds}?from=MYR&to=INR`);
+    const r=await fetch(`https://api.frankfurter.dev/v1/${ds}?from=MYR&to=INR`);
     const data=await r.json();
     if(data.rates&&data.rates.INR)return data.rates.INR;
   }catch(e){}
