@@ -16,9 +16,8 @@
       <span>Portfolio<br /><em>Insights</em></span>
     </a>
     <nav class="tabs">
-      <a href="#insights">Insights</a>
-      <a href="#networth">Net worth</a>
-      <a href="#allocation">Allocation</a>
+      <a href="#networth">Net worth &amp; allocation</a>
+      <a href="#rsu">RSU</a>
       <a href="#equity">Equity</a>
       <a href="#stocks">Stock research</a>
       <a href="#mf">Mutual funds</a>
@@ -27,6 +26,7 @@
       <a href="#retirement">PRS &amp; EPF</a>
       <a href="#spending">Spending</a>
       <a href="#fi">FI planner</a>
+      <a href="#insights">Insights</a>
     </nav>
     <span class="spacer"></span>
     <span class="meta" id="meta">Loading…</span>
@@ -90,42 +90,45 @@
       <div class="hero-chips" id="hero-chips"></div>
       <span class="hero-asof" id="hero-asof"></span>
     </div>
-    <a class="scroll-cue" href="#insights">Scroll to discover</a>
+    <a class="scroll-cue" href="#networth">Scroll to discover</a>
   </section>
 
   <main>
     <div id="banners"></div>
 
-    <section class="card" id="insights">
-      <p class="eyebrow">What stands out</p>
-      <h2>Insights</h2>
-      <p class="sub">Rule-based observations from your sheet and live market data. These are not financial advice.</p>
-      <ul class="messages" id="messages"></ul>
-    </section>
-
     <section class="card" id="networth">
       <p class="eyebrow">The big picture</p>
-      <h2>Net worth</h2>
+      <h2>Net worth &amp; allocation</h2>
       <p class="sub" id="nw-sub"></p>
       <div class="hero-inline" id="nw-hero">–</div>
       <div class="tiles" id="nw-tiles" style="margin-top:12px"></div>
-      <div class="controls" id="nw-range"></div>
-      <div class="chart" id="nw-chart"></div>
+      <div class="grid2 nw-grid">
+        <div>
+          <h3 class="sub" style="margin-bottom:8px">Net worth over time</h3>
+          <div class="controls" id="nw-range"></div>
+          <div class="chart" id="nw-chart"></div>
+        </div>
+        <div id="allocation">
+          <h3 class="sub" style="margin-bottom:8px">Where it sits: share by asset class</h3>
+          <div class="chart" id="alloc-chart"></div>
+          <div class="legend" id="alloc-legend"></div>
+          <details><summary>Table view, with the change over the last 30 days</summary><div class="table-wrap" id="alloc-table"></div></details>
+        </div>
+      </div>
     </section>
 
-    <section class="card" id="allocation">
-      <p class="eyebrow">Where it sits</p>
-      <h2>Asset allocation</h2>
-      <p class="sub">Share of net worth by asset class, with the change over the last 30 days.</p>
-      <div class="chart" id="alloc-chart"></div>
-      <div class="legend" id="alloc-legend"></div>
-      <details><summary>Table view</summary><div class="table-wrap" id="alloc-table"></div></details>
+    <section class="card" id="rsu">
+      <p class="eyebrow">Employer shares</p>
+      <h2 id="rsu-title">RSU</h2>
+      <p class="sub" id="rsu-sub">Restricted stock units, kept apart from your direct equity.</p>
+      <div class="tiles" id="rsu-tiles"></div>
+      <div class="table-wrap" id="rsu-table"></div>
     </section>
 
     <section class="card" id="equity">
       <p class="eyebrow">Direct stocks</p>
       <h2>Equity holdings</h2>
-      <p class="sub" id="eq-sub">Direct stocks from the Equity tab (open positions only).</p>
+      <p class="sub" id="eq-sub">Direct stocks from the Equity tab (open positions only, RSUs shown separately).</p>
       <div class="tiles" id="eq-tiles"></div>
       <div class="grid2">
         <div>
@@ -269,7 +272,14 @@
       </div>
     </section>
 
-    <footer class="foot">Data: your Google Sheet · NAVs: AMFI via mfapi.in · Results: Yahoo Finance · News: Google News · FX: ECB via Frankfurter · Computed privately in your Cloudflare Worker</footer>
+    <section class="card" id="insights">
+      <p class="eyebrow">What stands out</p>
+      <h2>Insights</h2>
+      <p class="sub">Rule-based observations from your sheet and live market data. These are not financial advice.</p>
+      <ul class="messages" id="messages"></ul>
+    </section>
+
+    <footer class="foot">Data: your Google Sheet · NAVs: AMFI via mfapi.in · Results: Yahoo Finance · News: Bing News &amp; Yahoo Finance · FX: ECB via Frankfurter · Computed privately in your Cloudflare Worker</footer>
   </main>
 
   <script type="module" src="/app.js"></script>

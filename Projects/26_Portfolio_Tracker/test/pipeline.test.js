@@ -100,3 +100,12 @@ test('autoCategory tags uncategorised MF purchases and dividends', async () => {
   assert.equal(autoCategory('Uncategorized', 'KYQH/PAYUBHARTIAIRTELLIMI', 118, 0), 'Uncategorized');
   assert.equal(autoCategory('UPI', 'BILLDKNIPPONINDIAMUT', 5, 0), 'UPI');
 });
+
+test('rsuInsights keeps employer shares apart from equity', async () => {
+  const { rsuInsights } = await import('../src/insights.js');
+  const r = rsuInsights([{ ticker: 'DELL', name: 'Dell Technologies', exchange: 'NYSE', currency: 'USD', qty: 144, ltp: 355, avg: 45, fx: 90, nativeCurrent: 51120, nativeInvested: 6480, current: 51120 * 90, invested: 6480 * 90 }]);
+  assert.equal(r.shares, 144);
+  assert.equal(r.value, 51120 * 90);
+  assert.ok(Math.abs(r.holdings[0].gainPct - (51120 / 6480 - 1)) < 1e-9);
+  assert.equal(rsuInsights([]), null);
+});

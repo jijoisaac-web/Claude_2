@@ -84,7 +84,13 @@ function renderAllocation() {
   const nw = DATA.netWorth;
   if (!nw) return;
   // The history's Equity column is Indian stocks only; say so when US stocks are also held.
-  const eqName = (n) => (n === 'Equity' && DATA.equity?.foreign?.length ? 'Equity (India)' : n);
+  // RSUs are their own entity: the history's DELL column shows as "Dell RSU", and Equity is India-only.
+  const rsuT = (DATA.rsu?.holdings || []).map((h) => h.ticker.toUpperCase());
+  const eqName = (n) => {
+    if (n === 'Equity' && (DATA.rsu || DATA.equity?.foreign?.length)) return 'Equity (India)';
+    const t = rsuT.find((x) => new RegExp(`^${x}\\b`, 'i').test(n));
+    return t ? `${t.charAt(0) + t.slice(1).toLowerCase()} RSU` : n;
+  };
   const items = foldOther(nw.allocation.map((a) => ({ ...a, name: eqName(a.name) }))).map((a, i) => {
     const slot = a.name === 'Other' ? null : SLOTS[i];
     return { ...a, label: a.name, color: slot ? `var(${slot})` : 'var(--other)', ink: slot && INK[slot] };
@@ -99,11 +105,45 @@ function renderAllocation() {
 }
 
 const priceFmt = (v, cur) => (cur === 'USD' ? '$' + v.toFixed(2) : v.toFixed(2));
+function renderRsu() {
+  const r = DATA.rsu;
+  const sec = $('rsu');
+  sec.hidden = !r;
+  document.querySelector('nav.tabs a[href="#rsu"]').hidden = !r;
+  if (!r) return;
+  const main = r.holdings[0];
+  const nw = (DATA.netWorth?.allocation || []).reduce((a, x) => a + x.value, 0);
+  const names = r.holdings.map((h) => h.ticker.charAt(0) + h.ticker.slice(1).toLowerCase()).join(' + ');
+  $('rsu-title').textContent = `${names} RSU`;
+  document.querySelector('nav.tabs a[href="#rsu"]').textContent = `${names} RSU`;
+  const usd = (v) => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  $('rsu-sub').textContent = `${r.holdings.map((h) => `${h.shares.toLocaleString('en-IN')} ${h.name} shares`).join(', ')} held as restricted stock units, kept apart from your direct equity. Valued at ${usd(main.price)} a share and today's rate of ₹${main.fx.toFixed(2)} per $. Cost is the sheet's average (${usd(main.costPerShare)}), usually the market value when the shares vested.`;
+  $('rsu-tiles').innerHTML = [
+    tile('Shares', r.shares.toLocaleString('en-IN'), r.holdings.map((h) => `${h.ticker} · ${h.exchange}`).join(', '), 'muted'),
+    tile('Value', inr(r.value, true), `${usd(r.holdings.reduce((a, h) => a + h.nativeValue, 0))}`, 'muted'),
+    tile('Gain since vesting', `<span class="${cls(r.value - r.cost)}">${inr(r.value - r.cost, true)}</span>`, r.cost ? pct(r.value / r.cost - 1, 0) : '', cls(r.value - r.cost)),
+    tile('Share of net worth', nw ? pctPlain(r.value / nw, 1) : '–', 'a single company', nw && r.value / nw > 0.1 ? 'down' : 'muted'),
+  ].join('');
+  $('rsu-table').innerHTML = table(
+    ['Company', 'Shares', 'Price', 'Cost / share', 'Value ($)', 'Value (₹)', 'Gain (₹)', 'Gain %'],
+    r.holdings.map((h) => [
+      `${esc(h.name)} <span class="muted">${esc(h.ticker)}</span>`,
+      h.shares.toLocaleString('en-IN'),
+      usd(h.price),
+      usd(h.costPerShare),
+      usd(h.nativeValue),
+      inr(h.value),
+      `<span class="${cls(h.gain)}">${inr(h.gain)}</span>`,
+      `<span class="${cls(h.gain)}">${pct(h.gainPct, 0)}</span>`,
+    ]),
+  );
+}
+
 function renderEquity() {
   const eq = DATA.equity;
   if (!eq) { $('eq-tiles').innerHTML = '<div class="empty">No equity data</div>'; return; }
   const fx = (eq.foreign || []).map((f) => `${f.ticker} in ₹ at today's ${f.currency} rate of ₹${f.fx.toFixed(2)}`);
-  $('eq-sub').textContent = `Direct stocks from the Equity tab (open positions only)${fx.length ? `. ${fx.join('; ')}` : ''}.`;
+  $('eq-sub').textContent = `Direct stocks from the Equity tab (open positions only${DATA.rsu ? '; RSUs are shown separately above' : ''})${fx.length ? `. ${fx.join('; ')}` : ''}.`;
   $('eq-tiles').innerHTML = [
     tile('Current value', inr(eq.current, true)),
     tile('Invested', inr(eq.invested, true)),
@@ -584,7 +624,7 @@ function renderStocks() {
       <div class="sc-head">
         <div>
           <div class="sc-name">${esc(s.company)}</div>
-          <div class="chips"><span class="chip">${esc(s.ticker)} · ${esc(s.exchange)}</span>${s.sector ? `<span class="chip">${esc(s.sector)}</span>` : ''}${h ? `<span class="chip">${pctPlain(h.weight, 0)} of equity</span><span class="chip ${cls(h.pnl)}">${pct(h.pnlPct, 0)} on cost</span>` : ''}</div>
+          <div class="chips"><span class="chip">${esc(s.ticker)} · ${esc(s.exchange)}</span>${s.sector ? `<span class="chip">${esc(s.sector)}</span>` : ''}${h ? `<span class="chip">${pctPlain(h.weight, 0)} of equity</span><span class="chip ${cls(h.pnl)}">${pct(h.pnlPct, 0)} on cost</span>` : ''}${DATA?.rsu?.holdings.find((x) => x.ticker === s.ticker) ? `<span class="chip">RSU · ${DATA.rsu.holdings.find((x) => x.ticker === s.ticker).shares} shares</span>` : ''}</div>
         </div>
         <span class="badge ${VIEW_LEVEL[r.status] || 'unknown'}"><span class="dot"></span>${esc(r.label)}</span>
       </div>
@@ -755,6 +795,7 @@ function renderAll() {
   renderStocks();
   renderMF();
   renderMarket();
+  renderRsu();
   renderCas();
   renderRetirement();
   renderLiveFx();

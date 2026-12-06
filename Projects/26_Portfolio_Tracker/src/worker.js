@@ -1,7 +1,7 @@
 import { verifyAccess, AuthError } from './access.js';
 import { batchGet } from './google.js';
 import { parseNetWorthHistory, parseEquity, parseMutualFundTab, parseTransactions } from './parse.js';
-import { netWorthInsights, convertEquity, equityInsights, mutualFundInsights, retirementInsights, spendingInsights, buildMessages } from './insights.js';
+import { netWorthInsights, convertEquity, equityInsights, rsuInsights, mutualFundInsights, retirementInsights, spendingInsights, buildMessages } from './insights.js';
 import { marketData, marketMessages, getRates, navOnDate } from './market.js';
 import { parseCasSummary, parseCasTransactions, casInsights } from './cas.js';
 import { stockResearch } from './stocks.js';
@@ -101,7 +101,11 @@ async function buildPayload(env) {
   const liveOn = env.MOCK_DATA !== 'true' && env.MARKET_DATA !== 'false';
   let rates = env.MOCK_DATA === 'true' ? { usdInr: 83, myrInr: 18, date: 'sample', source: 'sample rate' } : null;
   if (liveOn) rates = await getRates().catch((e) => { warnings.push(`Live exchange rates unavailable (${e.message}).`); return null; });
-  const equity = equityInsights(convertEquity(parseEquity(get('Equity')), rates, warnings));
+  // Employer RSUs (RSU_TICKERS, default DELL) are their own entity, not part of direct equity.
+  const rsuSet = new Set((env.RSU_TICKERS ?? 'DELL').split(',').map((t) => t.trim().toUpperCase()).filter(Boolean));
+  const allEquity = convertEquity(parseEquity(get('Equity')), rates, warnings);
+  const equity = equityInsights(allEquity.filter((h) => !rsuSet.has(h.ticker.toUpperCase())));
+  const rsu = rsuInsights(allEquity.filter((h) => rsuSet.has(h.ticker.toUpperCase())));
   const mfTab = parseMutualFundTab(get('MutualFund'));
   // Live NAVs, index comparison and FX from free public APIs (skipped for synthetic data).
   let market = null;
@@ -151,9 +155,10 @@ async function buildPayload(env) {
     generatedAt: new Date().toISOString(),
     degraded,
     warnings,
-    messages: [...buildMessages({ netWorth, equity, mf, retirement, spending }, defaultExcluded), ...marketMessages(market, retirement), ...casMessages(cas)],
+    messages: [...buildMessages({ netWorth, equity, mf, retirement, spending, rsu }, defaultExcluded), ...marketMessages(market, retirement), ...casMessages(cas)],
     netWorth,
     equity,
+    rsu,
     mutualFunds: mf,
     retirement,
     market,

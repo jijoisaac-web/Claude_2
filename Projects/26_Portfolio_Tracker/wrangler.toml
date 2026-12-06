@@ -24,6 +24,8 @@ CACHE_SECONDS = "300"
 DEFAULT_EXCLUDED_CATEGORIES = "Savings,Mutual Fund,Equity,Fixed Deposit NEW,FD:Auto Redeem,Fund Transfer,India Conversion,Transfer,PRS"
 # Annual return a fund must beat to count as "good" (a fixed-deposit-like hurdle).
 MF_HURDLE_RATE = "0.07"
+# Employer RSUs shown as their own entity (comma-separated tickers from the Equity tab), not as direct equity.
+RSU_TICKERS = "DELL"
 # Cloudflare Access settings (ACCESS_TEAM_DOMAIN, ACCESS_AUD, ALLOWED_EMAILS) are stored as
 # secrets so they stay out of this public repo. Do not also define them here as vars.
 

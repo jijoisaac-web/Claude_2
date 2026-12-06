@@ -101,6 +101,32 @@ export function convertEquity(holdings, rates, warnings = []) {
   return out;
 }
 
+/**
+ * Employer RSUs (e.g. DELL), kept apart from direct equity: a separate entity in the net worth,
+ * valued in INR at today's rate. `avg` is the sheet's cost basis per share (for RSUs, the
+ * market value on the vest date), so the gain is the change since vesting.
+ */
+export function rsuInsights(holdings) {
+  if (!holdings.length) return null;
+  const rows = holdings.map((h) => ({
+    ticker: h.ticker,
+    name: h.name,
+    exchange: h.exchange,
+    currency: h.currency,
+    shares: h.qty,
+    price: h.ltp,
+    costPerShare: h.avg,
+    fx: h.fx,
+    nativeValue: h.nativeCurrent ?? h.current,
+    nativeCost: h.nativeInvested ?? h.invested,
+    value: h.current,
+    cost: h.invested,
+    gain: h.current - h.invested,
+    gainPct: h.invested ? h.current / h.invested - 1 : null,
+  })).sort((a, b) => b.value - a.value);
+  return { holdings: rows, value: sum(rows, (r) => r.value), cost: sum(rows, (r) => r.cost), shares: sum(rows, (r) => r.shares) };
+}
+
 export function equityInsights(holdings) {
   if (!holdings.length) return null;
   const invested = sum(holdings, (h) => h.invested);
@@ -323,7 +349,7 @@ export function monthTotals(m, excluded) {
 const pct = (x, d = 0) => `${(x * 100).toFixed(d)}%`;
 const monthName = (ym) => new Date(ym + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-export function buildMessages({ netWorth, equity, mf, retirement, spending }, excludedCategories = []) {
+export function buildMessages({ netWorth, equity, mf, retirement, spending, rsu = null }, excludedCategories = []) {
   const msgs = [];
   const add = (level, area, text) => msgs.push({ level, area, text });
 
@@ -331,7 +357,8 @@ export function buildMessages({ netWorth, equity, mf, retirement, spending }, ex
     const top = netWorth.allocation[0];
     if (top && top.share > 0.4) add('warning', 'Allocation', `${top.name} is ${pct(top.share)} of your net worth, your biggest concentration.`);
     const singleStock = netWorth.allocation.find((a) => /dell|rsu|espp/i.test(a.name));
-    if (singleStock && singleStock.share > 0.1) add('warning', 'Allocation', `${singleStock.name} (a single company) is ${pct(singleStock.share)} of net worth. Consider whether that concentration is intended.`);
+    const rsuName = rsu ? `Your ${rsu.holdings.map((h) => h.name).join(' + ')} RSU (${rsu.shares.toLocaleString('en-IN')} shares)` : null;
+    if (singleStock && singleStock.share > 0.1) add('warning', 'Allocation', `${rsuName || `${singleStock.name} (a single company)`} is ${pct(singleStock.share)} of net worth. Consider whether that concentration in one company is intended.`);
     const m = netWorth.changes.find((c) => c.label === '1 month' && c.available);
     if (m) add(m.abs >= 0 ? 'positive' : 'info', 'Net worth', `Net worth ${m.abs >= 0 ? 'grew' : 'fell'} ${pct(Math.abs(m.pct), 1)} over the last month.`);
     if (netWorth.allTimeHigh.fromHighPct < -0.03) add('info', 'Net worth', `You are ${pct(-netWorth.allTimeHigh.fromHighPct, 1)} below your high of ${netWorth.allTimeHigh.date}.`);
