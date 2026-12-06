@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="/site.css?v=14.12"/>
+<link rel="stylesheet" href="/site.css?v=14.13"/>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -1665,103 +1665,100 @@ document.addEventListener('DOMContentLoaded',function(){
       <div class="fl-tab-bg-inner">
         <div class="fl-tab-eyebrow" style="border-color:rgba(240,165,32,0.4);background:rgba(240,165,32,0.12);color:var(--amber)">&#128184; Live Remittance Rates</div>
         <div class="fl-tab-headline">Get the Best Rate to India Today</div>
-        <div class="fl-tab-tagline">50+ providers compared live &mdash; sorted by most &#8377; rupees received &middot; Zero sign-up required</div>
+        <div class="fl-tab-tagline" id="crTagline">Providers compared live, ranked by rupees received &middot; No sign-up</div>
         <div class="tab-tool-tile">
-          <div class="card">
-    <div class="amount-strip">
-      <label>You send</label>
-      <input type="number" id="sendAmount" value="1000" 
-        oninput="syncAmountFromMain(this.value);renderRates();renderMarketRate()"
-        onkeydown="if(event.key==='Enter'){event.preventDefault();renderRates();renderMarketRate();}"/>
-      <span class="cur-tag" id="curTag">AED</span>
-      <span style="color:var(--muted);font-size:18px">&rarr;</span>
-      <span style="font-size:13px;font-weight:600;color:var(--text2)">Recipient gets <strong style="color:var(--amber);font-size:15px">&#8377; INR</strong></span>
-    </div>
-    <!-- Trend badge -->
-    <div id="rate-trend-badge" class="rate-trend-badge" style="display:none"></div>
-    <div id="rates-loading" class="rates-loading" style="display:none"></div>
-    <div id="rates-container" class="rates-wrap" style="display:none"></div>
-    <div id="rate-note" class="rate-note" style="display:none"><span>&#8505;&#65039;</span><span id="rate-note-text"></span></div>
-    <!-- Rate methodology accordion -->
-    <details class="rate-methodology" id="rateMethodologyDetails">
-      <summary class="rate-methodology-summary">
-        <span>&#8505; Rate methodology &amp; cross-check</span>
-        <span class="rate-meth-badge" id="mktRateValBadge">1 AED = &#8377;&mdash;</span>
-      </summary>
-      <div class="mkt-rate-card" id="mktRateCard">
-        <div>
-          <div class="mkt-rate-label">
-            <span>Mid-Market Rate</span>
-            <span class="mkt-xe-badge">XE.COM</span>
-          </div>
-          <div class="mkt-rate-val" id="mktRateVal">1 AED = &#8377;&#8212;</div>
-          <div class="mkt-rate-sub">The real interbank rate &middot; Live from currency API &middot; Updated <span id="mktRateTime">&mdash;</span></div>
-          <div class="mkt-vs-bar" id="mktVsBar"></div>
-        </div>
-        <div class="mkt-right">
-          <div class="mkt-receive-label">You send <span id="mktSendAmt">1,000</span> <span id="mktSendCur">AED</span> &rarr; at mid-market:</div>
-          <div class="mkt-receive-val" id="mktReceiveVal">&#8377;&mdash;</div>
-          <div class="mkt-receive-note">Providers typically give <strong id="mktMarginNote">&mdash;</strong> less due to their margin</div>
-        </div>
-      </div>
-      <div id="rate-crosscheck" class="rate-crosscheck"></div>
-    </details>
+<div class="card cr-card">
+<div class="cr-answer">
+<div class="cr-answer-main">
+<label for="sendAmount" class="cr-lbl">You send</label>
+<div class="cr-input-wrap"><input type="number" id="sendAmount" value="1000" min="0" inputmode="decimal" aria-label="Amount you send"
+oninput="syncAmountFromMain(this.value);renderRates();renderMarketRate()"
+onkeydown="if(event.key==='Enter'){event.preventDefault();renderRates();renderMarketRate();}"/><span class="cur-tag" id="curTag">AED</span></div>
+<span class="cr-arrow" aria-hidden="true">&rarr;</span>
+<div class="cr-get"><span class="cr-get-amt" id="crBestAmt">&#8377;&mdash;</span><span class="cr-get-via">with <strong id="crBestName">&mdash;</strong></span></div>
+</div>
+<div class="cr-quick" id="crQuick" aria-label="Quick amounts"></div>
+<div class="cr-answer-sub" id="crAnswerSub"></div>
+</div>
+<div id="rate-trend-badge" class="cr-trend" style="display:none"></div>
+<div id="rates-loading" class="rates-loading" style="display:none"></div>
+<div id="rates-container" class="rates-wrap" style="display:none"></div>
+<div id="rate-note" class="cr-note" style="display:none"><span id="rate-note-text"></span></div>
+</div><!-- /cr-card -->
 
-    <div class="info" style="margin-top:16px;border-left:3px solid rgba(99,102,241,0.5)"><strong>How to read this:</strong> INR shown = today&apos;s mid-market rate minus each provider&apos;s <em>typical</em> margin &amp; fee. Visual bars show relative value — longer bar = more rupees received. <strong>Providers run promotions and change rates in real time</strong> — always click a provider to confirm the live rate before transferring. Promos (like zero-fee first transfers) will make the actual rate better than shown here.</div>
-          </div><!-- /card -->
-          <!-- Rates Disclaimer -->
-          <div class="rates-disclaimer">
-      <div class="rd-icon">&#9888;&#65039;</div>
-      <div class="rd-body">
-        <div class="rd-title">Disclaimer &amp; Data Sources</div>
-        <div class="rd-text">
-          Rates shown on this page are <strong>indicative estimates only</strong>, calculated using live mid-market exchange rates adjusted by each provider&apos;s <em>typical</em> margin and fee. They are <strong>not guaranteed</strong> and may differ from the actual rate offered at the time of your transfer.
-          <br><br>
-          <strong>Mid-market rate sources (fetched live, cross-checked across 3 APIs):</strong>
-          <ul class="rd-sources">
-            <li><strong>Frankfurter / European Central Bank (ECB)</strong> &mdash; <code>api.frankfurter.dev</code> &mdash; Official ECB published rates. Most authoritative for EUR cross-rates.</li>
-            <li><strong>fawazahmed0 Currency API</strong> &mdash; <code>cdn.jsdelivr.net/npm/@fawazahmed0/currency-api</code> &mdash; Free, open-source dataset covering 150+ currencies, updated daily.</li>
-            <li><strong>currency-api.pages.dev</strong> &mdash; Cloudflare-hosted mirror of the above dataset, used as a redundant fallback.</li>
-          </ul>
-          These are <strong>interbank mid-market rates</strong> &mdash; the midpoint between buy and sell prices. Remittance providers add their own margin on top of this rate. The actual rate you receive will always be slightly lower than the mid-market rate shown.
-          <br><br>
-          Exchange rates fluctuate continuously. Provider margins, fees, and promotions change without notice. NRI Finance Hub is an <strong>independent comparison tool</strong> and has no commercial affiliation with any remittance provider listed. We do not process, facilitate, or guarantee any money transfers.
-          <br><br>
-          <strong>Always visit the provider&apos;s official website or app to confirm the live rate and total cost before initiating any transfer.</strong> NRI Finance Hub accepts no liability for losses arising from reliance on rates displayed here.
-        </div>
-      </div>
-          </div><!-- /rates-disclaimer -->
-          <!-- Annual Planner -->
-          <div class="rc-planner-card">
-            <div class="rc-planner-hd">
-              <span class="rc-planner-icon">&#128197;</span>
-              <div>
-                <div class="rc-planner-title">Annual Remittance Planner</div>
-                <div class="rc-planner-sub">See your total INR over a year &mdash; pick the best provider for your pattern</div>
-              </div>
-            </div>
-            <div class="rc-planner-inputs">
-              <div class="rc-planner-field">
-                <label>Amount per transfer</label>
-                <input type="number" id="planAmt" value="1000" placeholder="e.g. 1000"/>
-              </div>
-              <div class="rc-planner-field">
-                <label>Transfers per year</label>
-                <select id="planFreq">
-                  <option value="1">Once a year</option>
-                  <option value="2">Twice a year</option>
-                  <option value="4">Quarterly (4x)</option>
-                  <option value="6">Every 2 months (6x)</option>
-                  <option value="12" selected>Monthly (12x)</option>
-                  <option value="26">Fortnightly (26x)</option>
-                  <option value="52">Weekly (52x)</option>
-                </select>
-              </div>
-              <button class="rc-planner-btn" onclick="computePlan()">Calculate &#8594;</button>
-            </div>
-            <div id="plan-result" style="display:none"></div>
-          </div>
-        </div><!-- /tab-tool-tile -->
+<!-- Rate history -->
+<div class="card cr-hist" id="crHist">
+<div class="cr-hist-hd">
+<div>
+<div class="cr-hist-title" id="crHistTitle">Rupees per 1 AED</div>
+<div class="cr-hist-sub">Mid-market rate, ECB reference data</div>
+</div>
+<div class="cr-hist-range" role="group" aria-label="Chart range">
+<button type="button" data-days="30" onclick="setHistRange(30)">30D</button>
+<button type="button" data-days="90" class="active" onclick="setHistRange(90)">90D</button>
+<button type="button" data-days="365" onclick="setHistRange(365)">1Y</button>
+</div>
+</div>
+<div class="cr-hist-chart" id="crHistChart"><div class="cr-hist-msg">Loading rate history&hellip;</div></div>
+<div class="cr-hist-stats" id="crHistStats"></div>
+</div>
+
+<!-- Annual Planner -->
+<div class="rc-planner-card">
+<div class="rc-planner-hd">
+<span class="rc-planner-icon">&#128197;</span>
+<div>
+<div class="rc-planner-title">Annual Remittance Planner</div>
+<div class="rc-planner-sub">Sending regularly? See your yearly total with each provider</div>
+</div>
+</div>
+<div class="rc-planner-inputs">
+<div class="rc-planner-field">
+<label for="planAmt">Amount per transfer</label>
+<input type="number" id="planAmt" value="1000" placeholder="e.g. 1000"/>
+</div>
+<div class="rc-planner-field">
+<label for="planFreq">Transfers per year</label>
+<select id="planFreq">
+<option value="1">Once a year</option>
+<option value="2">Twice a year</option>
+<option value="4">Quarterly (4x)</option>
+<option value="6">Every 2 months (6x)</option>
+<option value="12" selected>Monthly (12x)</option>
+<option value="26">Fortnightly (26x)</option>
+<option value="52">Weekly (52x)</option>
+</select>
+</div>
+<button class="rc-planner-btn" onclick="computePlan()">Calculate &#8594;</button>
+</div>
+<div id="plan-result" style="display:none"></div>
+</div>
+
+<!-- How we calculate (methodology + sources + disclaimer) -->
+<details class="cr-how" id="rateMethodologyDetails">
+<summary><span>How we calculate &amp; data sources</span><span class="rate-meth-badge" id="mktRateValBadge">1 AED = &#8377;&mdash;</span></summary>
+<div class="cr-how-body">
+<p>Each amount is <strong>today&apos;s mid-market rate minus the provider&apos;s <em>typical</em> margin and fee</strong>. They are estimates, not quotes: providers change margins, fees and promotions without notice, so always confirm the final amount on the provider&apos;s site or app before you send.</p>
+<div class="mkt-rate-card" id="mktRateCard">
+<div>
+<div class="mkt-rate-label"><span>Mid-Market Rate</span></div>
+<div class="mkt-rate-val" id="mktRateVal">1 AED = &#8377;&#8212;</div>
+<div class="mkt-rate-sub">The interbank rate &middot; Updated <span id="mktRateTime">&mdash;</span></div>
+<div class="mkt-vs-bar" id="mktVsBar"></div>
+</div>
+<div class="mkt-right">
+<div class="mkt-receive-label">You send <span id="mktSendAmt">1,000</span> <span id="mktSendCur">AED</span> &rarr; at mid-market:</div>
+<div class="mkt-receive-val" id="mktReceiveVal">&#8377;&mdash;</div>
+<div class="mkt-receive-note">Providers typically give <strong id="mktMarginNote">&mdash;</strong> less due to their margin</div>
+</div>
+</div>
+<div id="rate-crosscheck" class="rate-crosscheck"></div>
+<p><strong>Mid-market rate sources</strong> (fetched live and cross-checked): Frankfurter / European Central Bank (<code>api.frankfurter.dev</code>), the open-source fawazahmed0 Currency API (<code>cdn.jsdelivr.net</code>), and its Cloudflare mirror <code>currency-api.pages.dev</code> as a fallback. Gulf currencies pegged to the US dollar are derived from USD&rarr;INR.</p>
+<p><strong>Cost %</strong> is how much less you get than the mid-market rate. Best &le;0.7% &middot; Good &le;1.2% &middot; Fair &le;1.7% &middot; Poor above 1.7%.</p>
+<p>Some &ldquo;Send&rdquo; links are affiliate links and may earn us a commission. They never change the order: providers are ranked only by rupees received. NRI Finance Hub does not process or hold money, and accepts no liability for losses from relying on the rates shown here.</p>
+</div>
+</details>
+</div><!-- /tab-tool-tile -->
       </div><!-- /fl-tab-bg-inner -->
     </div><!-- /tab-section-bg -->
   </div>
@@ -3886,7 +3883,7 @@ document.addEventListener('DOMContentLoaded',function(){
 
 
 
-<script src="/site.js?v=14.12"></script>
+<script src="/site.js?v=14.13"></script>
 
 <!-- MOBILE BOTTOM NAVIGATION BAR -->
 <nav class="mob-bnav" id="mobBnav" aria-label="Mobile bottom navigation">

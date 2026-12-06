@@ -102,7 +102,7 @@ function renderMarketRate(){
   const providers=P[baseCur]||P['USD'];
   const sorted=providers.map(p=>{
     const rate=midRate*(1-p.spread);
-    const inr=Math.max(0,amt-p.fee)*rate;
+    const inr=Math.max(0,amt-getDynFee(p,amt))*rate;
     return{...p,rate,inr};
   }).sort((a,b)=>b.inr-a.inr);
   const best=sorted[0];const worst=sorted[sorted.length-1];
@@ -111,7 +111,7 @@ function renderMarketRate(){
   document.getElementById('mktMarginNote').textContent=`${bestPct}%–${worstPct}%`;
   document.getElementById('mktVsBar').innerHTML=`
     <div class="mkt-vs-item"><div class="mkt-vs-dot" style="background:var(--green)"></div><span class="mkt-vs-label">Best (${best.name}):</span> <span class="mkt-vs-val">&#8377;${Math.round(best.inr).toLocaleString('en-IN')}</span> <span class="mkt-vs-pct" style="color:var(--green)">-${bestPct}% vs mid-market</span></div>
-    <div class="mkt-vs-item" style="margin-left:10px"><div class="mkt-vs-dot" style="background:var(--red)"></div><span class="mkt-vs-label">Bank wire:</span> <span class="mkt-vs-val">&#8377;${Math.round(worst.inr).toLocaleString('en-IN')}</span> <span class="mkt-vs-pct" style="color:var(--red)">-${worstPct}% vs mid-market</span></div>
+    <div class="mkt-vs-item" style="margin-left:10px"><div class="mkt-vs-dot" style="background:var(--red)"></div><span class="mkt-vs-label">Lowest (${worst.name}):</span> <span class="mkt-vs-val">&#8377;${Math.round(worst.inr).toLocaleString('en-IN')}</span> <span class="mkt-vs-pct" style="color:var(--red)">-${worstPct}% vs mid-market</span></div>
   `;
 }
 
@@ -701,6 +701,13 @@ function fetchRateTrend(cur){
     if(!hist||!midRate||cur!==baseCur)return;
     renderTrendBadge((midRate-hist)/hist*100,cur);
   }
+  var badge=document.getElementById('rate-trend-badge');
+  if(badge&&badge.dataset.cur!==cur)badge.style.display='none'; // never show another currency's trend
+  if(_trendCache[cur]===undefined&&_histCache[cur]){ // reuse the history chart's data when it is loaded
+    var c=new Date();c.setDate(c.getDate()-30);var cs=c.toISOString().slice(0,10);
+    var old=_histCache[cur].filter(function(p){return p.d<=cs;});
+    if(old.length)_trendCache[cur]=old[old.length-1].v;
+  }
   if(_trendCache[cur]!==undefined){show(_trendCache[cur]);return;}
   var d=new Date();d.setDate(d.getDate()-30);
   var ds=d.toISOString().split('T')[0];
@@ -711,13 +718,13 @@ function fetchRateTrend(cur){
 function renderTrendBadge(change,cur){
   var el=document.getElementById('rate-trend-badge');
   if(!el)return;
-  var abs=Math.abs(change).toFixed(1);
-  var arrow,msg,cls;
-  if(change>0.3){arrow='&#8593;';msg=abs+'% stronger vs 30 days ago &mdash; good time to send';cls='trend-up';}
-  else if(change<-0.3){arrow='&#8595;';msg=abs+'% weaker vs 30 days ago &mdash; consider waiting';cls='trend-down';}
-  else{arrow='&#8776;';msg='Stable &mdash; rate unchanged vs 30 days ago';cls='trend-flat';}
-  el.innerHTML='<span class="trend-arrow">'+arrow+'</span> <span>'+msg+'</span>';
-  el.className='rate-trend-badge '+cls;
+  var abs=Math.abs(change).toFixed(1),msg,cls;
+  if(change>0.3){msg='1 '+cur+' buys '+abs+'% more rupees than 30 days ago';cls='up';}
+  else if(change<-0.3){msg='1 '+cur+' buys '+abs+'% fewer rupees than 30 days ago';cls='down';}
+  else{msg='1 '+cur+' buys about the same rupees as 30 days ago';cls='flat';}
+  el.innerHTML='<span class="cr-trend-dot '+cls+'"></span><span>'+msg+'</span> <a href="/#timer" onclick="event.preventDefault();openTool(\'timer\')">Send now or wait? &rarr;</a>';
+  el.className='cr-trend';
+  el.dataset.cur=cur;
   el.style.display='flex';
 }
 
@@ -760,108 +767,163 @@ function renderRates(){
   if(!midRate)return;
   var amt=parseFloat(document.getElementById('sendAmount').value)||1000;
   var providers=P[baseCur]||P['USD'];
-
-  /* compute rows with lostPct */
   var rows=providers.map(function(p){
     var rate=midRate*(1-p.spread);
     var fee=getDynFee(p,amt);
     var inr=Math.max(0,amt-fee)*rate;
-    var effectiveRate=inr/amt;
-    var lostPct=(midRate-effectiveRate)/midRate*100;
-    var tier=getTier(lostPct);
-    return Object.assign({},p,{rate:rate,inr:inr,fee:fee,lostPct:lostPct,tier:tier});
+    var lostPct=(midRate-inr/amt)/midRate*100;
+    return Object.assign({},p,{rate:rate,inr:inr,fee:fee,lostPct:lostPct,tier:getTier(lostPct)});
   }).sort(function(a,b){return b.inr-a.inr;});
-
   var best=rows[0].inr,worst=rows[rows.length-1].inr;
-  var saving=Math.round(best-worst);
-  var wrap=document.getElementById('rates-container');
+  var fmt=function(v){return Math.round(v).toLocaleString('en-IN');};
+  var n=rows.length;
 
-  /* ── amount quick-select buttons ── */
+  /* answer row */
+  var el;
+  if((el=document.getElementById('crBestAmt')))el.innerHTML='&#8377;'+fmt(best);
+  if((el=document.getElementById('crBestName')))el.textContent=rows[0].name;
+  if((el=document.getElementById('crAnswerSub')))el.innerHTML='Best of '+n+' providers &middot; up to <strong>&#8377;'+fmt(best-worst)+'</strong> more than the worst &middot; market rate &#8377;'+midRate.toFixed(2)+' per '+baseCur;
+  if((el=document.getElementById('crTagline')))el.innerHTML=n+' providers compared live for '+baseCur+', ranked by rupees received &middot; No sign-up';
   var amts=RATE_AMTS[baseCur]||RATE_AMTS._def;
-  var amtBtns='<div class="rc-amt-strip">'+amts.map(function(v){
-    var active=Math.abs(amt-v)<0.5;
-    return '<button class="rc-amt-btn'+(active?' active':'')+'" onclick="setRatesAmt('+v+')">'+v.toLocaleString()+'</button>';
-  }).join('')+'</div>';
-
-  /* ── summary strip ── */
-  var mmUpd=getLastUpdatedStr();
-  var summaryHtml='<div class="rate-summary-strip">'+
-    '<div class="rate-summary-cell">'+
-      '<div class="rate-summary-label">Best Rate Today</div>'+
-      '<div class="rate-summary-val" style="color:var(--green)">&#8377;'+Math.round(best).toLocaleString('en-IN')+'</div>'+
-      '<div class="rate-summary-sub">via '+rows[0].name+'</div>'+
-    '</div>'+
-    '<div class="rate-summary-cell">'+
-      '<div class="rate-summary-label">Max Saving</div>'+
-      '<div class="rate-summary-val" style="color:var(--amber)">&#8377;'+saving.toLocaleString('en-IN')+'</div>'+
-      '<div class="rate-summary-sub">best vs worst provider</div>'+
-    '</div>'+
-    '<div class="rate-summary-cell">'+
-      '<div class="rate-summary-label">Mid-Market Rate</div>'+
-      '<div class="rate-summary-val" style="color:var(--text2)">&#8377;'+midRate.toFixed(2)+'</div>'+
-      '<div class="rate-summary-sub">per '+baseCur+(mmUpd?' &middot; '+mmUpd:'')+'</div>'+
-    '</div>'+
-  '</div>';
-
-  /* ── tier sections ── */
-  var TIER_CFG={
-    BEST:{label:'Best',sublabel:'&le;0.7% cost',col:'var(--green)',icon:'&#127942;'},
-    GOOD:{label:'Good',sublabel:'&le;1.2% cost',col:'var(--teal)',icon:'&#9989;'},
-    FAIR:{label:'Fair',sublabel:'&le;1.7% cost',col:'var(--amber)',icon:'&#9888;&#65039;'},
-    POOR:{label:'Poor',sublabel:'&gt;1.7% cost',col:'rgba(239,68,68,.85)',icon:'&#10060;'}
-  };
-  var tierOrder=['BEST','GOOD','FAIR','POOR'];
-  var tierMap={BEST:[],GOOD:[],FAIR:[],POOR:[]};
-  rows.forEach(function(r){tierMap[r.tier].push(r);});
-
-  var tiersHtml=tierOrder.map(function(t){
-    var cfg=TIER_CFG[t];
-    var trows=tierMap[t];
-    if(!trows.length)return'';
-    var isOpen=_tierOpen[t];
-    var rowsHtml=trows.map(function(p,i){
-      var pct=worst===best?100:Math.round(50+(p.inr-worst)/(best-worst)*50);
-      var feeStr=(p.feeType==='incl')?baseCur+' '+p.fee.toFixed(2)+' incl':(p.feeType==='add')?'+'+baseCur+' '+p.fee.toFixed(2):p.fee>0?baseCur+' '+p.fee.toFixed(2):'No fee';
-      var diffAmt=Math.round(best-p.inr);
-      var diffStr=diffAmt===0?'<span class="rc-best-tag">Best</span>':'<span class="rc-diff">-&#8377;'+diffAmt.toLocaleString('en-IN')+'</span>';
-      return '<div class="rc-row">'+
-        rtBadge(p.name,p.link)+
-        '<div class="rc-row-info">'+
-          '<div class="rc-row-name">'+p.name+' '+diffStr+'</div>'+
-          '<div class="rc-row-meta">'+feeStr+' &middot; '+(p.spread*100).toFixed(1)+'% margin</div>'+
-          '<div class="rc-row-bar"><div class="rc-row-fill" style="width:'+pct+'%;background:'+cfg.col+'"></div></div>'+
-        '</div>'+
-        '<div class="rc-row-right">'+
-          '<div class="rc-row-inr">&#8377;'+Math.round(p.inr).toLocaleString('en-IN')+'</div>'+
-          '<div class="rc-row-rate">&#8377;'+p.rate.toFixed(2)+'/'+baseCur+'</div>'+
-          '<div class="rc-row-lost" style="color:'+cfg.col+'">'+(p.lostPct).toFixed(2)+'% cost</div>'+
-        '</div>'+
-        '<a class="rc-row-cta'+(p.link==='#'?' disabled':'')+'" href="'+p.link+'" target="_blank" rel="noopener">Send &rarr;</a>'+
-      '</div>';
-    }).join('');
-    return '<div class="rc-tier">'+
-      '<div class="rc-tier-header" onclick="toggleTier(\''+t+'\')">'+
-        '<span class="rc-tier-icon" style="color:'+cfg.col+'">'+cfg.icon+'</span>'+
-        '<span class="rc-tier-label" style="color:'+cfg.col+'">'+cfg.label+'</span>'+
-        '<span class="rc-tier-sub">'+cfg.sublabel+'</span>'+
-        '<span class="rc-tier-count">'+trows.length+' provider'+(trows.length>1?'s':'')+'</span>'+
-        '<span class="rc-tier-arrow">'+(isOpen?'&#9650;':'&#9660;')+'</span>'+
-      '</div>'+
-      (isOpen?'<div class="rc-tier-rows">'+rowsHtml+'</div>':'')+
-    '</div>';
+  if((el=document.getElementById('crQuick')))el.innerHTML=amts.map(function(v){
+    return '<button type="button" class="rc-amt-btn'+(Math.abs(amt-v)<0.5?' active':'')+'" onclick="setRatesAmt('+v+')">'+v.toLocaleString()+'</button>';
   }).join('');
 
-  wrap.innerHTML=amtBtns+summaryHtml+tiersHtml;
+  /* flat ranked list */
+  var TIER={BEST:['Best','best'],GOOD:['Good','good'],FAIR:['Fair','fair'],POOR:['Poor','poor']};
+  var list=rows.map(function(p,i){
+    var t=TIER[p.tier];
+    var feeStr=(p.feeType==='incl')?'fee '+baseCur+' '+p.fee.toFixed(2)+' incl.':(p.feeType==='add')?'fee +'+baseCur+' '+p.fee.toFixed(2):p.fee>0?'fee '+baseCur+' '+p.fee.toFixed(2):'no fee';
+    var diff=Math.round(best-p.inr);
+    var diffStr=diff===0?'<span class="cr-top">Top amount</span>':'<span class="cr-less">&minus;&#8377;'+diff.toLocaleString('en-IN')+'</span>';
+    var hasLink=p.link&&p.link!=='#';
+    return '<div class="cr-row'+(i===0?' cr-row-1':'')+'">'+
+      '<div class="cr-rank">'+(i+1)+'</div>'+
+      '<div class="cr-logo">'+rtBadge(p.name,p.link)+'</div>'+
+      '<div class="cr-info">'+
+        '<div class="cr-name">'+p.name+' <span class="cr-tier cr-tier-'+t[1]+'">'+t[0]+'</span></div>'+
+        '<div class="cr-meta">&#8377;'+p.rate.toFixed(2)+'/'+baseCur+' &middot; '+feeStr+'</div>'+
+      '</div>'+
+      '<div class="cr-amt">'+
+        '<div class="cr-inr">&#8377;'+fmt(p.inr)+'</div>'+
+        '<div class="cr-amt-sub">'+diffStr+'<span class="cr-cost"> &middot; '+p.lostPct.toFixed(2)+'% cost</span></div>'+
+      '</div>'+
+      (hasLink?'<a class="cr-cta" href="'+p.link+'" target="_blank" rel="noopener sponsored">Send &rarr;</a>':'<span class="cr-cta cr-cta-off">&mdash;</span>')+
+    '</div>';
+  }).join('');
+  var wrap=document.getElementById('rates-container');
+  wrap.innerHTML='<div class="cr-list-hd"><span><strong>'+n+' providers</strong> compared for '+baseCur+'</span><span class="cr-list-hd-r">ranked by rupees received</span></div>'+
+    '<div class="cr-list">'+list+'</div>';
   wrap.style.display='block';
-  wrap.className='rates-wrap rc-view';
+  wrap.className='rates-wrap cr-view';
 
-  /* trigger trend fetch */
   fetchRateTrend(baseCur);
+  loadRateHistory(baseCur);
 
-  document.getElementById('rate-note-text').innerHTML='<strong>&#8505;&#65039; Estimates only.</strong> Rates = live mid-market (1 '+baseCur+' = &#8377;'+midRate.toFixed(4)+') minus provider margin &amp; fee. Rates change in real time — <span style="color:var(--amber);font-weight:700">always confirm on provider site before sending.</span>';
+  document.getElementById('rate-note-text').innerHTML='Estimates from the live market rate minus each provider&apos;s typical margin and fee. Confirm on the provider&apos;s site before you send.';
   renderRatePreview();
   renderMarketRate();
 }
+
+/* ── RATE HISTORY CHART (Frankfurter / ECB time series) ─────────────── */
+var _histCache={},_histDays=90,_histReq=null;
+function loadRateHistory(cur){
+  var box=document.getElementById('crHistChart');
+  if(!box)return;
+  var t=document.getElementById('crHistTitle');if(t)t.textContent='Rupees per 1 '+cur;
+  var card=document.getElementById('crHist');
+  if(_histCache[cur]){drawRateHistory(cur);return;}
+  if(_histReq===cur)return;
+  var peg=USD_PEG[cur],from=peg?'USD':cur;
+  if(card)card.style.display=ECB_CURS.indexOf(from)<0?'none':'';
+  if(ECB_CURS.indexOf(from)<0){
+    box.innerHTML='<div class="cr-hist-msg">Rate history isn&apos;t available for '+cur+' from our data source.</div>';
+    document.getElementById('crHistStats').innerHTML='';return;
+  }
+  _histReq=cur;
+  box.innerHTML='<div class="cr-hist-msg">Loading rate history&hellip;</div>';
+  var d=new Date();d.setDate(d.getDate()-370);
+  fetch('https://api.frankfurter.dev/v1/'+d.toISOString().slice(0,10)+'..?from='+from+'&to=INR')
+    .then(function(r){return r.ok?r.json():Promise.reject();})
+    .then(function(j){
+      var pts=Object.keys(j.rates||{}).sort().map(function(k){var v=j.rates[k].INR;return{d:k,v:peg?v/peg:v};}).filter(function(p){return p.v>0;});
+      if(!pts.length)throw 0;
+      _histCache[cur]=pts;
+      if(cur===baseCur)fetchRateTrend(cur);
+      if(_histReq===cur)_histReq=null;
+      if(cur===baseCur)drawRateHistory(cur);
+    })
+    .catch(function(){
+      if(_histReq===cur)_histReq=null;
+      if(cur===baseCur)box.innerHTML='<div class="cr-hist-msg">Couldn&apos;t load rate history right now.</div>';
+    });
+}
+function setHistRange(days){
+  _histDays=days;
+  document.querySelectorAll('.cr-hist-range button').forEach(function(b){b.classList.toggle('active',+b.dataset.days===days);});
+  if(_histCache[baseCur])drawRateHistory(baseCur);
+}
+function _histFmtDate(ds,withYear){
+  var d=new Date(ds+'T00:00:00');
+  return d.toLocaleDateString('en-GB',withYear?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short'});
+}
+function drawRateHistory(cur){
+  var box=document.getElementById('crHistChart');
+  var all=_histCache[cur];if(!box||!all)return;
+  var cut=new Date();cut.setDate(cut.getDate()-_histDays);var cs=cut.toISOString().slice(0,10);
+  var pts=all.filter(function(p){return p.d>=cs;});
+  if(pts.length<2)pts=all.slice(-2);
+  var vals=pts.map(function(p){return p.v;});
+  var hi=Math.max.apply(null,vals),lo=Math.min.apply(null,vals);
+  var avg=vals.reduce(function(a,b){return a+b;},0)/vals.length;
+  var W=Math.max(260,box.clientWidth||600),H=W<500?150:190;
+  var pad={t:12,r:8,b:22,l:46},cw=W-pad.l-pad.r,ch=H-pad.t-pad.b;
+  var span=(hi-lo)||hi*0.01,mn=lo-span*0.08,mx=hi+span*0.08;
+  var X=function(i){return pad.l+i/(pts.length-1)*cw;},Y=function(v){return pad.t+(mx-v)/(mx-mn)*ch;};
+  var line=pts.map(function(p,i){return(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1);}).join(' ');
+  var area=line+' L'+X(pts.length-1).toFixed(1)+' '+(pad.t+ch)+' L'+pad.l+' '+(pad.t+ch)+' Z';
+  var g='';
+  for(var k=0;k<=3;k++){var v=mx-(mx-mn)*k/3,y=Y(v);
+    g+='<line x1="'+pad.l+'" x2="'+(W-pad.r)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" class="cr-hg"/><text x="'+(pad.l-6)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" class="cr-ht">'+v.toFixed(2)+'</text>';}
+  var xl=[0,Math.floor((pts.length-1)/2),pts.length-1].map(function(i,j){
+    return '<text x="'+X(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="'+(j===0?'start':j===2?'end':'middle')+'" class="cr-ht">'+_histFmtDate(pts[i].d,_histDays>90)+'</text>';}).join('');
+  var ay=Y(avg).toFixed(1);
+  box.innerHTML='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+cur+' to INR rate, last '+_histDays+' days">'+
+    '<defs><linearGradient id="crHg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--teal)" stop-opacity=".28"/><stop offset="1" stop-color="var(--teal)" stop-opacity="0"/></linearGradient></defs>'+
+    g+'<line x1="'+pad.l+'" x2="'+(W-pad.r)+'" y1="'+ay+'" y2="'+ay+'" class="cr-havg"/>'+
+    '<path d="'+area+'" fill="url(#crHg)"/><path d="'+line+'" class="cr-hline"/>'+xl+
+    '<g class="cr-hcur" style="display:none"><line class="cr-hcur-l" y1="'+pad.t+'" y2="'+(pad.t+ch)+'"/><circle r="4" class="cr-hcur-d"/></g></svg>'+
+    '<div class="cr-htip" style="display:none"></div>';
+  var svg=box.querySelector('svg'),cg=svg.querySelector('.cr-hcur'),tip=box.querySelector('.cr-htip');
+  function at(ev){
+    var r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)*(W/r.width);
+    var i=Math.round((x-pad.l)/cw*(pts.length-1));i=Math.max(0,Math.min(pts.length-1,i));
+    var px=X(i),py=Y(pts[i].v);
+    cg.style.display='';cg.querySelector('line').setAttribute('x1',px);cg.querySelector('line').setAttribute('x2',px);
+    cg.querySelector('circle').setAttribute('cx',px);cg.querySelector('circle').setAttribute('cy',py);
+    tip.style.display='block';tip.innerHTML=_histFmtDate(pts[i].d,true)+' &middot; <strong>&#8377;'+pts[i].v.toFixed(2)+'</strong>';
+    var left=px/W*r.width;tip.style.left=Math.max(4,Math.min(r.width-tip.offsetWidth-4,left-tip.offsetWidth/2))+'px';
+  }
+  svg.addEventListener('pointermove',at);svg.addEventListener('pointerdown',at);
+  svg.addEventListener('pointerleave',function(){cg.style.display='none';tip.style.display='none';});
+  var hiP=pts[vals.indexOf(hi)],loP=pts[vals.indexOf(lo)];
+  var now=midRate||pts[pts.length-1].v,vs=(now-avg)/avg*100;
+  var lbl=_histDays===365?'1-year':_histDays+'-day';
+  var pos=Math.abs(vs)<0.3?'about the same as':(Math.abs(vs).toFixed(1)+'% '+(vs>0?'above':'below'));
+  document.getElementById('crHistStats').innerHTML=
+    '<span>Today <strong>&#8377;'+now.toFixed(2)+'</strong></span>'+
+    '<span>High <strong>&#8377;'+hi.toFixed(2)+'</strong> <em>'+_histFmtDate(hiP.d,_histDays>90)+'</em></span>'+
+    '<span>Low <strong>&#8377;'+lo.toFixed(2)+'</strong> <em>'+_histFmtDate(loP.d,_histDays>90)+'</em></span>'+
+    '<span>Average <strong>&#8377;'+avg.toFixed(2)+'</strong></span>'+
+    '<span class="cr-hist-pos">Today is '+pos+' the '+lbl+' average. <a href="/#timer" onclick="event.preventDefault();openTool(\'timer\')">Send now or wait? &rarr;</a></span>';
+}
+(function(){
+  /* redraw when the chart box changes width (window resize, or the tab becoming visible) */
+  function hook(){var box=document.getElementById('crHistChart');if(!box||!window.ResizeObserver)return;
+    var lastW=0,t;new ResizeObserver(function(){var w=box.clientWidth;if(!w||Math.abs(w-lastW)<4)return;lastW=w;
+      clearTimeout(t);t=setTimeout(function(){if(_histCache[baseCur])drawRateHistory(baseCur);},120);}).observe(box);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',hook);else hook();
+})();
 
 // ── SIP ─────────────────────────────────────────
 let sipData=[],swpData=[];
