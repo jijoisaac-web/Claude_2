@@ -763,6 +763,7 @@ function computePlan(){
   document.getElementById('plan-result').style.display='block';
 }
 
+var SEND_GUIDE={MYR:['malaysia','Malaysia'],USD:['usa','USA'],GBP:['uk','UK'],CAD:['canada','Canada'],AUD:['australia','Australia'],SGD:['singapore','Singapore']};
 function renderRates(){
   if(!midRate)return;
   var amt=parseFloat(document.getElementById('sendAmount').value)||1000;
@@ -820,7 +821,7 @@ function renderRates(){
   fetchRateTrend(baseCur);
   loadRateHistory(baseCur);
 
-  document.getElementById('rate-note-text').innerHTML='Estimates from the live market rate minus each provider&apos;s typical margin and fee. Confirm on the provider&apos;s site before you send.'+(baseCur==='MYR'?' <a href="/send-money-malaysia-to-india" style="color:var(--teal);font-weight:700">Malaysia to India guide &rarr;</a>':'');
+  document.getElementById('rate-note-text').innerHTML='Estimates from the live market rate minus each provider&apos;s typical margin and fee. Confirm on the provider&apos;s site before you send.'+(SEND_GUIDE[baseCur]?' <a href="/send-money-'+SEND_GUIDE[baseCur][0]+'-to-india" style="color:var(--teal);font-weight:700">'+SEND_GUIDE[baseCur][1]+' to India guide &rarr;</a>':'');
   renderRatePreview();
   renderMarketRate();
 }
