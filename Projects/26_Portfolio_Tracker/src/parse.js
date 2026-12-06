@@ -32,6 +32,12 @@ export function parseDate(v) {
   if (m) return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)));
   m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
   if (m) return new Date(Date.UTC(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)));
+  // 19-DEC-2023, 19 Dec 2023, Dec 19, 2023 (CAS reports and Sheets' long formats)
+  const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  m = s.match(/^(\d{1,2})[-\s]([A-Za-z]{3})[A-Za-z]*[-\s,]+(\d{4})/);
+  if (m && MON.includes(m[2].toLowerCase())) return new Date(Date.UTC(+m[3], MON.indexOf(m[2].toLowerCase()), +m[1]));
+  m = s.match(/^([A-Za-z]{3})[A-Za-z]*\s+(\d{1,2}),?\s+(\d{4})/);
+  if (m && MON.includes(m[1].toLowerCase())) return new Date(Date.UTC(+m[3], MON.indexOf(m[1].toLowerCase()), +m[2]));
   return null;
 }
 

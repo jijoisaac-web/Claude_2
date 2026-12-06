@@ -2,7 +2,8 @@ import { verifyAccess, AuthError } from './access.js';
 import { batchGet } from './google.js';
 import { parseNetWorthHistory, parseEquity, parseMutualFundTab, parseTransactions } from './parse.js';
 import { netWorthInsights, convertEquity, equityInsights, mutualFundInsights, retirementInsights, spendingInsights, buildMessages } from './insights.js';
-import { marketData, marketMessages, getRates } from './market.js';
+import { marketData, marketMessages, getRates, navOnDate } from './market.js';
+import { parseCasSummary, parseCasTransactions, casInsights } from './cas.js';
 import { stockResearch } from './stocks.js';
 import { sampleSheets } from '../fixtures/sample.js';
 
@@ -14,6 +15,21 @@ const RANGES = {
   MutualFund: 'MutualFund!A1:Z',
   BankDataINR: 'BankDataINR!A1:J',
 };
+
+// Optional: a CAS detailed report (MFCentral) imported into the sheet with File > Import >
+// "Insert new sheet(s)", which adds these two tabs. Kept out of RANGES so the debug route can
+// never show them (their header block has PAN and contact details).
+const CAS_RANGES = ["'Portfolio Details'!A1:H", "'Transaction Details'!A1:F"];
+
+async function loadCas(env) {
+  if (env.MOCK_DATA === 'true') return null;
+  try {
+    const s = await batchGet(env, CAS_RANGES);
+    return { summary: s['Portfolio Details'] || [], tx: s['Transaction Details'] || [] };
+  } catch {
+    return null; // tabs not imported (yet)
+  }
+}
 
 let memo = null; // { at, payload } per isolate
 let stocksMemo = null; // { at, payload } per isolate
@@ -39,7 +55,7 @@ async function loadSheets(env) {
 }
 
 async function buildPayload(env) {
-  const { sheets, warnings } = await loadSheets(env);
+  const [{ sheets, warnings }, casRows] = await Promise.all([loadSheets(env), loadCas(env)]);
   const get = (n) => sheets[n] || [];
 
   const history = parseNetWorthHistory(get('History_Log_2'));
@@ -61,7 +77,25 @@ async function buildPayload(env) {
       warnings.push(`Live market data unavailable: ${err.message}`);
     }
   }
-  const estimates = market ? new Map(market.funds.filter((r) => r.estCagr !== null).map((r) => [r.fund, r])) : null;
+  const estimates = market ? new Map(market.funds.filter((r) => r.estCagr !== null).map((r) => [r.fund, r])) : new Map();
+  // Transactions (CAS): exact XIRR per fund, which replaces the estimate above.
+  let cas = null;
+  if (casRows) {
+    try {
+      const hurdle = Number(env.MF_HURDLE_RATE || 0.07);
+      cas = await casInsights(parseCasSummary(casRows.summary), parseCasTransactions(casRows.tx), {
+        live: market?.funds || [],
+        sheetFunds: mfTab.funds,
+        openingNav: liveOn ? navOnDate : null,
+        hurdle,
+      });
+      for (const f of cas?.funds || []) {
+        if (f.fund && f.open && f.xirr !== null) estimates.set(f.fund, { estCagr: f.xirr, basis: 'xirr', costDate: f.opening ? f.opening.date : f.first, sinceReportStart: f.sinceReportStart, fdValue: f.fdValue, vsFd: f.vsFd });
+      }
+    } catch (err) {
+      warnings.push(`Could not read the CAS transactions: ${err.message}`);
+    }
+  }
   const mf = mutualFundInsights(mfTab.funds, { hurdle: Number(env.MF_HURDLE_RATE || 0.07), estimates });
   const retirement = retirementInsights(mfTab.retirement);
   const spending = spendingInsights(parseTransactions(get('BankDataINR'), 'INR'));
@@ -80,15 +114,30 @@ async function buildPayload(env) {
     generatedAt: new Date().toISOString(),
     degraded,
     warnings,
-    messages: [...buildMessages({ netWorth, equity, mf, retirement, spending }, defaultExcluded), ...marketMessages(market, retirement)],
+    messages: [...buildMessages({ netWorth, equity, mf, retirement, spending }, defaultExcluded), ...marketMessages(market, retirement), ...casMessages(cas)],
     netWorth,
     equity,
     mutualFunds: mf,
     retirement,
     market,
+    cas,
     spending,
     defaultExcludedCategories: defaultExcluded,
   };
+}
+
+function casMessages(cas) {
+  if (!cas) return [];
+  const out = [];
+  const t = cas.totals;
+  const inr = (v) => `₹${Math.round(Math.abs(v)).toLocaleString('en-IN')}`;
+  if (t.xirr !== null) {
+    out.push({ level: t.vsFd !== null && t.vsFd < 0 ? 'warning' : 'positive', area: 'Transactions', text: `From your transactions since ${cas.fromDate}, your mutual funds returned ${(t.xirr * 100).toFixed(1)}% a year (XIRR)${t.vsFd !== null ? `, ${inr(t.vsFd)} ${t.vsFd >= 0 ? 'more' : 'less'} than an FD at the same dates would have made` : ''}.` });
+  }
+  const lag = cas.funds.filter((f) => f.open && f.vsFd !== null && f.vsFd < 0);
+  if (lag.length) out.push({ level: 'warning', area: 'Transactions', text: `Behind an FD on the same deposits: ${lag.map((f) => `${f.short} (${inr(f.vsFd)})`).join(', ')}.` });
+  for (const w of cas.warnings) out.push({ level: 'info', area: 'Transactions', text: w });
+  return out;
 }
 
 const json = (data, status = 200) =>
@@ -142,7 +191,7 @@ export default {
           const data = await batchGet(env, [`'${tab}'!A1:Z${rows}`]);
           return json({ tab, rows: Object.values(data)[0] || [] });
         }
-        const { sheets, warnings } = await loadSheets(env);
+        const [{ sheets, warnings }, casRows] = await Promise.all([loadSheets(env), loadCas(env)]);
         const preview = Object.fromEntries(Object.entries(sheets).map(([k, rows]) => [k, rows.slice(0, 5).map((r) => r.slice(0, 26))]));
         return json({ warnings, preview });
       }

@@ -157,7 +157,7 @@ export function mutualFundInsights(rawFunds, { hurdle = 0.07, estimates = null }
     const e = estimates?.get(f.fund);
     if (!e || e.estCagr === null || e.estCagr === undefined || f.priceMissing) return { ...f, sheetCagr: f.cagr, cagrBasis: 'sheet', cagrYears: (f.days ?? 0) / 365 };
     const yrs = (Date.now() - Date.parse(e.costDate + 'T00:00:00Z')) / DAYMS / 365;
-    return { ...f, sheetCagr: f.cagr, cagr: e.estCagr, cagrBasis: 'estimate', costDate: e.costDate, cagrYears: yrs };
+    return { ...f, sheetCagr: f.cagr, cagr: e.estCagr, cagrBasis: e.basis === 'xirr' ? 'xirr' : 'estimate', costDate: e.costDate, cagrYears: yrs, sinceReportStart: !!e.sinceReportStart, fdValueExact: e.fdValue ?? null };
   });
   const priced = funds.filter((f) => !f.priceMissing);
   const invested = sum(funds, (f) => f.invested);
@@ -198,6 +198,7 @@ export function mutualFundInsights(rawFunds, { hurdle = 0.07, estimates = null }
       const years = (f.days ?? 0) / 365;
       const rateYears = f.cagrYears ?? years;
       const est = f.cagrBasis === 'estimate';
+      const isX = f.cagrBasis === 'xirr';
       const postTaxCagr = postTaxGain !== null && f.invested && years >= 1 ? Math.pow((f.invested + postTaxGain) / f.invested, 1 / years) - 1 : null;
       const navVsAvg = f.nav && f.avgNav ? f.nav / f.avgNav - 1 : null;
       const ltcgDate = f.date ? addDays(f.date, 366) : null;
@@ -210,11 +211,11 @@ export function mutualFundInsights(rawFunds, { hurdle = 0.07, estimates = null }
         const diff = f.cagr - hurdle;
         notes.push({
           level: diff >= 0 ? 'positive' : 'warning',
-          text: `${est ? '≈ ' : ''}${pctS(f.cagr)} a year${est ? ` (estimated from your average cost, as if invested around ${f.costDate})` : ` over ${years.toFixed(1)} years`}: ${diff >= 0 ? `${pctS(diff)} above` : `${pctS(-diff)} below`} the ${pctS(hurdle, 0)} FD hurdle.`,
+          text: `${est ? '≈ ' : ''}${pctS(f.cagr)} a year${isX ? ` (XIRR from your transactions${f.sinceReportStart ? `; units held before ${f.costDate} valued at that day's NAV` : ''})` : est ? ` (estimated from your average cost, as if invested around ${f.costDate})` : ` over ${years.toFixed(1)} years`}: ${diff >= 0 ? `${pctS(diff)} above` : `${pctS(-diff)} below`} the ${pctS(hurdle, 0)} FD hurdle.`,
         });
         if (diff < 0 && f.invested) {
-          const fdValue = f.invested * Math.pow(1 + hurdle, rateYears);
-          notes.push({ level: 'info', text: `An FD at ${pctS(hurdle, 0)} would be worth about ${fmtInr(fdValue)} now, ${fmtInr(fdValue - f.value)} more than this fund.` });
+          const fdValue = isX && f.fdValueExact !== null ? f.fdValueExact : f.invested * Math.pow(1 + hurdle, rateYears);
+          notes.push({ level: 'info', text: `An FD at ${pctS(hurdle, 0)}${isX ? ' with the same deposits on the same dates' : ''} would be worth about ${fmtInr(fdValue)} now, ${fmtInr(fdValue - f.value)} more than this fund.` });
         }
       }
       if (navVsAvg !== null) notes.push({ level: 'info', text: `NAV ${f.nav.toFixed(2)} is ${pctS(Math.abs(navVsAvg))} ${navVsAvg >= 0 ? 'above' : 'below'} your average cost of ${f.avgNav.toFixed(2)}.` });
@@ -241,6 +242,7 @@ export function mutualFundInsights(rawFunds, { hurdle = 0.07, estimates = null }
     pnlPct: pricedInvested ? pnl / pricedInvested : 0,
     weightedCagr: wSum ? wCagr / wSum : null,
     estimatedCount: funds.filter((f) => f.cagrBasis === 'estimate').length,
+    xirrCount: funds.filter((f) => f.cagrBasis === 'xirr').length,
     ltcgValue: sum(lt, (f) => f.value),
     ltcgGain: sum(lt.filter((f) => !f.priceMissing), (f) => f.value - f.invested),
     stcgValue: value - sum(lt, (f) => f.value),
@@ -351,7 +353,7 @@ export function buildMessages({ netWorth, equity, mf, retirement, spending }, ex
     if (mf.missingPrices.length) add('warning', 'Mutual funds', `No current NAV for ${mf.missingPrices.join(', ')}. The GOOGLEFINANCE lookup failed, so these are valued at cost.`);
     if (mf.soonLtcg.length) add('info', 'Mutual funds', `${mf.soonLtcg.length} fund(s) turn long-term within 30 days. Wait before redeeming them to avoid STCG.`);
     if (mf.funds[0] && mf.funds[0].share > 0.35) add('warning', 'Mutual funds', `${mf.funds[0].short} is ${pct(mf.funds[0].share)} of your MF portfolio.`);
-    if (mf.weightedCagr !== null) add(mf.weightedCagr < mf.hurdle ? 'warning' : 'info', 'Mutual funds', `Your funds return ≈ ${pct(mf.weightedCagr, 1)} a year (value-weighted${mf.estimatedCount ? `; ${mf.estimatedCount} estimated from your average cost` : ''})${mf.weightedCagr < mf.hurdle ? `, below a ${pct(mf.hurdle)} fixed deposit` : ''}.`);
+    if (mf.weightedCagr !== null) add(mf.weightedCagr < mf.hurdle ? 'warning' : 'info', 'Mutual funds', `Your funds return ≈ ${pct(mf.weightedCagr, 1)} a year (value-weighted${mf.xirrCount ? `; ${mf.xirrCount} from your transactions` : ''}${mf.estimatedCount ? `; ${mf.estimatedCount} estimated from your average cost` : ''})${mf.weightedCagr < mf.hurdle ? `, below a ${pct(mf.hurdle)} fixed deposit` : ''}.`);
     if (mf.belowHurdle.length) add('warning', 'Mutual funds', `${mf.belowHurdle.length} of ${mf.count} funds return less than a ${pct(mf.hurdle)} FD after 1+ year: ${mf.belowHurdle.join(', ')}.`);
     const overlap = mf.categories.filter((c) => c.funds.length > 1 && c.name !== 'Other');
     for (const c of overlap) add('warning', 'Mutual funds', `You hold ${c.funds.length} ${c.name} funds (${pct(c.share)} of MF). They likely own many of the same stocks; consider consolidating.`);

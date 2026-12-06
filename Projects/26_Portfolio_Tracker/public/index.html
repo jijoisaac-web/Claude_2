@@ -23,6 +23,7 @@
       <a href="#stocks">Stock research</a>
       <a href="#mf">Mutual funds</a>
       <a href="#market">Market check</a>
+      <a href="#cas">Transactions</a>
       <a href="#retirement">PRS &amp; EPF</a>
       <a href="#spending">Spending</a>
       <a href="#fi">FI planner</a>
@@ -187,6 +188,25 @@
         </div>
       </div>
       <details open><summary>Fund returns, risk and index comparison</summary><div class="table-wrap" id="mk-table"></div></details>
+    </section>
+
+    <section class="card" id="cas">
+      <p class="eyebrow">From your CAS statement</p>
+      <h2>Transactions &amp; real returns</h2>
+      <p class="sub" id="cas-sub">Every purchase and redemption from your consolidated account statement, with the exact annual return (XIRR) on your own dates.</p>
+      <div class="tiles" id="cas-tiles"></div>
+      <div class="grid2">
+        <div>
+          <h3 class="sub" style="margin-bottom:8px">Your return per fund (XIRR, % a year) vs the FD rate</h3>
+          <div class="chart" id="cas-xirr"></div>
+        </div>
+        <div>
+          <h3 class="sub" style="margin-bottom:8px">Money invested each month (₹)</h3>
+          <div class="chart" id="cas-months"></div>
+        </div>
+      </div>
+      <details open><summary>Per fund: XIRR and the FD comparison</summary><div class="table-wrap" id="cas-funds"></div></details>
+      <details><summary>Latest transactions <select id="cas-filter" aria-label="Filter by fund" style="margin-left:8px"></select></summary><div class="table-wrap" id="cas-tx"></div></details>
     </section>
 
     <section class="card" id="retirement">

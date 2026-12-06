@@ -369,3 +369,10 @@ export function marketMessages(market, retirement) {
   }
   return msgs;
 }
+
+/** NAV of a scheme on (or just before) an ISO date, from the cached history. */
+export async function navOnDate(code, isoDate) {
+  const t = Date.parse(isoDate + 'T00:00:00Z');
+  const h = await getHistory(code, t);
+  return navOn(h.series, t)?.nav ?? null;
+}

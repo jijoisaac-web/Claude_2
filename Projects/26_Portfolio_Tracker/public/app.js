@@ -169,7 +169,7 @@ function renderMF() {
     const metrics = [
       ['Invested', inr(f.invested)],
       ['Avg cost → NAV', f.avgNav && f.nav ? `${f.avgNav.toFixed(2)} → ${f.nav.toFixed(2)}` : '–'],
-      [f.cagrBasis === 'estimate' ? 'Annualised (est.)' : 'Annualised (CAGR)', f.cagr === null ? '–' : f.cagrBasis === 'estimate' ? `<span title="Estimated from your average cost: as if invested around ${esc(f.costDate)}. The sheet's CAGR (${f.sheetCagr === null ? '–' : pctPlain(f.sheetCagr)}) assumes everything was invested on the first-buy date.">≈ ${pctPlain(f.cagr)}</span>` : pctPlain(f.cagr)],
+      [f.cagrBasis === 'xirr' ? 'XIRR (your transactions)' : f.cagrBasis === 'estimate' ? 'Annualised (est.)' : 'Annualised (CAGR)', f.cagr === null ? '–' : f.cagrBasis === 'xirr' ? pctPlain(f.cagr) : f.cagrBasis === 'estimate' ? `<span title="Estimated from your average cost: as if invested around ${esc(f.costDate)}. The sheet's CAGR (${f.sheetCagr === null ? '–' : pctPlain(f.sheetCagr)}) assumes everything was invested on the first-buy date.">≈ ${pctPlain(f.cagr)}</span>` : pctPlain(f.cagr)],
       ['Post-tax CAGR', f.postTaxCagr === null ? '–' : pctPlain(f.postTaxCagr)],
       ['Held', f.days === null ? '–' : `${((f.days || 0) / 365).toFixed(1)} years (since ${f.date || '–'})`],
       ['Tax if redeemed', inr(f.estTax)],
@@ -617,6 +617,80 @@ async function loadStocks(refresh = false) {
   renderStocks();
 }
 
+// ---------- transactions from the CAS statement ----------
+
+let casFund = '';
+function renderCas() {
+  const c = DATA.cas;
+  const sec = $('cas');
+  if (!c) {
+    $('cas-sub').innerHTML = 'Add your MFCentral CAS to see exact returns: in the Finance sheet use <b>File → Import → Upload</b>, pick the <i>cas_detailed_report…xlsx</i>, and choose <b>Insert new sheet(s)</b>. That adds the tabs "Portfolio Details" and "Transaction Details". Re-import monthly (delete the two old tabs first).';
+    ['cas-tiles', 'cas-xirr', 'cas-months', 'cas-funds', 'cas-tx'].forEach((id) => ($(id).innerHTML = ''));
+    sec.querySelectorAll('.grid2, details').forEach((e) => (e.style.display = 'none'));
+    return;
+  }
+  sec.querySelectorAll('.grid2, details').forEach((e) => (e.style.display = ''));
+  const t = c.totals;
+  const hurdle = DATA.mutualFunds?.hurdle ?? 0.07;
+  $('cas-sub').textContent = `${c.funds.length} funds and ${c.count} transactions from ${c.fromDate} to ${c.toDate}. XIRR is the annual return on your actual dates and amounts. Units you held before ${c.fromDate} count as invested that day at its NAV. Valued at live NAVs.`;
+  const sign = (v) => (v >= 0 ? '+' : '−');
+  $('cas-tiles').innerHTML = [
+    tile('Your return (XIRR)', t.xirr === null ? '–' : `<span class="${t.xirr < hurdle ? 'down' : 'up'}">${pctPlain(t.xirr)}</span>`, `FD ${pctPlain(hurdle, 0)} · ${t.complete ? 'all funds' : 'funds with full history'}`, 'muted'),
+    tile('vs an FD, same dates', t.vsFd === null ? '–' : `<span class="${cls(t.vsFd)}">${sign(t.vsFd)}${inr(Math.abs(t.vsFd), true)}</span>`, 'value now + withdrawals vs FD', 'muted'),
+    tile('Invested in period', inr(t.buys, true), `since ${c.fromDate}${t.opening ? ` · plus ${inr(t.opening, true)} held before` : ''}`, 'muted'),
+    tile('Redeemed', inr(t.sells, true), `${t.closedCount} fund${t.closedCount === 1 ? '' : 's'} fully sold`, 'muted'),
+  ].join('');
+
+  const withX = c.funds.filter((f) => f.xirr !== null).sort((a, b) => b.xirr - a.xirr);
+  hBars($('cas-xirr'), withX.map((f) => ({
+    label: f.short + (f.open ? '' : ' (sold)'),
+    value: f.xirr,
+    tip: `<div class="t-title">${esc(f.short)}</div><div class="t-value">${esc(pct(f.xirr))} a year</div><div>${f.vsFd === null ? '' : `${esc(sign(f.vsFd))}${esc(inr(Math.abs(f.vsFd)))} vs FD`}${f.opening ? ` · from ${esc(f.opening.date)}` : ''}</div>`,
+  })), { format: (v) => pct(v), diverging: true, labelWidth: 190, refLine: { value: hurdle, label: `FD ${pctPlain(hurdle, 0)}` } });
+
+  const ml = (k) => new Date(k + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', year: '2-digit', timeZone: 'UTC' });
+  columns($('cas-months'), c.months.map((m) => ({
+    label: ml(m.month),
+    value: Math.max(0, m.buy),
+    tip: `<div class="t-title">${esc(ml(m.month))}</div><div class="t-value">${esc(inr(m.buy))} in</div>${m.sell ? `<div>${esc(inr(m.sell))} redeemed</div>` : ''}`,
+  })), { format: (v, compact) => inr(v, compact) });
+
+  $('cas-funds').innerHTML = table(
+    ['Fund', 'Status', 'XIRR', 'vs FD', 'Value now', 'Bought', 'Redeemed', 'Held before', 'Transactions', 'Last'],
+    c.funds.map((f) => [
+      esc(f.short),
+      f.open ? 'Held' : '<span class="muted">Sold</span>',
+      f.xirr === null ? '<span class="muted" title="Units bought before the statement start have no known NAV">–</span>' : `<span class="${f.xirr < hurdle ? 'down' : 'up'}">${pctPlain(f.xirr)}</span>`,
+      f.vsFd === null ? '–' : `<span class="${cls(f.vsFd)}">${sign(f.vsFd)}${inr(Math.abs(f.vsFd))}</span>`,
+      f.open ? inr(f.value) : '–',
+      inr(f.buys),
+      f.sells ? inr(f.sells) : '–',
+      f.opening ? `${f.opening.units.toFixed(1)} u @ ${f.opening.nav.toFixed(2)}` : '–',
+      String(f.count),
+      esc(f.last || '–'),
+    ]),
+  );
+
+  const names = [...new Set(c.recent.map((r) => r.fund))].sort();
+  if (casFund && !names.includes(casFund)) casFund = '';
+  $('cas-filter').innerHTML = `<option value="">All funds</option>${names.map((n) => `<option ${n === casFund ? 'selected' : ''}>${esc(n)}</option>`).join('')}`;
+  $('cas-filter').onchange = (e) => { casFund = e.target.value; renderCas(); };
+  $('cas-filter').onclick = (e) => e.stopPropagation();
+  const KIND = { buy: 'Buy', sell: 'Sell', reversal: 'Bounced' };
+  $('cas-tx').innerHTML = table(
+    ['Date', 'Fund', 'Type', 'Amount', 'Units', 'NAV', 'Detail'],
+    c.recent.filter((r) => !casFund || r.fund === casFund).map((r) => [
+      esc(r.date),
+      esc(r.fund),
+      KIND[r.kind] || esc(r.kind),
+      `<span class="${r.kind === 'buy' ? '' : 'down'}">${r.amount < 0 ? '−' : ''}${inr(Math.abs(r.amount))}</span>`,
+      r.units.toFixed(3),
+      r.nav === null ? '–' : r.nav.toFixed(2),
+      `<span class="muted">${esc(r.desc)}</span>`,
+    ]),
+  );
+}
+
 // ---------- load ----------
 
 function renderAll() {
@@ -635,6 +709,7 @@ function renderAll() {
   renderStocks();
   renderMF();
   renderMarket();
+  renderCas();
   renderRetirement();
   renderLiveFx();
   renderSpending();
