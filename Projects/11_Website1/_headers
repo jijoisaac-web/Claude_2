@@ -26,6 +26,32 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), microphone=(), camera=()
 
+# Not for search engines: social poster templates and the internal posting tool
+/cad-inr-rate-card-poster
+  X-Robots-Tag: noindex
+/cad-inr-rate-card-poster.html
+  X-Robots-Tag: noindex
+/myr-inr-rate-card-poster
+  X-Robots-Tag: noindex
+/myr-inr-rate-card-poster.html
+  X-Robots-Tag: noindex
+/sgd-inr-rate-card-poster
+  X-Robots-Tag: noindex
+/sgd-inr-rate-card-poster.html
+  X-Robots-Tag: noindex
+/uae-rate-card-poster
+  X-Robots-Tag: noindex
+/uae-rate-card-poster.html
+  X-Robots-Tag: noindex
+/usd-inr-rate-card-poster
+  X-Robots-Tag: noindex
+/usd-inr-rate-card-poster.html
+  X-Robots-Tag: noindex
+/x-post-manager
+  X-Robots-Tag: noindex
+/x-post-manager.html
+  X-Robots-Tag: noindex
+
 # JS/CSS — short cache
 /site.js
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400

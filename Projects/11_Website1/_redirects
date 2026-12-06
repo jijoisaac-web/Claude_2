@@ -82,3 +82,7 @@
 # Old thin UAE page -> rebuilt comparison page (2026-12-06)
 /send-money-uae-india /send-money-uae-to-india 301
 /send-money-uae-india.html /send-money-uae-to-india 301
+
+# Duplicate FD-rate page (homepage copy) -> the real FD-rates page (2026-12-07)
+/nri-nre-nro-fd-rates /nre-nro-fd-rates 301
+/nri-nre-nro-fd-rates.html /nre-nro-fd-rates 301
