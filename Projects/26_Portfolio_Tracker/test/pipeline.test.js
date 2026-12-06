@@ -91,3 +91,12 @@ test('full pipeline on sample data', () => {
   assert.ok(msgs.length >= 5);
   for (const m of msgs) assert.ok(['warning', 'positive', 'info'].includes(m.level));
 });
+
+test('autoCategory tags uncategorised MF purchases and dividends', async () => {
+  const { autoCategory } = await import('../src/parse.js');
+  assert.equal(autoCategory('Uncategorized', 'EHDFC2C21H3VYO/BILLDKNIPPONINDIAMUT', 200000, 0), 'Mutual Fund');
+  assert.equal(autoCategory('Uncategorized', 'YHDF2723187261/BILLDKKOTAKMAHINDRA', 20000, 0), 'Mutual Fund');
+  assert.equal(autoCategory('', '0408726734 HDFC BANK FINAL DIV 2025-2026', 0, 500), 'Dividend');
+  assert.equal(autoCategory('Uncategorized', 'KYQH/PAYUBHARTIAIRTELLIMI', 118, 0), 'Uncategorized');
+  assert.equal(autoCategory('UPI', 'BILLDKNIPPONINDIAMUT', 5, 0), 'UPI');
+});

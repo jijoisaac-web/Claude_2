@@ -120,21 +120,47 @@ const navCache = new Map(); // code -> { at, meta, series }
 const matchCache = new Map(); // fund name -> { at, match }
 let fxCache = null;
 
+// One retry for timeouts and 5xx/429. Only successes are cached at the edge: a blanket
+// cacheTtl would keep serving a failed response for hours.
 async function getJson(url, ttlSeconds) {
-  const res = await fetch(url, { signal: AbortSignal.timeout(10000), cf: { cacheTtl: ttlSeconds, cacheEverything: true } });
-  if (!res.ok) throw new Error(`${new URL(url).host} returned ${res.status}`);
-  return res.json();
+  let last;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(8000), cf: { cacheTtlByStatus: { '200-299': ttlSeconds, '300-599': 0 }, cacheEverything: true } });
+      if (res.ok) return await res.json();
+      last = new Error(`${new URL(url).host} returned ${res.status}`);
+      if (res.status < 500 && res.status !== 429) break;
+    } catch (e) { last = e; }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw last;
+}
+
+/** Promise.all with at most `limit` tasks in flight (mfapi drops bursts). */
+export async function mapLimit(items, limit, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i], i);
+    }
+  }));
+  return out;
 }
 
 async function matchScheme(fundName) {
   const hit = matchCache.get(fundName);
   if (hit && Date.now() - hit.at < MATCH_TTL) return hit.match;
   const queries = [...new Set([[...new Set(tokens(fundName))].join(' '), [...new Set(rawTokens(fundName))].join(' ')])];
-  const lists = await Promise.all(queries.map((q) => getJson(`${MFAPI}/search?q=${encodeURIComponent(q)}`, 86400).catch(() => [])));
+  let failed = 0;
+  const lists = await Promise.all(queries.map((q) => getJson(`${MFAPI}/search?q=${encodeURIComponent(q)}`, 86400).catch(() => { failed++; return []; })));
+  if (failed === queries.length) throw new Error('scheme search unavailable');
   const seen = new Map();
   for (const r of lists.flat()) seen.set(r.schemeCode, r);
   const match = pickScheme(fundName, [...seen.values()]);
-  matchCache.set(fundName, { at: Date.now(), match });
+  // Don't remember a miss caused by a failed search.
+  if (match || !failed) matchCache.set(fundName, { at: Date.now(), match });
   return match;
 }
 
@@ -160,6 +186,39 @@ export async function getRates() {
   return rates;
 }
 
+// ---------- return estimated from your average cost ----------
+
+/**
+ * The sheet's CAGR assumes everything was invested on the first-buy date, which understates
+ * returns for funds topped up later. Instead, find the date when the fund's NAV last equalled
+ * your average cost (units bought around then cost the same), choosing the crossing nearest
+ * the middle of the holding period, and annualise from there. An estimate, not an XIRR.
+ */
+export function costDateReturn(series, f, now = Date.now()) {
+  if (!series?.length || !(f.units > 0) || !(f.invested > 0)) return null;
+  const avg = f.invested / f.units;
+  const startT = toT(f.date);
+  const from = Number.isFinite(startT) ? startT : series[0].t;
+  const mid = from + (now - from) / 2;
+  let best = null;
+  for (let i = 1; i < series.length; i++) {
+    const a = series[i - 1];
+    const b = series[i];
+    if (b.t < from) continue;
+    if ((a.nav - avg) * (b.nav - avg) <= 0) {
+      if (!best || Math.abs(b.t - mid) < Math.abs(best - mid)) best = b.t;
+    }
+  }
+  const last = series.at(-1);
+  if (best === null) {
+    // Never crossed: if the NAV was above your cost throughout, the first-buy date is the best guess.
+    if (series.find((p) => p.t >= from)?.nav >= avg) best = from; else return null;
+  }
+  const years = (last.t - best) / YEAR;
+  if (years < 0.5) return null;
+  return { date: new Date(best).toISOString().slice(0, 10), cagr: Math.pow(last.nav / avg, 1 / years) - 1 };
+}
+
 // ---------- the market block of the payload ----------
 
 const toT = (iso) => (iso ? Date.parse(iso + 'T00:00:00Z') : NaN);
@@ -175,9 +234,9 @@ export async function marketData(funds, rates = null) {
   const earliest = Math.min(fiveYearsAgo, ...held.map((f) => toT(f.date)).filter(Number.isFinite));
 
   const fx = rates?.myrInr ? { rate: rates.myrInr, date: rates.date, source: rates.source } : null;
-  const matches = await Promise.all(held.map((f) => matchScheme(f.fund).catch(() => null)));
-
-  const histories = await Promise.all(held.map((f, i) => (matches[i] ? getHistory(matches[i].code, earliest).catch(() => null) : null)));
+  const errs = new Map();
+  const matches = await mapLimit(held, 4, (f) => matchScheme(f.fund).catch((e) => { errs.set(f.short, e.message); return null; }));
+  const histories = await mapLimit(held, 4, (f, i) => (matches[i] ? getHistory(matches[i].code, earliest).catch((e) => { errs.set(f.short, e.message); return null; }) : null));
 
   const rows = [];
   const needBench = new Set();
@@ -185,7 +244,7 @@ export async function marketData(funds, rates = null) {
     const m = matches[i];
     const h = histories[i];
     if (!m || !h?.series.length) {
-      warnings.push(`No live NAV for ${f.short}: ${m ? 'NAV history unavailable' : 'no matching scheme on AMFI'}.`);
+      warnings.push(`No live NAV for ${f.short}: ${errs.has(f.short) ? `data source unavailable (${errs.get(f.short)})` : 'no matching scheme on AMFI'}.`);
       return;
     }
     const last = h.series.at(-1);
@@ -222,6 +281,7 @@ export async function marketData(funds, rates = null) {
     // Fund-vs-index on equal terms: the invested amount put into each on the same start date.
     // (Your actual value differs because top-ups went in later; that timing effect is excluded.)
     const fundSameTiming = since && bSince && f.invested ? f.invested * since.factor : null;
+    const est = costDateReturn(h.series, f);
     const indexValue = fundSameTiming !== null ? f.invested * bSince.factor : null;
     return {
       fund: f.fund,
@@ -252,6 +312,8 @@ export async function marketData(funds, rates = null) {
       indexValue,
       selectionEdge: fundSameTiming !== null ? fundSameTiming - indexValue : null,
       sip: !!f.sip,
+      costDate: est?.date ?? null,
+      estCagr: est?.cagr ?? null,
     };
   }).sort((a, b) => b.liveValue - a.liveValue);
 
@@ -263,6 +325,8 @@ export async function marketData(funds, rates = null) {
     invested: s('invested'),
     matched: out.length,
     held: held.length,
+    partial: out.length < held.length,
+    heldSheetValue: held.reduce((a, f) => a + (f.value || 0), 0),
     navDate: out.map((r) => r.navDate).sort().at(-1) || null,
     indexValue: compared.reduce((a, r) => a + r.indexValue, 0),
     comparedValue: compared.reduce((a, r) => a + r.fundSameTiming, 0),
@@ -287,7 +351,7 @@ export function marketMessages(market, retirement) {
 
   if (t.sheetValue && Math.abs(t.liveValue / t.sheetValue - 1) > 0.01) {
     const d = t.liveValue - t.sheetValue;
-    add('info', `At live NAVs (${t.navDate}) your ${t.matched} funds are worth ${inrS(t.liveValue)}, ${inrS(d)} ${d >= 0 ? 'more' : 'less'} than the sheet shows.`);
+    add('info', `At live NAVs (${t.navDate}) ${t.partial ? `the ${t.matched} of ${t.held} funds that loaded are` : `your ${t.matched} funds are`} worth ${inrS(t.liveValue)}, ${inrS(d)} ${d >= 0 ? 'more' : 'less'} than the sheet shows.`);
   }
   if (t.comparedCount) {
     const d = t.selectionEdge;

@@ -177,7 +177,7 @@ section.card > h2 {
 .sub { color: var(--text-secondary); font-size: 12px; margin: 0 0 16px; }
 .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 28px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 28px; }
 
 /* Stat tiles */
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
@@ -270,7 +270,12 @@ input[type="search"] {
 .dot.info { background: var(--status-info); }
 .dot.unknown { background: var(--other); }
 .badge.unknown .dot { background: var(--other); }
-.banner { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--wash); font-size: 13px; }
+/* main overlaps the hero by 48px; push notices below it so they don't cover the hero chips. */
+#banners { margin-top: 60px; }
+.banner { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); font-size: 13px; overflow-wrap: anywhere; }
+.banner-more summary { cursor: pointer; font-size: 13px; color: var(--text-secondary); padding: 4px 2px; }
+.banner-more[open] summary { margin-bottom: 8px; }
+.banner-more > div { display: grid; gap: 8px; }
 .error { border-color: var(--status-critical); }
 .empty { color: var(--text-secondary); font-size: 13px; padding: 12px 0; }
 

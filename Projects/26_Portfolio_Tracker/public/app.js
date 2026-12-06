@@ -82,7 +82,9 @@ function foldOther(items, max = 7) {
 function renderAllocation() {
   const nw = DATA.netWorth;
   if (!nw) return;
-  const items = foldOther(nw.allocation).map((a, i) => {
+  // The history's Equity column is Indian stocks only; say so when US stocks are also held.
+  const eqName = (n) => (n === 'Equity' && DATA.equity?.foreign?.length ? 'Equity (India)' : n);
+  const items = foldOther(nw.allocation.map((a) => ({ ...a, name: eqName(a.name) }))).map((a, i) => {
     const slot = a.name === 'Other' ? null : SLOTS[i];
     return { ...a, label: a.name, color: slot ? `var(${slot})` : 'var(--other)', ink: slot && INK[slot] };
   });
@@ -90,7 +92,7 @@ function renderAllocation() {
   $('alloc-legend').innerHTML = items
     .map((a) => `<span class="item"><span class="sw" style="background:${a.color}"></span>${esc(a.name)} <span class="val">${pctPlain(a.share)} · ${inr(a.value, true)}</span></span>`)
     .join('');
-  const rows = nw.allocation.map((a) => [esc(a.name), inr(a.value), pctPlain(a.share), a.change30d === null ? '–' : `<span class="${cls(a.change30d)}">${a.change30d >= 0 ? '+' : '−'}${inr(Math.abs(a.change30d))}</span>`]);
+  const rows = nw.allocation.map((a) => [esc(eqName(a.name)), inr(a.value), pctPlain(a.share), a.change30d === null ? '–' : `<span class="${cls(a.change30d)}">${a.change30d >= 0 ? '+' : '−'}${inr(Math.abs(a.change30d))}</span>`]);
   for (const l of nw.liabilities) rows.push([`${esc(l.name)} (liability)`, `<span class="down">${inr(l.value)}</span>`, '', '']);
   $('alloc-table').innerHTML = table(['Asset class', 'Value', 'Share', '30-day change'], rows);
 }
@@ -167,7 +169,7 @@ function renderMF() {
     const metrics = [
       ['Invested', inr(f.invested)],
       ['Avg cost → NAV', f.avgNav && f.nav ? `${f.avgNav.toFixed(2)} → ${f.nav.toFixed(2)}` : '–'],
-      ['Annualised (CAGR)', f.cagr === null ? '–' : pctPlain(f.cagr)],
+      [f.cagrBasis === 'estimate' ? 'Annualised (est.)' : 'Annualised (CAGR)', f.cagr === null ? '–' : f.cagrBasis === 'estimate' ? `<span title="Estimated from your average cost: as if invested around ${esc(f.costDate)}. The sheet's CAGR (${f.sheetCagr === null ? '–' : pctPlain(f.sheetCagr)}) assumes everything was invested on the first-buy date.">≈ ${pctPlain(f.cagr)}</span>` : pctPlain(f.cagr)],
       ['Post-tax CAGR', f.postTaxCagr === null ? '–' : pctPlain(f.postTaxCagr)],
       ['Held', f.days === null ? '–' : `${((f.days || 0) / 365).toFixed(1)} years (since ${f.date || '–'})`],
       ['Tax if redeemed', inr(f.estTax)],
@@ -203,7 +205,7 @@ function renderMF() {
       inr(f.value),
       priced(f) ? `<span class="${cls(f.pnl)}">${inr(f.pnl)}</span>` : '–',
       priced(f) ? `<span class="${cls(f.pnl)}">${pct(f.pnlPct)}</span>` : '–',
-      f.cagr === null ? '–' : pctPlain(f.cagr),
+      f.cagr === null ? '–' : `${f.cagrBasis === 'estimate' ? '≈ ' : ''}${pctPlain(f.cagr)}`,
       f.postTaxCagr === null ? '–' : pctPlain(f.postTaxCagr),
       pctPlain(f.share),
       f.days === null ? '–' : `${(f.days / 365).toFixed(1)}y ${f.ltcg ? 'LT' : 'ST'}`,
@@ -287,10 +289,10 @@ function renderSpending() {
   const avg = prev.length ? prev.reduce((a, x) => a + spend(x), 0) / prev.length : null;
   const net = inc - s;
   $('sp-tiles').innerHTML = [
-    tile('Income', fmt(inc, true), 'excl. transfers & redemptions', 'muted'),
+    tile('Income', fmt(inc, true), `${cur === 'INR' ? 'Indian accounts only · ' : ''}excl. transfers`, 'muted'),
     tile('Spend', fmt(s, true), avg ? `${pct(s / avg - 1, 0)} vs prior 3-mo avg` : '', avg ? (s > avg ? 'down' : 'up') : ''),
     tile('Net', `<span class="${cls(net)}">${fmt(net, true)}</span>`),
-    tile('Savings rate', inc > 0 ? pctPlain(net / inc, 0) : '–', 'income minus spend', 'muted'),
+    tile('Savings rate', inc > 0 ? pctPlain(net / inc, 0) : '–', cur === 'INR' ? 'these accounts only, not salary abroad' : 'income minus spend', 'muted'),
   ].join('');
 
   columns($('sp-monthly'), months.map((x) => ({ label: monthLabel(x.month), value: spend(x), active: x.month === state.month, month: x.month })), {
@@ -392,10 +394,10 @@ function renderMarket() {
     return;
   }
   const t = mk.totals;
-  $('mk-sub').textContent = `Live from AMFI (via mfapi.in), NAVs of ${t.navDate}. Each fund is compared with an index fund for its category. None of this is in your sheet.`;
+  $('mk-sub').textContent = `Live from AMFI (via mfapi.in), NAVs of ${t.navDate}. Each fund is compared with an index fund for its category. None of this is in your sheet.${t.partial ? ` Only ${t.matched} of ${t.held} funds loaded this time; press Refresh to try the rest.` : ''}`;
   const d = t.liveValue - t.sheetValue;
   $('mk-tiles').innerHTML = [
-    tile('Value at live NAVs', inr(t.liveValue, true), `${d >= 0 ? '+' : '−'}${inr(Math.abs(d), true)} vs sheet`, cls(d)),
+    tile(t.partial ? `Live value, ${t.matched} of ${t.held} funds` : 'Value at live NAVs', inr(t.liveValue, true), `${d >= 0 ? '+' : '−'}${inr(Math.abs(d), true)} vs sheet${t.partial ? ' (same funds)' : ''}`, cls(d)),
     tile('Beating their index (3Y)', `${t.beatingIndex3y} of ${t.withIndex3y}`, 'funds with 3+ years of history', 'muted'),
     tile('Fund choice vs index', `<span class="${cls(t.selectionEdge)}">${t.selectionEdge >= 0 ? '+' : '−'}${inr(Math.abs(t.selectionEdge), true)}</span>`, 'same money, same start dates', 'muted'),
     ...Object.values(mk.benchmarks).slice(0, 2).map((b) => tile(`${b.name}, 3 years`, pctPlain(b.r3y), `1Y ${pct(b.r1y)}`, cls(b.r1y))),
@@ -561,7 +563,7 @@ function renderStocks() {
   if (STOCKS.error) { box.innerHTML = `<div class="empty">Could not load stock research: ${esc(STOCKS.error)}</div>`; return; }
   if (!STOCKS.stocks.length) { box.innerHTML = `<div class="empty">${esc((STOCKS.warnings || [])[0] || 'No stocks found.')}</div>`; return; }
   const held = new Map((DATA?.equity?.holdings || []).map((h) => [h.ticker, h]));
-  $('st-sub').textContent = `Headlines from the last 14 days (Google News) and the last four reported quarters (Yahoo Finance). The view is a rule-based reading of the reported numbers, not a recommendation. Updated ${new Date(STOCKS.generatedAt).toLocaleString()}.`;
+  $('st-sub').textContent = `Headlines from the last 14 days (Bing News, Yahoo Finance) and the last four reported quarters (Yahoo Finance). The view is a rule-based reading of the reported numbers, not a recommendation. Updated ${new Date(STOCKS.generatedAt).toLocaleString()}.`;
   const order = [...STOCKS.stocks].sort((a, b) => (held.get(b.ticker)?.current || 0) - (held.get(a.ticker)?.current || 0));
   box.innerHTML = order.map((s) => {
     const h = held.get(s.ticker);
@@ -593,7 +595,7 @@ function renderStocks() {
         </div>
         <div>
           <h4>Latest news</h4>
-          ${news.length ? `<ul class="news">${news.slice(0, 5).join('')}</ul>${news.length > 5 ? `<details><summary>${news.length - 5} more</summary><ul class="news">${news.slice(5).join('')}</ul></details>` : ''}` : '<div class="empty">No headlines naming this company in the last 14 days.</div>'}
+          ${news.length ? `<ul class="news">${news.slice(0, 5).join('')}</ul>${news.length > 5 ? `<details><summary>${news.length - 5} more</summary><ul class="news">${news.slice(5).join('')}</ul></details>` : ''}` : s.newsOk === false ? '<div class="empty">News unavailable right now. Try Refresh later.</div>' : '<div class="empty">No headlines naming this company in the last 14 days.</div>'}
         </div>
       </div>
     </article>`;
@@ -618,7 +620,9 @@ async function loadStocks(refresh = false) {
 // ---------- load ----------
 
 function renderAll() {
-  const banners = (DATA.warnings || []).map((w) => `<div class="banner">${esc(w)}</div>`).join('');
+  // Two notices shown; the rest fold away so a bad data day doesn't bury the page.
+  const ws = (DATA.warnings || []).map((w) => `<div class="banner">${esc(w)}</div>`);
+  const banners = ws.length > 2 ? `${ws.slice(0, 2).join('')}<details class="banner-more"><summary>${ws.length - 2} more notice${ws.length - 2 === 1 ? '' : 's'}</summary><div>${ws.slice(2).join('')}</div></details>` : ws.join('');
   $('banners').innerHTML = banners;
   $('banners').style.display = banners ? 'grid' : 'none';
   $('banners').style.gap = '8px';
@@ -664,10 +668,18 @@ $('theme').onclick = () => {
 const savedTheme = localStorage.getItem('theme');
 if (savedTheme) document.documentElement.dataset.theme = savedTheme;
 
+// On tall, narrow screens anchor the hero art to the right so the climber stays in view.
+function fitHero() {
+  const hero = $('hero');
+  const mode = hero.offsetWidth / hero.offsetHeight < 1.1 ? 'xMaxYMax slice' : 'xMidYMax slice';
+  hero.querySelectorAll('svg.hero-back, svg.hero-front').forEach((s) => s.setAttribute('preserveAspectRatio', mode));
+}
+fitHero();
+
 let resizeTimer;
 addEventListener('resize', () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => DATA && renderAll(), 150);
+  resizeTimer = setTimeout(() => { fitHero(); if (DATA) renderAll(); }, 150);
 });
 
 

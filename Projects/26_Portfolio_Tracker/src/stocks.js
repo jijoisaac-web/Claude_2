@@ -1,4 +1,4 @@
-// Per-stock research for the Equity holdings: latest news (Google News RSS) and the last
+// Per-stock research for the Equity holdings: latest news (Bing News RSS, Yahoo as a fallback) and the last
 // four reported quarters (Yahoo Finance's public fundamentals feed), with a rule-based view.
 // Only tickers and company names are sent out; never quantities or values.
 
@@ -6,9 +6,18 @@ const DAY = 86400000;
 const UA = { 'user-agent': 'Mozilla/5.0 (compatible; portfolio-insights)' };
 
 async function get(url, ttl, as = 'json') {
-  const res = await fetch(url, { headers: UA, signal: AbortSignal.timeout(10000), cf: { cacheTtl: ttl, cacheEverything: true } });
-  if (!res.ok) throw new Error(`${new URL(url).host} returned ${res.status}`);
-  return as === 'json' ? res.json() : res.text();
+  let last;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      // Cache successes at the edge, never errors, so one bad response isn't served for hours.
+      const res = await fetch(url, { headers: UA, signal: AbortSignal.timeout(8000), cf: { cacheTtlByStatus: { '200-299': ttl, '300-599': 0 }, cacheEverything: true } });
+      if (res.ok) return as === 'json' ? res.json() : res.text();
+      last = new Error(`${new URL(url).host} returned ${res.status}`);
+      if (res.status < 500 && res.status !== 429) break;
+    } catch (e) { last = e; }
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  throw last;
 }
 
 const yahooSymbol = (h) => (h.currency === 'INR' ? `${h.ticker}.${h.exchange === 'BOM' || h.exchange === 'BSE' ? 'BO' : 'NS'}` : h.ticker);
@@ -52,18 +61,29 @@ export function headlineTone(title) {
 }
 
 // Quote/price pages that show up in news search but carry no news.
-const NOISE = /share price.*live|stock price,? (news|quote)|price (chart|today)|seasonal returns|stock price & chart|technical analysis chart|price target & forecast/i;
+const NOISE = /share price.*live|stock price,? (news|quote)|price (chart|today)|seasonal returns|stock price & chart|technical analysis chart|price target & forecast|^[^:|]{0,50}\b(share|stock) price( today| live)?$/i;
+
+// Bing wraps article links in a click-tracking URL; keep the article's own address.
+function articleLink(link) {
+  try {
+    const u = new URL(link);
+    if (/(^|\.)bing\.com$/.test(u.hostname) && u.searchParams.get('url')) return u.searchParams.get('url');
+  } catch { return null; }
+  return link;
+}
+const hostName = (link) => { try { return new URL(link).hostname.replace(/^www\./, ''); } catch { return ''; } };
 
 /**
- * Google News RSS -> [{title, source, date, link, tone}] newest first, de-duplicated.
- * With `name`, keeps only headlines that mention the company (or `ticker`).
+ * News RSS (Bing, Yahoo or Google) -> [{title, source, date, link, tone}] newest first, de-duplicated.
+ * With `name`, keeps only headlines that mention the company (or `ticker`). Drops items older than maxDays.
  */
-export function parseRss(xml, max = 10, name = '', ticker = '') {
+export function parseRss(xml, max = 10, name = '', ticker = '', { maxDays = 14, now = Date.now() } = {}) {
   const must = [name, ticker].filter(Boolean).map((x) => x.toLowerCase());
   const seen = new Set();
   const out = [];
   for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
-    const source = tag(m[1], 'source');
+    const link = articleLink(tag(m[1], 'link'));
+    const source = tag(m[1], 'source') || tag(m[1], 'News:Source') || hostName(link);
     let title = tag(m[1], 'title');
     if (source && title.endsWith(` - ${source}`)) title = title.slice(0, -(source.length + 3));
     const key = title.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 60);
@@ -71,17 +91,35 @@ export function parseRss(xml, max = 10, name = '', ticker = '') {
     if (must.length && !must.some((x) => title.toLowerCase().includes(x))) continue;
     seen.add(key);
     const t = Date.parse(tag(m[1], 'pubDate'));
-    const link = tag(m[1], 'link');
+    if (Number.isFinite(t) && now - t > maxDays * DAY) continue;
     out.push({ title, source, date: Number.isFinite(t) ? new Date(t).toISOString() : null, link: /^https:\/\//.test(link) ? link : null, tone: headlineTone(title) });
   }
   return out.sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, max);
 }
 
+// Google News blocks requests from Cloudflare (503), so news comes from Bing News RSS, with
+// Yahoo Finance's headline feed as a fallback (it only covers US tickers well).
 async function newsFor(name, ticker, currency) {
-  const q = `"${name}" (shares OR stock OR results OR earnings) when:14d`;
-  const loc = currency === 'INR' ? 'hl=en-IN&gl=IN&ceid=IN:en' : 'hl=en-US&gl=US&ceid=US:en';
-  const xml = await get(`https://news.google.com/rss/search?q=${encodeURIComponent(q)}&${loc}`, 1800, 'text');
-  return parseRss(xml, 10, name, ticker);
+  const mkt = currency === 'INR' ? 'en-IN' : 'en-US';
+  const q = `"${name}" (shares OR stock OR results OR earnings)`;
+  let items = [];
+  let error = null;
+  try {
+    const xml = await get(`https://www.bing.com/news/search?q=${encodeURIComponent(q)}&format=rss&mkt=${mkt}&setlang=en`, 1800, 'text');
+    items = parseRss(xml, 10, name, ticker);
+  } catch (e) { error = e; }
+  if (items.length < 3) {
+    const sym = currency === 'INR' ? `${ticker}.NS` : ticker;
+    try {
+      const xml = await get(`https://feeds.finance.yahoo.com/rss/2.0/headline?s=${encodeURIComponent(sym)}&region=${currency === 'INR' ? 'IN' : 'US'}&lang=${mkt}`, 1800, 'text');
+      const seen = new Set(items.map((n) => n.title.toLowerCase()));
+      items = [...items, ...parseRss(xml, 10, name, ticker).filter((n) => !seen.has(n.title.toLowerCase()))]
+        .sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 10);
+      error = null;
+    } catch (e) { if (!items.length) error = error || e; }
+  }
+  if (error && !items.length) throw error;
+  return items;
 }
 
 // ---------- quarterly results ----------
@@ -175,11 +213,12 @@ export async function stockResearch(holdings) {
   const unique = [...new Map(holdings.map((h) => [h.ticker, h])).values()];
   const stocks = await Promise.all(unique.map(async (h) => {
     const info = await companyName(h);
+    let newsOk = true;
     const [news, quarters] = await Promise.all([
-      newsFor(info.name, h.ticker, h.currency).catch((e) => { warnings.push(`News for ${h.ticker} unavailable (${e.message}).`); return []; }),
+      newsFor(info.name, h.ticker, h.currency).catch((e) => { newsOk = false; warnings.push(`News for ${h.ticker} unavailable (${e.message}).`); return []; }),
       quartersFor(h).catch((e) => { warnings.push(`Results for ${h.ticker} unavailable (${e.message}).`); return []; }),
     ]);
-    return { ticker: h.ticker, exchange: h.exchange, currency: h.currency, company: info.name, sector: info.sector, industry: info.industry, news, results: resultsView(quarters) };
+    return { ticker: h.ticker, exchange: h.exchange, currency: h.currency, company: info.name, sector: info.sector, industry: info.industry, news, newsOk, results: resultsView(quarters) };
   }));
   return { generatedAt: new Date().toISOString(), stocks, warnings };
 }

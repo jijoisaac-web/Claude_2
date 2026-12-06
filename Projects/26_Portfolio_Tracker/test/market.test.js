@@ -75,3 +75,16 @@ test('marketMessages reports fund choice and laggards', () => {
   assert.match(text, /today's rate is ₹23\.00/);
   assert.deepEqual(marketMessages(null), []);
 });
+
+test('costDateReturn annualises from when the NAV equalled your average cost', async () => {
+  const { costDateReturn } = await import('../src/market.js');
+  const s = series(); // ~10% a year from 2020
+  const last = s.at(-1);
+  const now = last.t;
+  // Bought first in 2020 but most money went in later: average cost = NAV in early 2023.
+  const avgNav = 100 * Math.pow(1.1, 3);
+  const r = costDateReturn(s, { date: '2020-01-01', units: 100, invested: 100 * avgNav }, now);
+  assert.ok(r && r.date.startsWith('2023'), `cost date ${r?.date}`);
+  assert.ok(Math.abs(r.cagr - 0.1) < 0.02, `cagr ${r.cagr}`);
+  assert.equal(costDateReturn(s, { date: '2020-01-01', units: 0, invested: 1 }, now), null);
+});

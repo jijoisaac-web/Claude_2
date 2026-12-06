@@ -326,6 +326,17 @@ export function parseMutualFundTab(rows) {
 
 // ---------- Bank transactions (BankDataINR) ----------
 
+// Uncategorised bank lines that are clearly mutual-fund purchases (BillDesk payments to an AMC)
+// or dividends get a category, so they don't inflate spend or sit in "Uncategorized".
+const MF_DESC = /MUTUAL ?FUND|BILLDK\w*(MUT|PPFAS|PARAG|QUANT|KOTAKMAHINDRA|AXISAMC|MIRAE|ICICIPRU|SBIMF|HDFCMF|UTIMF|DSPMF)/i;
+const DIV_DESC = /\b(EQ|FINAL|INTERIM|INT) DIV\b|\bDIVIDEND\b/i;
+export function autoCategory(category, description, debit, credit) {
+  if (category && !/^uncategori[sz]ed$/i.test(category)) return category;
+  if (debit && MF_DESC.test(description)) return 'Mutual Fund';
+  if (credit && !debit && DIV_DESC.test(description)) return 'Dividend';
+  return category || 'Uncategorised';
+}
+
 export function parseTransactions(rows, currency = 'INR') {
   const hi = findHeaderRow(rows, [/^debit/, /^credit/]);
   if (hi < 0) return [];
@@ -349,7 +360,7 @@ export function parseTransactions(rows, currency = 'INR') {
       date: isoDay(d),
       month: monthKey(d),
       description: str(cell(r, c.desc)),
-      category: str(cell(r, c.category)) || 'Uncategorised',
+      category: autoCategory(str(cell(r, c.category)), str(cell(r, c.desc)), debit, credit),
       account: str(cell(r, c.account)),
       debit,
       credit,

@@ -51,9 +51,6 @@ async function buildPayload(env) {
   if (liveOn) rates = await getRates().catch((e) => { warnings.push(`Live exchange rates unavailable (${e.message}).`); return null; });
   const equity = equityInsights(convertEquity(parseEquity(get('Equity')), rates, warnings));
   const mfTab = parseMutualFundTab(get('MutualFund'));
-  const mf = mutualFundInsights(mfTab.funds, { hurdle: Number(env.MF_HURDLE_RATE || 0.07) });
-  const retirement = retirementInsights(mfTab.retirement);
-  const spending = spendingInsights(parseTransactions(get('BankDataINR'), 'INR'));
   // Live NAVs, index comparison and FX from free public APIs (skipped for synthetic data).
   let market = null;
   if (liveOn && mfTab.funds.length) {
@@ -64,6 +61,10 @@ async function buildPayload(env) {
       warnings.push(`Live market data unavailable: ${err.message}`);
     }
   }
+  const estimates = market ? new Map(market.funds.filter((r) => r.estCagr !== null).map((r) => [r.fund, r])) : null;
+  const mf = mutualFundInsights(mfTab.funds, { hurdle: Number(env.MF_HURDLE_RATE || 0.07), estimates });
+  const retirement = retirementInsights(mfTab.retirement);
+  const spending = spendingInsights(parseTransactions(get('BankDataINR'), 'INR'));
   const defaultExcluded = (env.DEFAULT_EXCLUDED_CATEGORIES || '').split(',').map((s) => s.trim()).filter(Boolean);
 
   for (const [label, ok] of [
@@ -73,8 +74,11 @@ async function buildPayload(env) {
     ['bank transactions (BankDataINR)', !!spending.INR],
   ]) if (!ok) warnings.push(`No data parsed for ${label}.`);
 
+  // Degraded when a live source failed: cache it briefly so the next load tries again.
+  const degraded = liveOn && (!rates || !market || market.totals.partial);
   return {
     generatedAt: new Date().toISOString(),
+    degraded,
     warnings,
     messages: [...buildMessages({ netWorth, equity, mf, retirement, spending }, defaultExcluded), ...marketMessages(market, retirement)],
     netWorth,
@@ -109,7 +113,7 @@ export default {
       if (url.pathname === '/api/insights') {
         const ttl = Number(env.CACHE_SECONDS || 300) * 1000;
         const force = url.searchParams.get('refresh') === '1';
-        if (!force && memo && Date.now() - memo.at < ttl) return json({ ...memo.payload, cached: true });
+        if (!force && memo && Date.now() - memo.at < (memo.payload.degraded ? Math.min(ttl, 60000) : ttl)) return json({ ...memo.payload, cached: true });
         const payload = await buildPayload(env);
         memo = { at: Date.now(), payload };
         return json({ ...payload, cached: false });
@@ -120,7 +124,8 @@ export default {
       // loads first and this fills in after; it reads only the Equity tab.
       if (url.pathname === '/api/stocks') {
         const force = url.searchParams.get('refresh') === '1';
-        if (!force && stocksMemo && Date.now() - stocksMemo.at < 30 * 60 * 1000) return json({ ...stocksMemo.payload, cached: true });
+        const stocksTtl = stocksMemo?.payload.warnings.length ? 2 * 60 * 1000 : 30 * 60 * 1000;
+        if (!force && stocksMemo && Date.now() - stocksMemo.at < stocksTtl) return json({ ...stocksMemo.payload, cached: true });
         if (env.MOCK_DATA === 'true' || env.MARKET_DATA === 'false') return json({ generatedAt: new Date().toISOString(), stocks: [], warnings: ['Stock news and results are off for sample data.'] });
         const sheets = await batchGet(env, [RANGES.Equity]);
         const payload = await stockResearch(parseEquity(sheets.Equity || []));
