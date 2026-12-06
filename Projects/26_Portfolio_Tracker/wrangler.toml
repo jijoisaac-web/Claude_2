@@ -10,6 +10,11 @@ preview_urls = false
 directory = "./public"
 run_worker_first = ["/api/*"]
 
+# Private store for a CAS report uploaded from the dashboard (parsed rows only, no name/PAN/folio).
+[[kv_namespaces]]
+binding = "CAS"
+id = "26606e8a31fb452eac6a41658564be18"
+
 [vars]
 # Google Sheet ID (from the sheet URL). Not secret, but keep the sheet itself private.
 SHEET_ID = "1rb88bBTcS3Zq_VYTCc9hvdJhVgXdd_KdmI-auAc2_Mc"

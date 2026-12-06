@@ -1,4 +1,5 @@
 import { lineChart, hBars, segBar, columns, esc } from './charts.js';
+import { readXlsx, casPayload } from './xlsx.js';
 
 const $ = (id) => document.getElementById(id);
 let DATA = null;
@@ -196,16 +197,16 @@ function renderMF() {
   }).join('');
 
   $('mf-table').innerHTML = table(
-    ['Fund', 'Category', 'Verdict', 'Invested', 'Value', 'Gain', 'Gain %', 'CAGR', 'Post-tax CAGR', 'Share', 'Held', 'Tax'],
+    ['Fund', 'Category', 'Verdict', 'Invested', 'Value', 'Gain', 'Gain %', 'Return / yr', 'Post-tax', 'Share', 'Held', 'Tax if sold'],
     mf.funds.map((f) => [
       `<span title="${esc(f.fund)}">${esc(f.short)}</span>`,
       esc(f.category),
-      esc(f.verdict.label),
+      `<span class="badge ${f.verdict.level}"><span class="dot"></span>${esc(f.verdict.label)}</span>`,
       inr(f.invested),
       inr(f.value),
       priced(f) ? `<span class="${cls(f.pnl)}">${inr(f.pnl)}</span>` : '–',
       priced(f) ? `<span class="${cls(f.pnl)}">${pct(f.pnlPct)}</span>` : '–',
-      f.cagr === null ? '–' : `${f.cagrBasis === 'estimate' ? '≈ ' : ''}${pctPlain(f.cagr)}`,
+      f.cagr === null ? '–' : `<span title="${f.cagrBasis === 'xirr' ? 'XIRR from your transactions' : f.cagrBasis === 'estimate' ? 'Estimated from your average cost' : 'From the sheet'}">${f.cagrBasis === 'estimate' ? '≈ ' : ''}${pctPlain(f.cagr)}</span>`,
       f.postTaxCagr === null ? '–' : pctPlain(f.postTaxCagr),
       pctPlain(f.share),
       f.days === null ? '–' : `${(f.days / 365).toFixed(1)}y ${f.ltcg ? 'LT' : 'ST'}`,
@@ -624,12 +625,15 @@ function renderCas() {
   const c = DATA.cas;
   const sec = $('cas');
   if (!c) {
-    $('cas-sub').innerHTML = 'Add your MFCentral CAS to see exact returns: in the Finance sheet use <b>File → Import → Upload</b>, pick the <i>cas_detailed_report…xlsx</i>, and choose <b>Insert new sheet(s)</b>. That adds the tabs "Portfolio Details" and "Transaction Details". Re-import monthly (delete the two old tabs first).';
+    $('cas-sub').innerHTML = 'Upload the <b>CAS detailed report (.xlsx)</b> from MFCentral, CAMS or KFintech to see your exact returns. It is read in your browser; only fund names, dates, units, NAVs and amounts are sent (not your name, PAN, contact details or folio numbers). Download it from your first investment for full history.';
+    $('cas-remove').hidden = true;
     ['cas-tiles', 'cas-xirr', 'cas-months', 'cas-funds', 'cas-tx'].forEach((id) => ($(id).innerHTML = ''));
     sec.querySelectorAll('.grid2, details').forEach((e) => (e.style.display = 'none'));
     return;
   }
   sec.querySelectorAll('.grid2, details').forEach((e) => (e.style.display = ''));
+  $('cas-remove').hidden = c.source !== 'upload';
+  if (!$('cas-status').dataset.busy) $('cas-status').textContent = c.source === 'upload' ? `Uploaded ${new Date(c.uploadedAt).toLocaleDateString()}` : 'From the sheet tabs';
   const t = c.totals;
   const hurdle = DATA.mutualFunds?.hurdle ?? 0.07;
   $('cas-sub').textContent = `${c.funds.length} funds and ${c.count} transactions from ${c.fromDate} to ${c.toDate}. XIRR is the annual return on your actual dates and amounts. Units you held before ${c.fromDate} count as invested that day at its NAV. Valued at live NAVs.`;
@@ -690,6 +694,48 @@ function renderCas() {
     ]),
   );
 }
+
+// Upload: the file is read here, trimmed to the tables, and only those rows are sent.
+function casBusy(msg) {
+  const st = $('cas-status');
+  st.textContent = msg;
+  st.dataset.busy = msg ? '1' : '';
+  document.querySelector('label[for="cas-file"]').setAttribute('aria-disabled', msg ? 'true' : 'false');
+}
+$('cas-file').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    if (!/\.xlsx$/i.test(file.name)) throw new Error('Choose the .xlsx file (the PDF CAS is not supported).');
+    if (file.size > 5e6) throw new Error('That file is larger than a CAS report should be.');
+    casBusy('Reading…');
+    const payload = casPayload(await readXlsx(await file.arrayBuffer()));
+    casBusy('Uploading…');
+    const res = await fetch('/api/cas', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+    casBusy('');
+    await load(true);
+    $('cas-status').textContent = `Uploaded: ${body.transactions} transactions, ${body.funds} funds (${body.fromDate} to ${body.toDate}).`;
+  } catch (err) {
+    casBusy('');
+    $('cas-status').textContent = `Upload failed: ${err.message}`;
+  }
+});
+$('cas-remove').addEventListener('click', async () => {
+  if (!confirm('Remove the uploaded CAS statement from the dashboard?')) return;
+  casBusy('Removing…');
+  try {
+    const res = await fetch('/api/cas', { method: 'DELETE', credentials: 'same-origin' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    casBusy('');
+    await load(true);
+  } catch (err) {
+    casBusy('');
+    $('cas-status').textContent = `Could not remove: ${err.message}`;
+  }
+});
 
 // ---------- load ----------
 

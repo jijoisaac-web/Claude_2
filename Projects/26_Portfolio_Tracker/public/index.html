@@ -149,13 +149,13 @@
     </section>
 
     <section class="card" id="mf">
-      <p class="eyebrow">Fund by fund</p>
+      <p class="eyebrow">Your funds</p>
       <h2>Mutual funds</h2>
       <p class="sub">Indian funds from the MutualFund tab. Each fund is judged against a fixed-deposit hurdle (<span id="mf-hurdle"></span> a year). LT = held more than 1 year.</p>
       <div class="tiles" id="mf-tiles"></div>
       <div class="grid2">
         <div>
-          <h3 class="sub" style="margin-bottom:8px">Annualised return (CAGR) by fund</h3>
+          <h3 class="sub" style="margin-bottom:8px">Return per fund (% a year)</h3>
           <div class="chart" id="mf-cagr"></div>
         </div>
         <div>
@@ -166,9 +166,9 @@
           <div class="chart" id="mf-house"></div>
         </div>
       </div>
-      <h3 class="sub" style="margin:24px 0 8px">Fund by fund</h3>
-      <div class="fund-cards" id="mf-cards"></div>
-      <details><summary>Table view</summary><div class="table-wrap" id="mf-table"></div></details>
+      <h3 class="sub" style="margin:24px 0 8px">All funds</h3>
+      <div class="table-wrap" id="mf-table"></div>
+      <details><summary>Notes per fund (tax, FD comparison, overlap)</summary><div class="fund-cards" id="mf-cards"></div></details>
       <div id="mf-soon"></div>
     </section>
 
@@ -194,6 +194,12 @@
       <p class="eyebrow">From your CAS statement</p>
       <h2>Transactions &amp; real returns</h2>
       <p class="sub" id="cas-sub">Every purchase and redemption from your consolidated account statement, with the exact annual return (XIRR) on your own dates.</p>
+      <div class="cas-actions">
+        <label class="btn" for="cas-file">Upload CAS (.xlsx)</label>
+        <input type="file" id="cas-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+        <button type="button" class="btn ghost" id="cas-remove" hidden>Remove uploaded statement</button>
+        <span class="muted" id="cas-status" role="status"></span>
+      </div>
       <div class="tiles" id="cas-tiles"></div>
       <div class="grid2">
         <div>

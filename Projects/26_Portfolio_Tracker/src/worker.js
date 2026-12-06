@@ -23,12 +23,48 @@ const CAS_RANGES = ["'Portfolio Details'!A1:H", "'Transaction Details'!A1:F"];
 
 async function loadCas(env) {
   if (env.MOCK_DATA === 'true') return null;
+  // An upload from the dashboard wins over tabs imported into the sheet.
+  const up = env.CAS ? await env.CAS.get('cas', 'json').catch(() => null) : null;
+  if (up?.tx?.length) return { ...up, source: 'upload' };
   try {
     const s = await batchGet(env, CAS_RANGES);
-    return { summary: s['Portfolio Details'] || [], tx: s['Transaction Details'] || [] };
+    return { summary: s['Portfolio Details'] || [], tx: s['Transaction Details'] || [], source: 'sheet' };
   } catch {
     return null; // tabs not imported (yet)
   }
+}
+
+// Server-side copy of the browser's trimming: only the From/To dates and the tables from
+// their header row down are kept, with folio numbers blanked.
+function trimCasRows(rows) {
+  if (!Array.isArray(rows)) return [];
+  const clean = rows.filter(Array.isArray).slice(0, 5000).map((r) => r.slice(0, 12).map((v) => (typeof v === 'number' ? v : String(v ?? '').slice(0, 300))));
+  const dates = clean.slice(0, 12).filter((r) => /^(from|to) date/i.test(String(r[0]).trim()));
+  const hi = clean.findIndex((r) => /^scheme name/i.test(String(r[0]).trim()));
+  if (hi < 0) return [];
+  const folio = clean[hi].findIndex((h) => /folio/i.test(String(h)));
+  return [...dates, ...clean.slice(hi)].map((r) => r.map((v, i) => (i === folio ? '' : v)));
+}
+
+async function saveCas(request, env, url) {
+  if (!env.CAS) return json({ error: 'Upload storage is not set up (no CAS KV binding).' }, 501);
+  // Same-origin only: the Access cookie alone shouldn't let another site post here.
+  const origin = request.headers.get('origin');
+  if (origin && origin !== url.origin) return json({ error: 'Bad origin' }, 403);
+  if (!/^application\/json/.test(request.headers.get('content-type') || '')) return json({ error: 'Expected JSON' }, 415);
+  const text = await request.text();
+  if (text.length > 2_000_000) return json({ error: 'File too large' }, 413);
+  let body;
+  try { body = JSON.parse(text); } catch { return json({ error: 'Invalid JSON' }, 400); }
+  const summary = trimCasRows(body.summary);
+  const tx = trimCasRows(body.tx);
+  const parsed = parseCasTransactions(tx);
+  if (!parsed.txs.length) return json({ error: 'No transactions found. Upload the CAS detailed report (.xlsx) from MFCentral, CAMS or KFintech.' }, 422);
+  const funds = parseCasSummary(summary);
+  const record = { summary, tx, uploadedAt: new Date().toISOString(), fromDate: parsed.fromDate, toDate: parsed.toDate };
+  await env.CAS.put('cas', JSON.stringify(record));
+  memo = null;
+  return json({ ok: true, transactions: parsed.txs.length, funds: funds.length, fromDate: parsed.fromDate, toDate: parsed.toDate });
 }
 
 let memo = null; // { at, payload } per isolate
@@ -83,12 +119,13 @@ async function buildPayload(env) {
   if (casRows) {
     try {
       const hurdle = Number(env.MF_HURDLE_RATE || 0.07);
-      cas = await casInsights(parseCasSummary(casRows.summary), parseCasTransactions(casRows.tx), {
+      cas = !casRows.tx.length ? null : await casInsights(parseCasSummary(casRows.summary), parseCasTransactions(casRows.tx), {
         live: market?.funds || [],
         sheetFunds: mfTab.funds,
         openingNav: liveOn ? navOnDate : null,
         hurdle,
       });
+      if (cas) Object.assign(cas, { source: casRows.source, uploadedAt: casRows.uploadedAt || null });
       for (const f of cas?.funds || []) {
         if (f.fund && f.open && f.xirr !== null) estimates.set(f.fund, { estCagr: f.xirr, basis: 'xirr', costDate: f.opening ? f.opening.date : f.first, sinceReportStart: f.sinceReportStart, fdValue: f.fdValue, vsFd: f.vsFd });
       }
@@ -180,6 +217,18 @@ export default {
         const payload = await stockResearch(parseEquity(sheets.Equity || []));
         stocksMemo = { at: Date.now(), payload };
         return json(payload);
+      }
+
+      if (url.pathname === '/api/cas') {
+        if (request.method === 'POST') return await saveCas(request, env, url);
+        if (request.method === 'DELETE') {
+          const origin = request.headers.get('origin');
+          if (origin && origin !== url.origin) return json({ error: 'Bad origin' }, 403);
+          if (env.CAS) await env.CAS.delete('cas');
+          memo = null;
+          return json({ ok: true });
+        }
+        return json({ error: 'Method not allowed' }, 405);
       }
 
       if (url.pathname === '/api/debug/headers') {
