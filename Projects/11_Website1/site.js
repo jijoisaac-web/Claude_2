@@ -1956,17 +1956,17 @@ const CCB_TABS=['invest','nrenro','homeloan','return','dtaa','realty','taxres'];
 
 // ── COUNTRY PERSONALIZATION ──────────────────────────────────────────────────
 const COUNTRY_HUB = {
-  AED:{name:'UAE',emoji:'🇦🇪',label:'UAE NRI Hub',guide:'tax-saving.html',guideLbl:'UAE DTAA Guide'},
-  SAR:{name:'Saudi Arabia',emoji:'🇸🇦',label:'Saudi NRI Hub',guide:'tax-saving.html',guideLbl:'KSA DTAA Guide'},
-  QAR:{name:'Qatar',emoji:'🇶🇦',label:'Qatar NRI Hub',guide:'tax-saving.html',guideLbl:'Qatar DTAA Guide'},
-  KWD:{name:'Kuwait',emoji:'🇰🇼',label:'Kuwait NRI Hub',guide:'tax-saving.html',guideLbl:'Kuwait DTAA Guide'},
-  MYR:{name:'Malaysia',emoji:'🇲🇾',label:'Malaysia NRI Hub',guide:'tax-saving.html',guideLbl:'Malaysia DTAA Guide'},
-  SGD:{name:'Singapore',emoji:'🇸🇬',label:'Singapore NRI Hub',guide:'tax-saving.html',guideLbl:'Singapore DTAA Guide'},
-  GBP:{name:'UK',emoji:'🇬🇧',label:'UK NRI Hub',guide:'tax-saving.html',guideLbl:'UK DTAA Guide'},
-  USD:{name:'USA',emoji:'🇺🇸',label:'USA NRI Hub',guide:'tax-saving.html',guideLbl:'US DTAA Guide'},
-  AUD:{name:'Australia',emoji:'🇦🇺',label:'Australia NRI Hub',guide:'tax-saving.html',guideLbl:'Australia DTAA Guide'},
-  CAD:{name:'Canada',emoji:'🇨🇦',label:'Canada NRI Hub',guide:'tax-saving.html',guideLbl:'Canada DTAA Guide'},
-  EUR:{name:'Europe',emoji:'🇪🇺',label:'Europe NRI Hub',guide:'tax-saving.html',guideLbl:'Europe DTAA Guide'},
+  AED:{name:'UAE',emoji:'🇦🇪',label:'UAE NRI Hub',guide:'/tax-saving',guideLbl:'UAE DTAA Guide'},
+  SAR:{name:'Saudi Arabia',emoji:'🇸🇦',label:'Saudi NRI Hub',guide:'/tax-saving',guideLbl:'KSA DTAA Guide'},
+  QAR:{name:'Qatar',emoji:'🇶🇦',label:'Qatar NRI Hub',guide:'/tax-saving',guideLbl:'Qatar DTAA Guide'},
+  KWD:{name:'Kuwait',emoji:'🇰🇼',label:'Kuwait NRI Hub',guide:'/tax-saving',guideLbl:'Kuwait DTAA Guide'},
+  MYR:{name:'Malaysia',emoji:'🇲🇾',label:'Malaysia NRI Hub',guide:'/tax-saving',guideLbl:'Malaysia DTAA Guide'},
+  SGD:{name:'Singapore',emoji:'🇸🇬',label:'Singapore NRI Hub',guide:'/tax-saving',guideLbl:'Singapore DTAA Guide'},
+  GBP:{name:'UK',emoji:'🇬🇧',label:'UK NRI Hub',guide:'/tax-saving',guideLbl:'UK DTAA Guide'},
+  USD:{name:'USA',emoji:'🇺🇸',label:'USA NRI Hub',guide:'/tax-saving',guideLbl:'US DTAA Guide'},
+  AUD:{name:'Australia',emoji:'🇦🇺',label:'Australia NRI Hub',guide:'/tax-saving',guideLbl:'Australia DTAA Guide'},
+  CAD:{name:'Canada',emoji:'🇨🇦',label:'Canada NRI Hub',guide:'/tax-saving',guideLbl:'Canada DTAA Guide'},
+  EUR:{name:'Europe',emoji:'🇪🇺',label:'Europe NRI Hub',guide:'/tax-saving',guideLbl:'Europe DTAA Guide'},
 };
 function updateCountryPersonalization(){
   const hub = COUNTRY_HUB[baseCur];
