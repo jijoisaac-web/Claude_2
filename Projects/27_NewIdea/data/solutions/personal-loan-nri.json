@@ -1,0 +1,28 @@
+{
+  "pain_point": "personal-loan-nri",
+  "author_type": "ai_draft",
+  "status": "needs_review",
+  "short_answer": "Indian banks rarely give NRIs unsecured personal loans. The easiest options are a loan against your NRE or FCNR fixed deposits, a loan against property or gold in India, or a personal loan from a bank in your country of residence.",
+  "body_md": "## Your options\n\n| Option | How it works | Good to know |\n|---|---|---|\n| Loan against NRE or FCNR deposits | Borrow against your fixed deposit | Quick, low interest, deposit keeps earning |\n| Loan against property in India | Your property is security | Longer process; banks lend part of the value |\n| Gold loan | Gold kept with the lender | Fast, but needs someone in India to deposit the gold |\n| Personal loan where you live | From a local bank | Uses your salary abroad; often simplest |\n| Unsecured personal loan in India | Few lenders offer it to NRIs | Usually needs an Indian co-applicant |\n\n## Rules to know\n\n- Loans to NRIs in India are in rupees and generally cannot be sent abroad; use them in India.\n- Repay from your NRE or NRO account or by sending money from abroad.\n\n## Common mistakes\n\n- Breaking a fixed deposit early and losing interest, when a loan against it costs less.\n- Applying to many Indian lenders and being rejected repeatedly.\n- Using an Indian loan for spending abroad, which is not allowed.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a qualified adviser._",
+  "steps": [
+    "Decide whether you need the money in India or abroad.",
+    "If you have NRE or FCNR deposits, ask your bank for a loan against them first.",
+    "For larger amounts, consider a loan against property you own in India.",
+    "If you need the money abroad, compare personal loans from banks where you live.",
+    "Repay from your NRE or NRO account or by remittance."
+  ],
+  "sources": [
+    {
+      "title": "Master Direction: Borrowing and Lending in Indian Rupees with NRIs/PIOs",
+      "publisher": "Reserve Bank of India",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasCirculardetails.aspx?id=10191",
+      "kind": "official"
+    },
+    {
+      "title": "Master Direction: Deposits and Accounts under FEMA",
+      "publisher": "Reserve Bank of India",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10198",
+      "kind": "official"
+    }
+  ]
+}

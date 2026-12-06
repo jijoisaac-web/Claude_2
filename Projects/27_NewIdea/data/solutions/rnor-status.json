@@ -1,0 +1,22 @@
+{
+  "pain_point": "rnor-status",
+  "author_type": "ai_draft",
+  "status": "needs_review",
+  "short_answer": "RNOR (resident but not ordinarily resident) is a halfway status for many returning NRIs. While you are RNOR, your foreign income is generally not taxed in India. It usually lasts up to 2 or 3 tax years after you return, depending on how long you were abroad.",
+  "body_md": "## Are you RNOR?\n\nAfter you return and become resident (182 days or more in India in the year), you are **RNOR** if either is true:\n- you were an NRI in **9 of the 10** previous tax years, or\n- you spent **729 days or less** in India in the previous 7 tax years.\n\nSome visitors with Indian income above ₹15 lakh can also be RNOR. Check with our [tax residency calculator](https://nrifinancehub.com/nri-tax-residency-calculator).\n\n## What RNOR means for tax\n\n| Income | Taxed in India while RNOR? |\n|---|---|\n| Indian income (salary, rent, interest) | Yes |\n| Foreign income (foreign salary, interest, dividends, rent abroad) | Generally no |\n| FCNR and RFC deposit interest | No |\n| Foreign assets reporting | Not required until you become ordinarily resident |\n\n## Making the most of it\n\n- Sell foreign investments with large gains during RNOR years, when India does not tax them (check your other country's tax too).\n- Keep FCNR deposits running to maturity.\n- Plan when to bring money home.\n\n## Common mistakes\n\n- Assuming you are an NRI for the whole year of return.\n- Missing that RNOR can end sooner than expected.\n- Not reporting foreign assets once you become ordinarily resident.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a qualified adviser._",
+  "steps": [
+    "Count your days in India for each of the last 10 tax years.",
+    "Check the two RNOR tests above, or use the residency calculator.",
+    "List your foreign income and assets.",
+    "Plan sales of foreign assets and the timing of moving money during your RNOR years.",
+    "File your Indian tax return as RNOR, and as ordinarily resident once RNOR ends, reporting foreign assets."
+  ],
+  "sources": [
+    {
+      "title": "Income-tax Act, 2025 (in force from 1 April 2026): residential status, including not ordinarily resident",
+      "publisher": "Government of India (Gazette)",
+      "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+      "kind": "official"
+    }
+  ]
+}

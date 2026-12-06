@@ -1,0 +1,28 @@
+{
+  "pain_point": "send-money-to-india-cheapest",
+  "author_type": "ai_draft",
+  "status": "needs_review",
+  "short_answer": "The cheapest way is usually an online money transfer service or your bank's online transfer, but only after comparing the total cost: the fee plus the exchange rate margin. The rate margin often costs more than the fee. Send to your NRE account if you may want to take the money back abroad.",
+  "body_md": "## Quick answer\n\nThe real cost = **fee + exchange rate margin** (the gap between the rate you get and the mid-market rate). A \"zero fee\" transfer with a poor rate can cost more than a paid one.\n\n## Your options\n\n| Option | Usually good for |\n|---|---|\n| Online transfer services | Low cost and speed for most amounts |\n| Your bank's online remittance | Large amounts; some banks give better rates for bigger transfers |\n| Exchange houses (Gulf countries) | Cash, or if you prefer a branch |\n| Wire transfer from a foreign bank | Simple, but often the most expensive |\n\n## Compare rates for your country\n\n- [UAE to India](https://nrifinancehub.com/send-money-uae-to-india)\n- [USA to India](https://nrifinancehub.com/send-money-usa-to-india)\n- [UK to India](https://nrifinancehub.com/send-money-uk-to-india)\n- [Saudi Arabia to India](https://nrifinancehub.com/send-money-saudi-arabia-to-india)\n- [All countries](https://nrifinancehub.com/send-money)\n\n## Which account to send to\n\n- **Your NRE account:** the money and its interest stay repatriable and tax-free in India.\n- **Family's resident account:** fine for support; money you send to relatives is not taxed in India for them.\n\n## Common mistakes\n\n- Comparing only fees and ignoring the exchange rate.\n- Sending lots of small transfers and paying the fee each time.\n- Sending savings to an NRO account and making it harder to take back abroad.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a qualified adviser._",
+  "steps": [
+    "Check today's mid-market rate for your currency.",
+    "Compare the amount the recipient will get (after fee and rate) from two or three services.",
+    "Send savings to your NRE account; send family support to their account.",
+    "Bundle transfers into fewer, larger ones if fees are flat.",
+    "Keep the transfer receipts for your records."
+  ],
+  "sources": [
+    {
+      "title": "Master Direction: Deposits and Accounts under FEMA",
+      "publisher": "Reserve Bank of India",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10198",
+      "kind": "official"
+    },
+    {
+      "title": "NRI remittance rates comparison",
+      "publisher": "NRI Finance Hub",
+      "url": "https://nrifinancehub.com/nri-remittance-rates",
+      "kind": "community"
+    }
+  ]
+}

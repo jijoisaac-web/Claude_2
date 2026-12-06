@@ -1,0 +1,28 @@
+{
+  "pain_point": "returning-accounts-deposits",
+  "author_type": "ai_draft",
+  "status": "needs_review",
+  "short_answer": "When you move back to India for good, tell your banks. NRE and NRO accounts become resident accounts, and money in NRE can be moved to a Resident Foreign Currency (RFC) account to stay in foreign currency. FCNR deposits can usually run until maturity.",
+  "body_md": "## What happens to each account\n\n| Account | What to do |\n|---|---|\n| NRE savings and deposits | Redesignate as resident, or move to an RFC account to keep foreign currency |\n| NRO savings and deposits | Redesignate as resident |\n| FCNR deposits | Usually continue to maturity, then move to RFC or resident |\n| Demat and mutual funds | Update status to resident |\n| Foreign bank accounts | You may keep them; report them once you are ordinarily resident |\n\n## RFC account\n\nA Resident Foreign Currency account lets a returning NRI keep foreign currency in India. Interest is tax-free while you are RNOR.\n\n## Tax\n\n- NRE interest stops being tax-free once the account becomes a resident account.\n- FCNR and RFC interest stays tax-free while you are RNOR. See [RNOR status](../rnor-status/).\n\n## Common mistakes\n\n- Keeping NRE accounts open for years after returning.\n- Converting everything to rupees on arrival instead of using RFC.\n- Not updating mutual fund and demat status.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a qualified adviser._",
+  "steps": [
+    "Tell each bank your date of return and ask for your accounts to be redesignated.",
+    "Decide which savings to keep in foreign currency and open an RFC account for them.",
+    "Let FCNR deposits run to maturity unless you need the money.",
+    "Update your demat account, mutual funds and insurers to resident status.",
+    "From the year you become ordinarily resident, report foreign accounts and assets in your Indian tax return."
+  ],
+  "sources": [
+    {
+      "title": "Master Direction: Deposits and Accounts under FEMA",
+      "publisher": "Reserve Bank of India",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10198",
+      "kind": "official"
+    },
+    {
+      "title": "Income-tax Act, 2025 (in force from 1 April 2026): residential status and tax on deposit interest",
+      "publisher": "Government of India (Gazette)",
+      "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+      "kind": "official"
+    }
+  ]
+}

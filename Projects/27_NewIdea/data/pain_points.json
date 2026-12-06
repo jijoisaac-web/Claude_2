@@ -1,0 +1,471 @@
+{
+  "_note": "Order matters: each search query is linked to the FIRST pain point whose pattern matches. Put specific pain points before general ones.",
+  "skip_patterns": [
+    "^\\+",
+    "exchange rate",
+    "\\bxe\\b",
+    "^nri finance$",
+    "^nri hub$",
+    "financehug",
+    "nrifinancehub"
+  ],
+  "pain_points": [
+    {
+      "slug": "nre-nro-interest-tax",
+      "title": "Is interest on my NRE or NRO account tax-free?",
+      "topic": "banking-accounts",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "(nre|nro).*tax",
+        "tax.*(nre|nro)",
+        "nri account tax",
+        "tax (on|for) nri account"
+      ],
+      "related": [
+        "nre-vs-nro-which-account",
+        "dtaa-double-tax",
+        "fcnr-deposits"
+      ]
+    },
+    {
+      "slug": "fcnr-deposits",
+      "title": "What is an FCNR deposit, and is it better than an NRE fixed deposit?",
+      "topic": "banking-accounts",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "fcnr",
+        "nri deposit",
+        "nri fd",
+        "fd for nri$",
+        "nre vs nro fixed",
+        "nri recurring deposit",
+        "foreign currency non.?resident"
+      ],
+      "related": [
+        "nre-vs-nro-which-account",
+        "nre-nro-interest-tax"
+      ]
+    },
+    {
+      "slug": "nre-account-home-loan",
+      "title": "Can I repay an Indian home loan from my NRE account?",
+      "topic": "loans-credit",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "nre account home loan",
+        "home loan.*nre"
+      ],
+      "related": [
+        "home-loan-eligibility",
+        "nre-vs-nro-which-account"
+      ]
+    },
+    {
+      "slug": "nre-vs-nro-which-account",
+      "title": "Which account do I need: NRE, NRO or an \"NRI account\"?",
+      "topic": "banking-accounts",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "\\bnre\\b",
+        "\\bnro\\b",
+        "non.?resident (external|ordinary)",
+        "nri account",
+        "nri (and|vs|or|&) ",
+        "nri rupee account",
+        "nri banking",
+        "एनआरई",
+        "एनआरओ",
+        "n r e",
+        "n r o"
+      ],
+      "related": [
+        "nre-nro-interest-tax",
+        "convert-resident-account-to-nro",
+        "fcnr-deposits",
+        "send-money-to-india-cheapest"
+      ]
+    },
+    {
+      "slug": "convert-resident-account-to-nro",
+      "title": "I've moved abroad: what must I do with my Indian savings account?",
+      "topic": "banking-accounts",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "convert.*nro",
+        "redesignat",
+        "resident account.*nri",
+        "savings account.*nri"
+      ],
+      "related": [
+        "nre-vs-nro-which-account",
+        "mutual-funds-after-becoming-nri",
+        "pan-card-for-nri"
+      ]
+    },
+    {
+      "slug": "mutual-funds-after-becoming-nri",
+      "title": "What happens to my mutual funds and SIPs when I become an NRI?",
+      "topic": "investing",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "become nri",
+        "becoming nri",
+        "kyc.*(mutual|fund)",
+        "(mutual|fund).*kyc",
+        "declaration form.*fund",
+        "fund.*declaration"
+      ],
+      "related": [
+        "invest-mutual-funds-from-abroad",
+        "mutual-fund-tax-nri",
+        "convert-resident-account-to-nro"
+      ]
+    },
+    {
+      "slug": "mutual-fund-tax-nri",
+      "title": "How are my Indian mutual fund gains taxed as an NRI?",
+      "topic": "tax",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "(mutual|fund).*(tax|taxation)",
+        "(tax|taxation).*(mutual|fund)",
+        "म्यूचुअल"
+      ],
+      "related": [
+        "invest-mutual-funds-from-abroad",
+        "capital-gains-shares",
+        "dtaa-double-tax"
+      ]
+    },
+    {
+      "slug": "invest-mutual-funds-from-abroad",
+      "title": "How can I invest in Indian mutual funds while living abroad?",
+      "topic": "investing",
+      "countries": [
+        "ALL",
+        "AE",
+        "GB",
+        "US",
+        "CA"
+      ],
+      "match": [
+        "mutual",
+        "\\bsip\\b",
+        "\\bswp\\b",
+        "fund",
+        "investing from",
+        "invest.*from (uae|uk|usa|us|canada)"
+      ],
+      "related": [
+        "mutual-funds-after-becoming-nri",
+        "mutual-fund-tax-nri",
+        "send-money-to-india-cheapest"
+      ]
+    },
+    {
+      "slug": "tds-property-sale",
+      "title": "How much TDS is deducted when I sell property in India, and can I reduce it?",
+      "topic": "property",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "tds.*property",
+        "property.*tds",
+        "sale of property",
+        "property sale",
+        "capital gains? tax on property"
+      ],
+      "related": [
+        "capital-gains-shares",
+        "dtaa-double-tax",
+        "nri-income-tax"
+      ]
+    },
+    {
+      "slug": "capital-gains-shares",
+      "title": "How much tax do I pay when I sell Indian shares as an NRI?",
+      "topic": "tax",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "capital gain",
+        "\\bltcg\\b",
+        "\\bstcg\\b",
+        "shares",
+        "equity taxation",
+        "demat",
+        "tds on"
+      ],
+      "related": [
+        "mutual-fund-tax-nri",
+        "dtaa-double-tax",
+        "tds-property-sale"
+      ]
+    },
+    {
+      "slug": "dtaa-double-tax",
+      "title": "How do I avoid paying tax twice, in India and in my country of residence?",
+      "topic": "tax",
+      "countries": [
+        "ALL",
+        "AE",
+        "GB",
+        "US",
+        "CA",
+        "AU",
+        "SG",
+        "MY"
+      ],
+      "match": [
+        "dtaa",
+        "\\bdta\\b",
+        "double tax"
+      ],
+      "related": [
+        "nri-income-tax",
+        "nre-nro-interest-tax"
+      ]
+    },
+    {
+      "slug": "rnor-status",
+      "title": "Am I RNOR, and how long does the RNOR period last?",
+      "topic": "returning-to-india",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "rnor",
+        "nri status",
+        "residen(cy|tial) status",
+        "tax residen"
+      ],
+      "related": [
+        "returning-accounts-deposits",
+        "nri-income-tax"
+      ]
+    },
+    {
+      "slug": "nri-income-tax",
+      "title": "How much income tax do I pay in India as an NRI, and must I file a return?",
+      "topic": "tax",
+      "countries": [
+        "ALL",
+        "AE"
+      ],
+      "match": [
+        "income tax",
+        "tax for nri",
+        "nri tax",
+        "\\bitr\\b",
+        "tax calculator"
+      ],
+      "related": [
+        "dtaa-double-tax",
+        "nre-nro-interest-tax",
+        "rnor-status"
+      ]
+    },
+    {
+      "slug": "returning-loans",
+      "title": "I'm moving back to India: can I get a home, car or personal loan?",
+      "topic": "returning-to-india",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "return.*(loan|finance)",
+        "(loan|finance).*return"
+      ],
+      "related": [
+        "returning-accounts-deposits",
+        "rnor-status",
+        "home-loan-eligibility"
+      ]
+    },
+    {
+      "slug": "returning-accounts-deposits",
+      "title": "I'm moving back to India: what happens to my NRE, FCNR and other accounts?",
+      "topic": "returning-to-india",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "return",
+        "returned nri",
+        "on return to india"
+      ],
+      "related": [
+        "rnor-status",
+        "returning-loans",
+        "fcnr-deposits"
+      ]
+    },
+    {
+      "slug": "uae-mortgage-for-indians",
+      "title": "Can I get a mortgage in Dubai as an Indian expat, and how much can I borrow?",
+      "topic": "loans-credit",
+      "countries": [
+        "AE"
+      ],
+      "match": [
+        "mortgage.*dubai",
+        "dubai.*mortgage"
+      ],
+      "related": [
+        "home-loan-eligibility"
+      ]
+    },
+    {
+      "slug": "home-loan-eligibility",
+      "title": "Can I get a home loan in India while living abroad, and how much?",
+      "topic": "loans-credit",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "home loan",
+        "housing loan",
+        "house loan",
+        "mortgage",
+        "loan eligibility",
+        "\\bemi\\b",
+        "house finance",
+        "home ownership"
+      ],
+      "related": [
+        "nre-account-home-loan",
+        "tds-property-sale",
+        "send-money-to-india-cheapest"
+      ]
+    },
+    {
+      "slug": "personal-loan-nri",
+      "title": "Can I get a personal loan in India as an NRI?",
+      "topic": "loans-credit",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "personal loan",
+        "nri loan",
+        "loans? for nris?"
+      ],
+      "related": [
+        "home-loan-eligibility"
+      ]
+    },
+    {
+      "slug": "pan-card-for-nri",
+      "title": "Do I need a PAN card as an NRI, and how do I apply or update it?",
+      "topic": "documents-ids",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "\\bpan\\b",
+        "पैन",
+        "aadhaar"
+      ],
+      "related": [
+        "nri-income-tax",
+        "convert-resident-account-to-nro"
+      ]
+    },
+    {
+      "slug": "send-money-to-india-cheapest",
+      "title": "What is the cheapest and fastest way to send money to India?",
+      "topic": "sending-money",
+      "countries": [
+        "ALL",
+        "AE",
+        "GB",
+        "US",
+        "CA",
+        "AU",
+        "SG",
+        "MY"
+      ],
+      "match": [
+        "remit",
+        "money transfer",
+        "nri transfer",
+        "send money"
+      ],
+      "related": [
+        "nre-vs-nro-which-account",
+        "fcnr-deposits"
+      ]
+    },
+    {
+      "slug": "child-education-plan",
+      "title": "How much should I save for my child's education, in rupees or dollars?",
+      "topic": "education-children",
+      "countries": [
+        "ALL",
+        "AE",
+        "SA"
+      ],
+      "match": [
+        "education",
+        "college",
+        "study abroad"
+      ],
+      "related": [
+        "invest-mutual-funds-from-abroad"
+      ]
+    },
+    {
+      "slug": "estate-planning-nri",
+      "title": "How do I make a will that covers my assets in India and abroad?",
+      "topic": "family-estate",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "estate",
+        "\\bwill\\b",
+        "succession",
+        "nominee",
+        "power of attorney"
+      ],
+      "related": [
+        "nre-vs-nro-which-account"
+      ]
+    },
+    {
+      "slug": "nri-financial-basics",
+      "title": "I've just become an NRI: what money changes must I make first?",
+      "topic": "banking-accounts",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "\\bnri\\b",
+        "money matters",
+        "what is nri"
+      ],
+      "related": [
+        "nre-vs-nro-which-account",
+        "convert-resident-account-to-nro",
+        "mutual-funds-after-becoming-nri",
+        "pan-card-for-nri"
+      ]
+    }
+  ]
+}

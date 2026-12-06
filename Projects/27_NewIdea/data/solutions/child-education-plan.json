@@ -1,0 +1,22 @@
+{
+  "pain_point": "child-education-plan",
+  "author_type": "ai_draft",
+  "status": "needs_review",
+  "short_answer": "Save in the currency of the country where your child will study. For study in India, save in rupees; for study abroad, save mainly in that country's currency, because the rupee has historically fallen against most major currencies. Start early and assume education costs will grow faster than general inflation.",
+  "body_md": "## Pick the currency first\n\n| Where your child will study | Save mainly in |\n|---|---|\n| India | Rupees |\n| USA, UK, Canada, Australia | That country's currency |\n| Not decided | A mix of both |\n\nThe rupee has historically lost value against the dollar and pound over long periods, so a rupee fund can fall short for study abroad.\n\n## Work out the target\n\n1. Today's cost of the course (fees plus living costs).\n2. Grow it by an education cost increase each year until your child starts.\n3. Subtract what you have already saved.\n4. Divide the rest into monthly savings.\n\n## Options by where you live\n\n- **NRIs in general:** NRE deposits (rupees), FCNR deposits (foreign currency), and Indian mutual funds where your country allows them.\n- **US residents:** consider 529 plans; check US tax rules before using Indian funds.\n- **Gulf residents:** no local tax, so Indian and foreign options are both open.\n\nNRIs cannot open new PPF or Sukanya Samriddhi accounts.\n\n## Common mistakes\n\n- Saving only in rupees for a foreign degree.\n- Keeping long-term savings in fixed deposits that barely beat inflation.\n- Starting too late to benefit from compounding.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a qualified adviser._",
+  "steps": [
+    "Decide the likely country and course, even roughly.",
+    "Look up today's total cost and grow it to the start year.",
+    "Choose the currency mix to match where your child will study.",
+    "Set up a monthly saving in suitable accounts or funds for your country of residence.",
+    "Review the plan every year and move to safer options in the last 3 years."
+  ],
+  "sources": [
+    {
+      "title": "Master Direction: Deposits and Accounts under FEMA",
+      "publisher": "Reserve Bank of India",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10198",
+      "kind": "official"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "pain_point": "nri-financial-basics",
+  "author_type": "ai_draft",
+  "status": "needs_review",
+  "short_answer": "When you become an NRI, change your Indian savings account to NRO, open an NRE account for foreign earnings, update your status with banks, brokers, fund houses and insurers, and check whether you still need to file an Indian tax return.",
+  "body_md": "## First-month checklist\n\n| Area | What to do |\n|---|---|\n| Bank accounts | Redesignate resident accounts as NRO; open an NRE account |\n| Investments | Update demat, mutual funds and insurance to NRI status |\n| Tax | Work out your residential status; file a return if you have Indian income to report or TDS to claim back |\n| PAN | Update your address; tell the tax department you are an NRI |\n| Sending money | Compare costs before your first transfer |\n| Loans | Tell lenders about your new status; repay from NRE where possible |\n| Will and nominations | Update nominees on every account |\n\n## Am I an NRI for tax?\n\nBroadly, if you are in India for fewer than 182 days in the tax year after leaving for work abroad. Use our [tax residency calculator](https://nrifinancehub.com/nri-tax-residency-calculator) to check.\n\n## Things you cannot do as an NRI\n\n- Open a new PPF account (an existing one can run to maturity).\n- Keep a resident savings account.\n- Invest in some small savings schemes.\n\n## Common mistakes\n\n- Doing nothing for months and leaving resident accounts unchanged.\n- Sending salary to NRO instead of NRE.\n- Forgetting the US and Canada limits on Indian mutual funds if you move there.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a qualified adviser._",
+  "steps": [
+    "Redesignate your resident savings account and deposits as NRO.",
+    "Open an NRE account and send foreign earnings there.",
+    "Update your status with your broker, fund houses, insurers and lenders.",
+    "Check your tax residency for the year and whether you must file an Indian tax return.",
+    "Update nominees and keep a list of all your Indian accounts and investments for your family."
+  ],
+  "sources": [
+    {
+      "title": "Master Direction: Deposits and Accounts under FEMA",
+      "publisher": "Reserve Bank of India",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10198",
+      "kind": "official"
+    },
+    {
+      "title": "Master Circular on Know Your Client (KYC) norms for the securities market",
+      "publisher": "SEBI",
+      "url": "https://www.sebi.gov.in/legal/master-circulars/oct-2023/master-circular-on-know-your-client-kyc-norms-for-the-securities-market_77945.html",
+      "kind": "official"
+    },
+    {
+      "title": "Income-tax Act, 2025 (in force from 1 April 2026): residential status",
+      "publisher": "Government of India (Gazette)",
+      "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+      "kind": "official"
+    }
+  ]
+}

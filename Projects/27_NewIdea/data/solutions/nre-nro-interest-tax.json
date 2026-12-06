@@ -1,0 +1,34 @@
+{
+  "pain_point": "nre-nro-interest-tax",
+  "author_type": "ai_draft",
+  "status": "needs_review",
+  "short_answer": "Interest on an NRE account or FCNR deposit is tax-free in India while you are an NRI. Interest on an NRO account is taxable: the bank deducts about 31.2% TDS, and you can get some back by filing a tax return or claiming your tax treaty rate.",
+  "body_md": "## Quick answer\n\n| Account | Interest taxed in India? | TDS deducted by the bank |\n|---|---|---|\n| **NRE** savings or fixed deposit | No, while you are an NRI | None |\n| **FCNR** deposit | No, while you are an NRI (and usually while RNOR) | None |\n| **NRO** savings or fixed deposit | Yes, at your slab rate | 30% + surcharge + 4% cess (about **31.2%**) |\n\n## Reducing tax on NRO interest\n\n- **File an Indian tax return.** If your total Indian income is low, your real tax may be far below 31.2%, and the excess TDS is refunded.\n- **Claim your tax treaty rate.** Many treaties limit tax on interest to 10% to 15%. Give the bank a tax residency certificate from your country and the required self-declaration before interest is paid.\n- **Lower-deduction certificate.** Apply online to the Income Tax Department if you expect your tax to be lower than the TDS.\n- **Form 15G/15H does not work for NRIs**; those are for residents only.\n\n## Tax where you live\n\nNRE and FCNR interest is tax-free only in India. The USA, UK, Canada, Australia and most countries with income tax may tax it; the UAE and other Gulf countries usually do not. Check with our [DTAA tax calculator](https://nrifinancehub.com/dtaa-tax-calculator).\n\n## Common mistakes\n\n- Keeping large fixed deposits in NRO when the money came from abroad and could sit in a tax-free NRE deposit.\n- Not filing a return and losing the TDS refund.\n- Assuming NRE interest stays tax-free after you return to India for good.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a qualified adviser._",
+  "steps": [
+    "Check which of your deposits are NRE, FCNR and NRO; only NRO interest is taxed in India.",
+    "Move money that came from abroad into NRE or FCNR deposits where the rules allow.",
+    "For NRO interest, give the bank your tax residency certificate and self-declaration if your tax treaty has a lower rate.",
+    "Download the bank's TDS certificate after the year ends.",
+    "File an Indian tax return to claim back any extra TDS, and declare the interest where you live if it is taxable there."
+  ],
+  "sources": [
+    {
+      "title": "Income-tax Act, 2025 (in force from 1 April 2026): tax on interest and TDS on payments to non-residents",
+      "publisher": "Government of India (Gazette)",
+      "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+      "kind": "official"
+    },
+    {
+      "title": "Master Direction: Deposits and Accounts under FEMA",
+      "publisher": "Reserve Bank of India",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10198",
+      "kind": "official"
+    },
+    {
+      "title": "Finance Act, 2026: rates for tax year 2026-27",
+      "publisher": "Government of India (Gazette)",
+      "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf",
+      "kind": "official"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "pain_point": "fcnr-deposits",
+  "author_type": "ai_draft",
+  "status": "needs_review",
+  "short_answer": "An FCNR deposit is a fixed deposit at an Indian bank kept in a foreign currency such as US dollars, pounds or euros, for 1 to 5 years. The interest is tax-free in India while you are an NRI and you can take all of it abroad. Choose FCNR to avoid rupee risk; choose an NRE fixed deposit if you want rupee returns and can accept the rupee falling.",
+  "body_md": "## Quick answer\n\n- **FCNR(B) deposit**: a fixed deposit held in a foreign currency, not in rupees. You get back the same dollars, pounds or euros you put in, plus interest.\n- **NRE fixed deposit**: a fixed deposit in rupees. Rupee interest rates are usually higher, but if the rupee weakens against your currency, part of that extra interest is lost when you convert back.\n\n## FCNR vs NRE fixed deposit\n\n| | FCNR(B) deposit | NRE fixed deposit |\n|---|---|---|\n| Currency | Foreign currency (USD, GBP, EUR, CAD, AUD, SGD and others the bank offers) | Indian rupees |\n| Term | 1 to 5 years | Usually 1 year and above |\n| Interest taxed in India | No, while you are an NRI | No, while you are an NRI |\n| Moving money back abroad | Fully, principal and interest | Fully, principal and interest |\n| Rupee risk | None for you | Yes |\n| Interest rate | Capped by RBI for some terms; usually lower than rupee rates | Usually higher |\n| Withdrawn before 1 year | No interest is paid | Bank's penalty rules apply |\n\n## Which suits you?\n\n| Your situation | Better fit |\n|---|---|\n| You will use the money abroad, or want to keep it in your earning currency | FCNR |\n| You will use the money in India (property, family, retirement in India) | NRE fixed deposit |\n| You are moving back to India soon | FCNR can usually run to maturity; check the tax point below |\n\n## Tax\n\n- **In India:** FCNR interest is tax-free while you are an NRI, and generally also while you are a returning NRI with RNOR status.\n- **In your country of residence:** the interest may be taxable there, for example in the USA, UK, Canada or Australia. In the UAE and other countries without income tax, there is usually no tax.\n\n## Common mistakes\n\n- Breaking an FCNR deposit within the first year and getting no interest at all.\n- Funding an FCNR deposit from an NRE account and paying two currency conversions; send foreign currency directly from abroad where possible.\n- Assuming NRE and FCNR interest is tax-free in the country where you live.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a tax adviser._",
+  "steps": [
+    "Decide where you will spend the money: abroad points to FCNR, India points to an NRE fixed deposit.",
+    "Compare current FCNR rates for your currency and term at two or three banks; rates differ a lot by currency and term.",
+    "Open or use your NRE account with the bank; most banks open FCNR deposits for existing NRI customers online.",
+    "Send the money in your foreign currency directly from abroad to fund the FCNR deposit, so it is not converted to rupees.",
+    "Choose a term you will not need to break; withdrawing within the first year pays no interest.",
+    "Keep the interest certificate each year and declare the interest in your country of residence if it is taxable there."
+  ],
+  "sources": [
+    {
+      "title": "Master Direction: Deposits and Accounts under FEMA",
+      "publisher": "Reserve Bank of India",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10198",
+      "kind": "official"
+    },
+    {
+      "title": "Interest Rate on Deposits Amendment Directions, 2026 (FCNR(B) and NRE rate ceilings)",
+      "publisher": "Reserve Bank of India",
+      "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13509&Mode=0",
+      "kind": "official"
+    },
+    {
+      "title": "Income-tax Act, 2025: exemption of interest on NRE and FCNR(B) deposits",
+      "publisher": "Government of India (Gazette)",
+      "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+      "kind": "official"
+    }
+  ]
+}
