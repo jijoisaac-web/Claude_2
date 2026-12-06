@@ -1505,11 +1505,13 @@ function showTab(id,btn){
   const drawerItem=document.querySelector(`.drawer-item[data-tab="${id}"]`);
   if(drawerItem)drawerItem.classList.add('active');
   // Update active tool bar
+  // Same tool name as the menus (drawer label), icon from TOOL_META when it has one
+  const dn=drawerItem&&drawerItem.querySelector('.drawer-name');
   const meta=TOOL_META[id]||{icon:'📊',name:'Tools'};
   const icon=document.getElementById('atbIcon');
   const name=document.getElementById('atbName');
   if(icon)icon.innerHTML=meta.icon;
-  if(name)name.textContent=meta.name;
+  if(name)name.textContent=dn?dn.textContent:meta.name;
   // Close drawer & jump (no long animated scroll) — homepage sections are hidden in tool view
   closeDrawer();
   window.scrollTo({top:0,behavior:'instant'});
@@ -6555,3 +6557,47 @@ function scrollToAllToolsGroup(group) {
   }, 500);
 }
 // ────────────────────────────────────────────────────────────────────────
+
+/* ── v14.12 header menu: hover, click and keyboard dropdowns ── */
+(function(){
+  var menu=document.getElementById('navMenu');
+  if(!menu)return;
+  function closeAll(except){
+    menu.querySelectorAll('.nav-dd2.open').forEach(function(d){if(d!==except)d.classList.remove('open');});
+    menu.querySelectorAll('.nav-dd-trigger').forEach(function(b){
+      var d=document.getElementById(b.getAttribute('aria-controls'));
+      b.setAttribute('aria-expanded',d&&d.classList.contains('open')?'true':'false');
+    });
+  }
+  // After choosing, keep the menu shut until the pointer leaves it (hover/focus would reopen it)
+  function suppress(wrap){
+    if(!wrap)return;
+    wrap.classList.add('nav-dd-off');
+    wrap.addEventListener('mouseleave',function h(){wrap.classList.remove('nav-dd-off');wrap.removeEventListener('mouseleave',h);});
+  }
+  menu.addEventListener('click',function(e){
+    var trig=e.target.closest('.nav-dd-trigger');
+    if(trig){
+      var dd=document.getElementById(trig.getAttribute('aria-controls'));
+      var wrap=trig.parentElement;
+      wrap.classList.remove('nav-dd-off');
+      if(dd){dd.classList.toggle('open');closeAll(dd);}
+      return;
+    }
+    var link=e.target.closest('[data-tool]');
+    if(!link)return;
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.button===1)return; // let new-tab clicks through
+    e.preventDefault();
+    closeAll();
+    suppress(link.closest('.nav-dropdown-wrap'));
+    if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+    openTool(link.getAttribute('data-tool'));
+  });
+  document.addEventListener('click',function(e){if(!e.target.closest('#navMenu'))closeAll();});
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape')return;
+    var wrap=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#navMenu .nav-dropdown-wrap');
+    closeAll();
+    if(wrap){suppress(wrap);var t=wrap.querySelector('.nav-dd-trigger');if(t)t.focus();}
+  });
+})();

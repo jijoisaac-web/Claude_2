@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/css/flag-icons.min.css"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="/site.css?v=14.11"/>
+<link rel="stylesheet" href="/site.css?v=14.12"/>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -274,65 +274,51 @@ document.addEventListener('DOMContentLoaded',function(){
       <span>For Indians working abroad</span>
     </div>
   </a>
-  <span style="font-size:9px;color:rgba(255,255,255,0.22);font-weight:500;letter-spacing:.05em;margin-left:4px;align-self:flex-end;padding-bottom:5px;" class="hide-1380">v14.6</span>
-  <div class="nav-links-center">
-    <div class="nav-dropdown-wrap">
-      <a class="nav-dd-trigger" onclick="toggleNavDD('dd-rates')">📡 Live Rates ▾</a>
-      <div class="nav-dropdown" id="dd-rates">
-        <div class="nav-dd-col">
-          <div class="nav-dd-heading">Rates &amp; Timing</div>
-          <a onclick="closeNavDD();showTab('rates',document.querySelector('[data-tab=rates]'));">📡 Live Remittance Rates</a>
-          <a onclick="closeNavDD();showTab('timer',document.querySelector('[data-tab=timer]'));initRateTimer();">⏱ Rate Timer — Send Now or Wait?</a>
-        </div>
-      </div>
-    </div>
-    <a onclick="showTab('return',document.querySelector('[data-tab=return]'))">🏠 Return Plan</a>
-    <a onclick="showTab('edabroad',document.querySelector('[data-tab=edabroad]'));initEdAbroad();if(typeof initEdExtraTools==='function')initEdExtraTools()">🎓 Education</a>
-    <a onclick="showTab('invest',document.querySelector('[data-tab=invest]'))" class="hide-1060">📈 Invest</a>
-    <a onclick="showTab('flights',document.querySelector('[data-tab=flights]'))">✈ Flights</a>
-    <div class="nav-dropdown-wrap">
-      <a class="nav-dd-trigger" onclick="toggleNavDD('dd-calc')">Calculators ▾</a>
-      <div class="nav-dropdown" id="dd-calc">
-        <div class="nav-dd-col">
-          <div class="nav-dd-heading">Money &amp; Banking</div>
-          <a onclick="closeNavDD();showTab('rates',document.querySelector('[data-tab=rates]'));">📡 Live Remittance Rates</a>
-          <a onclick="closeNavDD();showTab('timer',document.querySelector('[data-tab=timer]'));initRateTimer();">⏱ Send Now or Wait?</a>
-          <a onclick="closeNavDD();showTab('nrenro',document.querySelector('[data-tab=nrenro]'));">🏦 NRE / NRO Banking</a>
-          <a onclick="closeNavDD();showTab('cards',document.querySelector('[data-tab=cards]'));initCards();">&#128179; NRI Credit Cards</a>
-          <a onclick="closeNavDD();showTab('invest',document.querySelector('[data-tab=invest]'));">📈 SIP &amp; SWP Calculator</a>
-        </div>
-        <div class="nav-dd-col">
-          <div class="nav-dd-heading">Property</div>
-          <a onclick="closeNavDD();showTab('homeloan',document.querySelector('[data-tab=homeloan]'));">🏗️ Home Loan EMI</a>
-          <a onclick="closeNavDD();showTab('realty',document.querySelector('[data-tab=realty]'));">🏢 Real Estate ROI</a>
-          <a onclick="closeNavDD();showTab('proptds',document.querySelector('[data-tab=proptds]'));">🏠 Property Sale TDS</a>
-        </div>
-        <div class="nav-dd-col">
-          <div class="nav-dd-heading">Tax &amp; Planning</div>
-          <a onclick="closeNavDD();showTab('dtaa',document.querySelector('[data-tab=dtaa]'));">📋 DTAA Tax Calculator</a>
-          <a onclick="closeNavDD();showTab('taxres',document.querySelector('[data-tab=taxres]'));">🗓️ Tax Residency Status</a>
-          <a onclick="closeNavDD();showTab('epf',document.querySelector('[data-tab=epf]'));">💼 EPF Withdrawal</a>
-        </div>
-        <div class="nav-dd-col">
-          <div class="nav-dd-heading">Life Planning</div>
-          <a onclick="closeNavDD();showTab('return',document.querySelector('[data-tab=return]'));">🏡 Return to India</a>
-          <a onclick="closeNavDD();showTab('edplan',document.querySelector('[data-tab=edplan]'));">🎓 Education Corpus</a>
-          <a onclick="closeNavDD();showTab('edabroad',document.querySelector('[data-tab=edabroad]'));initEdAbroad();">✈🎓 Study Abroad Planner</a>
-          <a onclick="closeNavDD();showTab('panaadhaar',document.querySelector('[data-tab=panaadhaar]'));">🪪 PAN &amp; Aadhaar</a>
-          <a onclick="closeNavDD();showTab('budget',document.querySelector('[data-tab=budget]'));">💰 Budget Tracker</a>
-        </div>
-      </div>
-    </div>
-    <a onclick="showTab('articles',document.querySelector('[data-tab=articles]'))" class="hide-1060">Guides</a>
-  </div>
-  <div class="nav-right">
-    <button class="nav-hamburger" onclick="openDrawer()" aria-label="Open navigation menu">&#9776;</button>
-    <div class="nav-live-badge"><span class="nav-live-dot"></span>Live Rates</div>
+  <div class="nav-links-center" id="navMenu">
+<div class="nav-dropdown-wrap">
+<button type="button" class="nav-dd-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="dd-send">Send Money<svg class="nav-dd-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
+<div class="nav-dropdown nav-dd2" id="dd-send">
+<a href="/#rates" data-tool="rates"><span class="nav-dd2-name">Compare Rates</span><span class="nav-dd2-desc">Live rates from 50+ providers</span></a>
+<a href="/#timer" data-tool="timer"><span class="nav-dd2-name">Send Now or Wait?</span><span class="nav-dd2-desc">Rate timer: is today a good day?</span></a>
+</div></div>
+<div class="nav-dropdown-wrap">
+<button type="button" class="nav-dd-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="dd-tax">Tax<svg class="nav-dd-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
+<div class="nav-dropdown nav-dd2" id="dd-tax">
+<a href="/#taxres" data-tool="taxres"><span class="nav-dd2-name">NRI, RNOR or Resident?</span><span class="nav-dd2-desc">Check your tax residency</span></a>
+<a href="/#dtaa" data-tool="dtaa"><span class="nav-dd2-name">DTAA Tax Calculator</span><span class="nav-dd2-desc">Cut TDS with tax treaties</span></a>
+<a href="/#proptds" data-tool="proptds"><span class="nav-dd2-name">Property Sale TDS</span><span class="nav-dd2-desc">Tax when you sell property in India</span></a>
+<a href="/#epf" data-tool="epf"><span class="nav-dd2-name">EPF Withdrawal</span><span class="nav-dd2-desc">PF balance and tax on withdrawal</span></a>
+<a href="/#panaadhaar" data-tool="panaadhaar"><span class="nav-dd2-name">PAN &amp; Aadhaar</span><span class="nav-dd2-desc">NRI guide and document checklist</span></a>
+</div></div>
+<div class="nav-dropdown-wrap">
+<button type="button" class="nav-dd-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="dd-invest">Invest &amp; Banking<svg class="nav-dd-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
+<div class="nav-dropdown nav-dd2" id="dd-invest">
+<a href="/#nrenro" data-tool="nrenro"><span class="nav-dd2-name">NRE vs NRO</span><span class="nav-dd2-desc">Accounts and best FD rates</span></a>
+<a href="/#invest" data-tool="invest"><span class="nav-dd2-name">SIP &amp; SWP</span><span class="nav-dd2-desc">Mutual fund growth and withdrawals</span></a>
+<a href="/#homeloan" data-tool="homeloan"><span class="nav-dd2-name">Home Loan EMI</span><span class="nav-dd2-desc">EMI, schedule and prepayment</span></a>
+<a href="/#realty" data-tool="realty"><span class="nav-dd2-name">Real Estate ROI</span><span class="nav-dd2-desc">Rental yield vs NRE FD</span></a>
+<a href="/#cards" data-tool="cards"><span class="nav-dd2-name">NRI Credit Cards</span><span class="nav-dd2-desc">Compare international and Indian cards</span></a>
+<a href="/#deals" data-tool="deals"><span class="nav-dd2-name">Bulk &amp; Block Deals</span><span class="nav-dd2-desc">Last 7 days on NSE and BSE</span></a>
+</div></div>
+<div class="nav-dropdown-wrap">
+<button type="button" class="nav-dd-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="dd-plan">Plan<svg class="nav-dd-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
+<div class="nav-dropdown nav-dd2" id="dd-plan">
+<a href="/#return" data-tool="return"><span class="nav-dd2-name">Return to India</span><span class="nav-dd2-desc">How much you need to move back</span></a>
+<a href="/#edplan" data-tool="edplan"><span class="nav-dd2-name">Child Education</span><span class="nav-dd2-desc">Education fund and SIP</span></a>
+<a href="/#edabroad" data-tool="edabroad"><span class="nav-dd2-name">Study Abroad</span><span class="nav-dd2-desc">University costs and savings plan</span></a>
+<a href="/#budget" data-tool="budget"><span class="nav-dd2-name">Budget Tracker</span><span class="nav-dd2-desc">Abroad and India expenses</span></a>
+<a href="/#nrifi" data-tool="nrifi"><span class="nav-dd2-name">NRI-FI Score</span><span class="nav-dd2-desc">Your financial independence score</span></a>
+</div></div>
+<a href="/#flights" data-tool="flights">Flights</a>
+<a href="/#guides" data-tool="articles">Guides</a>
+</div>
+<div class="nav-right">
     <div class="cur-dropdown" id="curDropdown">
-      <button class="cur-btn" id="curBtn" onclick="toggleCurDropdown(event)">
+      <button class="cur-btn" id="curBtn" onclick="toggleCurDropdown(event)" title="Change your country and currency" aria-label="Your currency: change country">
         <div class="cur-btn-inner">
           <span class="cur-btn-flag" id="curBtnFlag"><span class="fi fi-ae fis" style="font-size:22px;border-radius:3px;line-height:1;"></span></span>
           <div class="cur-btn-meta">
+<span class="cur-btn-cap">Your currency</span>
             <span class="cur-btn-code" id="curBtnCode">AED</span>
             <span class="cur-btn-region" id="curBtnRegion">Gulf</span>
           </div>
@@ -376,6 +362,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
     </button>
     <button class="nav-cta" onclick="showTab('rates',document.querySelector('[data-tab=rates]'))">Compare Rates</button>
+<button class="nav-hamburger" onclick="openDrawer()" aria-label="Open navigation menu">&#9776;</button>
   </div>
 </nav>
 
@@ -1076,97 +1063,90 @@ document.addEventListener('DOMContentLoaded',function(){
       </div>
       <button class="drawer-close" onclick="closeDrawer()">✕</button>
     </div>
-    <div class="drawer-section-lbl">Send Money</div>
+<div class="drawer-section-lbl">Send Money</div>
     <div class="drawer-item active" data-tab="rates" onclick="showTab('rates',this)">
       <div class="drawer-icon"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">Live Rates</div><div class="drawer-desc">Compare 50+ remittance providers</div></div>
+      <div class="drawer-info"><div class="drawer-name">Compare Rates</div><div class="drawer-desc">Live rates from 50+ providers</div></div>
     </div>
     <div class="drawer-item" data-tab="timer" onclick="showTab('timer',this);initRateTimer()">
       <div class="drawer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">Send Now or Wait?</div><div class="drawer-desc">Rate timer · USD, AED, GBP &amp; more</div></div>
+      <div class="drawer-info"><div class="drawer-name">Send Now or Wait?</div><div class="drawer-desc">Rate timer: is today a good day?</div></div>
     </div>
-    <div class="drawer-section-lbl">✈ Flights</div>
-    <div class="drawer-item" data-tab="flights" onclick="showTab('flights',this)">
-      <div class="drawer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">Flights to India</div><div class="drawer-desc">Fares, date picker &amp; AI trip planner</div></div>
-    </div>
-    <div class="drawer-section-lbl">Banking & Savings</div>
-    <div class="drawer-item" data-tab="nrenro" onclick="showTab('nrenro',this)">
-      <div class="drawer-icon"><svg viewBox="0 0 24 24"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7 12 2"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">NRE / NRO Accounts</div><div class="drawer-desc">Best FD rates &amp; account guide</div></div>
-    </div>
-    <div class="drawer-item" data-tab="invest" onclick="showTab('invest',this)">
-      <div class="drawer-icon"><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">SIP &amp; SWP</div><div class="drawer-desc">Mutual fund wealth calculator</div></div>
-    </div>
-    <div class="drawer-section-lbl">Property</div>
-    <div class="drawer-item" data-tab="homeloan" onclick="showTab('homeloan',this)">
-      <div class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">Home Loan</div><div class="drawer-desc">EMI, amortization &amp; prepayment</div></div>
-    </div>
-    <div class="drawer-item" data-tab="realty" onclick="showTab('realty',this)">
-      <div class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">Real Estate ROI</div><div class="drawer-desc">Rental yield vs NRE FD benchmark</div></div>
-    </div>
-    <div class="drawer-section-lbl">Tax & Compliance</div>
-    
-    <div class="drawer-item" data-tab="proptds" onclick="showTab('proptds',this)">
-      <div class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">Property TDS</div><div class="drawer-desc">NRI property sale tax calculator</div></div>
-    </div>
-    <div class="drawer-item" data-tab="epf" onclick="showTab('epf',this)">
-      <div class="drawer-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">EPF Withdrawal</div><div class="drawer-desc">PF balance & taxability check</div></div>
-    </div>
-    <div class="drawer-item" data-tab="panaadhaar" onclick="showTab('panaadhaar',this)">
-      <div class="drawer-icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">PAN &amp; Aadhaar</div><div class="drawer-desc">NRI guide &amp; document checklist</div></div>
-    </div>
+<div class="drawer-section-lbl">Tax</div>
     <div class="drawer-item" data-tab="taxres" onclick="showTab('taxres',this)">
       <div class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">Tax Residency</div><div class="drawer-desc">Am I NRI, RNOR or Resident?</div></div>
+      <div class="drawer-info"><div class="drawer-name">NRI, RNOR or Resident?</div><div class="drawer-desc">Check your tax residency</div></div>
     </div>
     <div class="drawer-item" data-tab="dtaa" onclick="showTab('dtaa',this)">
       <div class="drawer-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">DTAA Calculator</div><div class="drawer-desc">Reduce TDS with tax treaties</div></div>
+      <div class="drawer-info"><div class="drawer-name">DTAA Tax Calculator</div><div class="drawer-desc">Cut TDS with tax treaties</div></div>
     </div>
-    <div class="drawer-section-lbl">Life Planning</div>
+    <div class="drawer-item" data-tab="proptds" onclick="showTab('proptds',this)">
+      <div class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+      <div class="drawer-info"><div class="drawer-name">Property Sale TDS</div><div class="drawer-desc">Tax when you sell property in India</div></div>
+    </div>
+    <div class="drawer-item" data-tab="epf" onclick="showTab('epf',this)">
+      <div class="drawer-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+      <div class="drawer-info"><div class="drawer-name">EPF Withdrawal</div><div class="drawer-desc">PF balance and tax on withdrawal</div></div>
+    </div>
+    <div class="drawer-item" data-tab="panaadhaar" onclick="showTab('panaadhaar',this)">
+      <div class="drawer-icon"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+      <div class="drawer-info"><div class="drawer-name">PAN &amp; Aadhaar</div><div class="drawer-desc">NRI guide and document checklist</div></div>
+    </div>
+<div class="drawer-section-lbl">Invest &amp; Banking</div>
+    <div class="drawer-item" data-tab="nrenro" onclick="showTab('nrenro',this)">
+      <div class="drawer-icon"><svg viewBox="0 0 24 24"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7 12 2"/></svg></div>
+      <div class="drawer-info"><div class="drawer-name">NRE vs NRO</div><div class="drawer-desc">Accounts and best FD rates</div></div>
+    </div>
+    <div class="drawer-item" data-tab="invest" onclick="showTab('invest',this)">
+      <div class="drawer-icon"><svg viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div>
+      <div class="drawer-info"><div class="drawer-name">SIP &amp; SWP</div><div class="drawer-desc">Mutual fund growth and withdrawals</div></div>
+    </div>
+    <div class="drawer-item" data-tab="homeloan" onclick="showTab('homeloan',this)">
+      <div class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+      <div class="drawer-info"><div class="drawer-name">Home Loan EMI</div><div class="drawer-desc">EMI, schedule and prepayment</div></div>
+    </div>
+    <div class="drawer-item" data-tab="realty" onclick="showTab('realty',this)">
+      <div class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+      <div class="drawer-info"><div class="drawer-name">Real Estate ROI</div><div class="drawer-desc">Rental yield vs NRE FD</div></div>
+    </div>
+    <div class="drawer-item" data-tab="cards" onclick="showTab('cards',this);initCards()">
+      <div class="drawer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+      <div class="drawer-info"><div class="drawer-name">NRI Credit Cards</div><div class="drawer-desc">Compare international and Indian cards</div></div>
+    </div>
+    <div class="drawer-item" data-tab="deals" onclick="showTab('deals',this);initDeals()">
+      <div class="drawer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+      <div class="drawer-info"><div class="drawer-name">Bulk &amp; Block Deals</div><div class="drawer-desc">Last 7 days on NSE and BSE</div></div>
+    </div>
+<div class="drawer-section-lbl">Plan</div>
     <div class="drawer-item" data-tab="return" onclick="showTab('return',this)">
       <div class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.45a2 2 0 0 1 1.95-2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.91A16 16 0 0 0 16 17.09l.87-.87a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">Return to India</div><div class="drawer-desc">How much corpus do you need?</div></div>
+      <div class="drawer-info"><div class="drawer-name">Return to India</div><div class="drawer-desc">How much you need to move back</div></div>
     </div>
     <div class="drawer-item" data-tab="edplan" onclick="showTab('edplan',this)">
       <div class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">Education Planner</div><div class="drawer-desc">Child's education corpus &amp; SIP</div></div>
+      <div class="drawer-info"><div class="drawer-name">Child Education</div><div class="drawer-desc">Education fund and SIP</div></div>
     </div>
     <div class="drawer-item" data-tab="edabroad" onclick="showTab('edabroad',this);initEdAbroad()">
       <div class="drawer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M2 20c0-4 4.5-7 10-7s10 3 10 7"/><line x1="18" y1="2" x2="18" y2="8"/><line x1="15" y1="5" x2="21" y2="5"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">Study Abroad Planner</div><div class="drawer-desc">University costs &amp; savings plan</div></div>
+      <div class="drawer-info"><div class="drawer-name">Study Abroad</div><div class="drawer-desc">University costs and savings plan</div></div>
     </div>
-    <div class="drawer-section-lbl">Budgeting</div>
     <div class="drawer-item" data-tab="budget" onclick="showTab('budget',this)">
       <div class="drawer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M16 21H8M12 17v4"/><path d="M6 8h4M6 11h2"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">Budget Tracker</div><div class="drawer-desc">Overseas &amp; India expenses monthly</div></div>
+      <div class="drawer-info"><div class="drawer-name">Budget Tracker</div><div class="drawer-desc">Abroad and India expenses</div></div>
     </div>
-    <div class="drawer-section-lbl">&#128179; Cards</div>
-    <div class="drawer-item" data-tab="cards" onclick="showTab('cards',this);initCards()">
-      <div class="drawer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">NRI Credit Cards</div><div class="drawer-desc">Compare international &amp; Indian NRI cards</div></div>
-    </div>
-    <div class="drawer-section-lbl">Guides</div>
-    <div class="drawer-item" data-tab="articles" onclick="showTab('articles',this)">
-      <div class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">NRI Finance Guides</div><div class="drawer-desc">Tax, banking, property &amp; more</div></div>
-    </div>
-    <div class="drawer-section-lbl">&#127942; My Score</div>
     <div class="drawer-item" data-tab="nrifi" onclick="showTab('nrifi',this)">
       <div class="drawer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">NRI-FI Score</div><div class="drawer-desc">Your financial independence score · 2 min</div></div>
+      <div class="drawer-info"><div class="drawer-name">NRI-FI Score</div><div class="drawer-desc">Your financial independence score</div></div>
     </div>
-    <div class="drawer-section-lbl">&#128200; Markets</div>
-    <div class="drawer-item" data-tab="deals" onclick="showTab('deals',this);initDeals()">
-      <div class="drawer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
-      <div class="drawer-info"><div class="drawer-name">Bulk &amp; Block Deals</div><div class="drawer-desc">Last 7 days · NSE + BSE</div></div>
+<div class="drawer-section-lbl">Travel &amp; Reading</div>
+    <div class="drawer-item" data-tab="flights" onclick="showTab('flights',this)">
+      <div class="drawer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+      <div class="drawer-info"><div class="drawer-name">Flights to India</div><div class="drawer-desc">Fares, dates and trip planner</div></div>
+    </div>
+    <div class="drawer-item" data-tab="articles" onclick="showTab('articles',this)">
+      <div class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+      <div class="drawer-info"><div class="drawer-name">Guides</div><div class="drawer-desc">Tax, banking, property and more</div></div>
     </div>
     <div class="drawer-footer">Free · No signup · Live rates<br>Not financial advice — consult a CA/SEBI-RIA</div>
   </div>
@@ -3906,7 +3886,7 @@ document.addEventListener('DOMContentLoaded',function(){
 
 
 
-<script src="/site.js?v=14.11"></script>
+<script src="/site.js?v=14.12"></script>
 
 <!-- MOBILE BOTTOM NAVIGATION BAR -->
 <nav class="mob-bnav" id="mobBnav" aria-label="Mobile bottom navigation">

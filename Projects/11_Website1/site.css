@@ -3032,3 +3032,28 @@ body.tool-view .main > .tool-section:not(.active) + .aff-banner + .aff-disclaime
 [data-theme="light"] .rp2-mini.show{background:rgba(255,255,255,0.97);}
 /* Homepage pathway bar is noise inside a tool */
 body.tool-view #jumpNav{display:none!important;}
+
+/* ── HEADER v14.12: grouped menus, same on desktop and phone ── */
+.nav-links-center{position:static;left:auto;transform:none;flex:1;justify-content:center;min-width:0;margin:0 12px;}
+.nav-links-center>a,.nav-dd-trigger{display:inline-flex;align-items:center;gap:5px;font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);background:none;border:0;padding:7px 12px;border-radius:8px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:color .15s,background .15s;}
+.nav-links-center>a:hover,.nav-dd-trigger:hover,.nav-dropdown-wrap:focus-within>.nav-dd-trigger,.nav-dd-trigger[aria-expanded="true"]{color:var(--text);background:var(--elevated);}
+.nav-dd-chev{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s;}
+.nav-dropdown-wrap:hover>.nav-dd-trigger .nav-dd-chev,.nav-dd-trigger[aria-expanded="true"] .nav-dd-chev{transform:rotate(180deg);}
+.nav-dd2{min-width:290px;left:0;transform:none;top:calc(100% + 10px);padding:8px;grid-template-columns:1fr;}
+.nav-dd2::before{content:'';position:absolute;left:0;right:0;top:-12px;height:12px;}
+.nav-dropdown-wrap:hover>.nav-dd2,.nav-dropdown-wrap:focus-within>.nav-dd2,.nav-dd2.open{display:block;}
+.nav-dropdown-wrap.nav-dd-off>.nav-dd2{display:none!important;}
+.nav-links-center .nav-dd2 a{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:9px;white-space:normal;font-size:13px;color:var(--text2);text-decoration:none;}
+.nav-links-center .nav-dd2 a:hover,.nav-links-center .nav-dd2 a:focus-visible{background:var(--elevated);outline:none;}
+.nav-dd2-name{font-size:13px;font-weight:700;color:var(--text);}
+.nav-dd2-desc{font-size:11.5px;color:var(--muted);font-weight:500;}
+.nav-links-center>a:focus-visible,.nav-dd-trigger:focus-visible{outline:2px solid var(--amber);outline-offset:1px;}
+.cur-btn-cap{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;line-height:1.1;}
+#siteNav .cur-btn-region{display:none;}
+@media(max-width:1180px){.nav-links-center>a,.nav-dd-trigger{font-size:12.5px;padding:6px 9px;}}
+[data-theme="light"] .nav-dropdown{background:rgba(255,255,255,0.98);border-color:rgba(15,23,42,0.12);box-shadow:0 20px 50px rgba(15,23,42,0.18);}
+/* Small laptops: "Compare Rates" lives in Send Money, so drop the button to make room */
+@media(max-width:1080px){nav.site-nav{padding:0 16px;}.nav-cta{display:none!important;}.nav-links-center{margin:0 6px;}}
+/* Tablets: the centre menu is hidden below 900px, so the menu button must show */
+@media(max-width:900px){.nav-hamburger{display:flex;}}
+@media(max-width:640px){.cur-btn-cap{display:none;}}
