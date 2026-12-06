@@ -820,7 +820,7 @@ function renderRates(){
   fetchRateTrend(baseCur);
   loadRateHistory(baseCur);
 
-  document.getElementById('rate-note-text').innerHTML='Estimates from the live market rate minus each provider&apos;s typical margin and fee. Confirm on the provider&apos;s site before you send.';
+  document.getElementById('rate-note-text').innerHTML='Estimates from the live market rate minus each provider&apos;s typical margin and fee. Confirm on the provider&apos;s site before you send.'+(baseCur==='MYR'?' <a href="/send-money-malaysia-to-india" style="color:var(--teal);font-weight:700">Malaysia to India guide &rarr;</a>':'');
   renderRatePreview();
   renderMarketRate();
 }
@@ -1628,6 +1628,12 @@ window.addEventListener('DOMContentLoaded',()=>{
       }
     }
   }
+  // A link can pick the currency directly, e.g. /?cur=MYR#rates (used by the country send-money pages)
+  try{
+    const qCur=(new URLSearchParams(location.search).get('cur')||'').toUpperCase();
+    const qCC=SUPPORTED.includes(qCur)?Object.keys(COUNTRY_CUR).find(k=>COUNTRY_CUR[k]===qCur&&k!=='IN'):null;
+    if(qCC){applyDetectedCur(qCC);updateAll();return;}
+  }catch(e){}
   const t=(ms)=>new Promise((_,r)=>setTimeout(()=>r('timeout'),ms));
   Promise.any([
     Promise.race([fetch('https://ipapi.co/json/').then(r=>r.json()).then(d=>d.country_code),t(4000)]),
