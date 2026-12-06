@@ -252,7 +252,7 @@
     <section class="card" id="spending">
       <p class="eyebrow">Money in, money out</p>
       <h2>Spending &amp; cash flow</h2>
-      <p class="sub">From the BankDataINR tab. Click a month or a category bar to filter the transactions below.</p>
+      <p class="sub">From the BankDataINR tab. Money that came in by type, what went into investments, and spending. Click a month to see its details.</p>
       <div class="controls">
         <span id="sp-currency"></span>
         <select id="sp-month" aria-label="Month"></select>
@@ -260,23 +260,28 @@
       <div class="tiles" id="sp-tiles"></div>
       <div class="grid2">
         <div>
-          <h3 class="sub" style="margin-bottom:8px">Monthly spend</h3>
-          <div class="chart" id="sp-monthly"></div>
+          <h3 class="sub" style="margin-bottom:8px">Income received each month</h3>
+          <div class="chart" id="sp-income"></div>
         </div>
         <div>
-          <h3 class="sub" style="margin-bottom:8px" id="sp-cat-title">By category</h3>
+          <h3 class="sub" style="margin-bottom:8px">Invested each month</h3>
+          <div class="chart" id="sp-invest"></div>
+        </div>
+      </div>
+      <h3 class="sub" style="margin:20px 0 8px">Month by month</h3>
+      <div class="table-wrap flow-wrap" id="sp-flow"></div>
+      <p class="muted small">Income excludes transfers between your own accounts. <i>Came back</i> is FD maturities, shares sold and MF redemptions: your own money returning, not income.</p>
+      <div class="grid2">
+        <div>
+          <h3 class="sub" style="margin-bottom:8px" id="sp-cat-title">Spend by category</h3>
           <div class="chart" id="sp-cats"></div>
         </div>
-      </div>
-      <div class="tx-head">
-        <h3 class="sub" style="margin:0">Transactions <span id="tx-count"></span></h3>
-        <div class="controls" style="margin:0">
-          <select id="tx-cat" aria-label="Category filter"></select>
-          <input id="tx-search" type="search" placeholder="Search description…" aria-label="Search transactions" />
+        <div>
+          <h3 class="sub" style="margin-bottom:8px" id="tx-top-title">Biggest transactions</h3>
+          <div class="table-wrap tx-wrap tx-top" id="tx-top"></div>
         </div>
       </div>
-      <div class="table-wrap tx-wrap" id="tx-table"></div>
-      <details><summary>Excluded categories: transfers &amp; investments, not counted as spend or income</summary>
+      <details><summary>Excluded from spend: transfers &amp; investments</summary>
         <div class="checks" id="sp-exclude" style="margin-top:8px"></div>
       </details>
     </section>

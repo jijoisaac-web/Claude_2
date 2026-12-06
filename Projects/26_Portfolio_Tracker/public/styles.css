@@ -371,3 +371,18 @@ ul.news small { display: block; font-size: 11px; margin-top: 1px; }
 .hold-funds ol { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; }
 .hold-funds li span { float: right; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .clip { display: inline-block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+
+/* Spending: month-by-month cash flow and biggest transactions */
+.flow-wrap { border: 1px solid var(--grid); border-radius: 8px; }
+.flow-wrap tbody tr { cursor: pointer; }
+.flow-wrap tbody tr:hover td { background: var(--wash); }
+.flow-wrap tr.active td { background: var(--wash); font-weight: 600; }
+.flow-wrap tfoot td { font-weight: 600; border-top: 1px solid var(--grid); }
+.flow-wrap td:first-child, .flow-wrap th:first-child { text-align: left; position: sticky; left: 0; background: var(--surface-1); }
+.tx-top { max-height: none; border: 0; }
+.tx-top td { vertical-align: top; }
+.tx-top td.desc { font-size: 13px; }
+.tx-top td:first-child { white-space: nowrap; color: var(--text-secondary); text-align: left; }
+.linkish { background: none; border: 0; color: var(--s1); cursor: pointer; padding: 0; font: inherit; text-decoration: underline; }
+p.small { font-size: 12px; margin: 6px 0 16px; }
+.tx-top td:nth-child(3) { text-align: right; white-space: nowrap; }

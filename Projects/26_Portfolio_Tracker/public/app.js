@@ -4,7 +4,7 @@ import { loadHoldings, analyseHoldings } from './holdings.js';
 
 const $ = (id) => document.getElementById(id);
 let DATA = null;
-const state = { range: '1Y', currency: 'INR', month: null, txCategory: '', txSearch: '' };
+const state = { range: '1Y', currency: 'INR', month: null, txCategory: '' };
 
 // ---------- formatting ----------
 
@@ -322,34 +322,59 @@ function renderSpending() {
   // Excluded categories (transfers, investments) count as neither spend nor income.
   const sumEx = (obj) => Object.entries(obj).reduce((a, [c, v]) => a + (ex.has(c) ? 0 : v), 0);
   const spend = (m) => sumEx(m.categories);
-  const income = (m) => sumEx(m.creditByCategory);
   const idx = months.findIndex((m) => m.month === state.month);
   const m = months[idx];
   const s = spend(m);
-  const inc = income(m);
   const prev = months.slice(Math.max(0, idx - 3), idx);
   const avg = prev.length ? prev.reduce((a, x) => a + spend(x), 0) / prev.length : null;
-  const net = inc - s;
+  const flows = months.map(cashFlow);
+  const f = flows[idx];
+  const parts = (obj) => Object.entries(obj).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const brief = (obj) => parts(obj).slice(0, 2).map(([k, v]) => `${k} ${fmt(v, true)}`).join(' · ');
+
   $('sp-tiles').innerHTML = [
-    tile('Income', fmt(inc, true), `${cur === 'INR' ? 'Indian accounts only · ' : ''}excl. transfers`, 'muted'),
-    tile('Spend', fmt(s, true), avg ? `${pct(s / avg - 1, 0)} vs prior 3-mo avg` : '', avg ? (s > avg ? 'down' : 'up') : ''),
-    tile('Net', `<span class="${cls(net)}">${fmt(net, true)}</span>`),
-    tile('Savings rate', inc > 0 ? pctPlain(net / inc, 0) : '–', cur === 'INR' ? 'these accounts only, not salary abroad' : 'income minus spend', 'muted'),
+    tile('Income received', fmt(f.incomeTotal, true), brief(f.income) || 'none this month', 'muted'),
+    tile('Invested', fmt(f.investTotal, true), brief(f.invest) || 'none this month', 'muted'),
+    tile('Came back from investments', fmt(f.backTotal, true), brief(f.back) || 'FD maturities, sales, redemptions', 'muted'),
+    tile('Spend', fmt(s, true), avg ? `${pct(s / avg - 1, 0)} vs prior 3-mo avg` : 'excl. transfers & investments', avg ? (s > avg ? 'down' : 'up') : 'muted'),
   ].join('');
 
-  columns($('sp-monthly'), months.map((x) => ({ label: monthLabel(x.month), value: spend(x), active: x.month === state.month, month: x.month })), {
-    format: fmt,
-    onClick: (it) => { state.month = it.month; state.txCategory = ''; renderSpending(); },
-  });
+  const pick = (it) => { state.month = it.month; state.txCategory = ''; renderSpending(); };
+  const tipFor = (title, obj, total) => `<div class="t-title">${esc(title)}</div><div class="t-value">${esc(fmt(total))}</div>${parts(obj).map(([k, v]) => `<div class="muted">${esc(k)}: ${esc(fmt(v))}</div>`).join('')}`;
+  columns($('sp-income'), months.map((x, i) => ({ label: monthLabel(x.month), value: flows[i].incomeTotal, active: x.month === state.month, month: x.month, tip: tipFor(`Income · ${monthLabel(x.month)}`, flows[i].income, flows[i].incomeTotal) })), { format: fmt, onClick: pick });
+  columns($('sp-invest'), months.map((x, i) => ({ label: monthLabel(x.month), value: flows[i].investTotal, active: x.month === state.month, month: x.month, tip: tipFor(`Invested · ${monthLabel(x.month)}`, flows[i].invest, flows[i].investTotal) })), { format: fmt, onClick: pick });
+
+  // Month-by-month table: only the income and investment types that actually occur.
+  const used = (key) => [...new Set(flows.flatMap((x) => Object.keys(x[key]).filter((k) => x[key][k] > 0)))];
+  const order = (names, ref) => names.sort((a, b) => ref.indexOf(a) - ref.indexOf(b));
+  const incCols = order(used('income'), [...INCOME_TYPES.map(([n]) => n), 'Other']);
+  const invCols = order(used('invest'), INVEST_TYPES.map(([n]) => n));
+  const cell = (v) => (v ? fmt(v, true) : '<span class="muted">–</span>');
+  const sum = (fn) => flows.reduce((a, x) => a + fn(x), 0);
+  const head = ['Month', ...incCols, 'Income', ...invCols, 'Invested', 'Came back', 'Spend'];
+  const rowCells = (x, sp) => [
+    ...incCols.map((c) => cell(x.income[c])), `<b>${cell(x.incomeTotal)}</b>`,
+    ...invCols.map((c) => cell(x.invest[c])), `<b>${cell(x.investTotal)}</b>`,
+    cell(x.backTotal), cell(sp),
+  ];
+  const totalFlow = {
+    income: Object.fromEntries(incCols.map((c) => [c, sum((x) => x.income[c] || 0)])),
+    invest: Object.fromEntries(invCols.map((c) => [c, sum((x) => x.invest[c] || 0)])),
+    incomeTotal: sum((x) => x.incomeTotal), investTotal: sum((x) => x.investTotal), backTotal: sum((x) => x.backTotal),
+  };
+  $('sp-flow').innerHTML = `<table><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${[...months].map((x, i) => ({ x, i })).reverse()
+    .map(({ x, i }) => `<tr data-month="${x.month}" class="${x.month === state.month ? 'active' : ''}"><td>${monthLabel(x.month)}${x.partial ? ' <span class="muted">(part)</span>' : ''}</td>${rowCells(flows[i], spend(x)).map((c) => `<td>${c}</td>`).join('')}</tr>`)
+    .join('')}</tbody><tfoot><tr><td>Total</td>${rowCells(totalFlow, months.reduce((a, x) => a + spend(x), 0)).map((c) => `<td>${c}</td>`).join('')}</tr></tfoot></table>`;
+  $('sp-flow').querySelectorAll('tr[data-month]').forEach((tr) => (tr.onclick = () => pick({ month: tr.dataset.month })));
 
   const cats = Object.entries(m.categories).filter(([c]) => !ex.has(c)).sort((a, b) => b[1] - a[1]);
-  $('sp-cat-title').textContent = `By category: ${monthLabel(state.month)}`;
-  hBars($('sp-cats'), cats.map(([c, v]) => ({ label: c, value: v, tip: `<div class="t-title">${esc(c)}</div><div class="t-value">${esc(fmt(v))} · ${esc(pctPlain(s ? v / s : 0))}</div><div class="muted">Click to list these transactions</div>` })), {
+  $('sp-cat-title').textContent = `Spend by category: ${monthLabel(state.month)}`;
+  hBars($('sp-cats'), cats.map(([c, v]) => ({ label: c, value: v, tip: `<div class="t-title">${esc(c)}</div><div class="t-value">${esc(fmt(v))} · ${esc(pctPlain(s ? v / s : 0))}</div><div class="muted">Click to show its biggest transactions</div>` })), {
     format: fmt,
-    onClick: (it) => { state.txCategory = it.label; renderTransactions(); $('tx-table').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); },
+    onClick: (it) => { state.txCategory = it.label; renderTopTransactions(); },
   });
 
-  renderTransactions();
+  renderTopTransactions();
 
   $('sp-exclude').innerHTML = data.categories.map((c) => `<label><input type="checkbox" value="${esc(c)}" ${ex.has(c) ? 'checked' : ''}/>${esc(c)}</label>`).join('');
   $('sp-exclude').querySelectorAll('input').forEach((inp) => (inp.onchange = () => {
@@ -360,31 +385,71 @@ function renderSpending() {
   }));
 }
 
-function renderTransactions() {
+// Bank categories grouped into what the money was. Anything else credited counts as "Other" income,
+// except own-account transfers.
+const INCOME_TYPES = [
+  ['Salary', ['Salary']],
+  ['FD interest', ['FD Interest']],
+  ['Savings interest', ['Savings Interest']],
+  ['Dividends', ['Dividend']],
+  ['Tax refund', ['Tax Refund']],
+];
+const BACK_TYPES = [
+  ['FD matured', ['FD:Auto Redeem', 'Fixed Deposit NEW']],
+  ['Shares sold', ['Equity']],
+  ['MF redeemed', ['Mutual Fund']],
+];
+const INVEST_TYPES = [
+  ['Mutual funds', ['Mutual Fund']],
+  ['Shares', ['Equity']],
+  ['Fixed deposits', ['Fixed Deposit NEW']],
+  ['PRS', ['PRS']],
+];
+const TRANSFER_CATS = new Set(['Fund Transfer', 'Transfer', 'India Conversion', 'Savings']);
+const typeOf = (types, cat) => types.find(([, cats]) => cats.includes(cat))?.[0] || null;
+
+/** A month's credits and debits -> income by type, investments by type, and money back from investments. */
+function cashFlow(m) {
+  const income = {};
+  const back = {};
+  const invest = {};
+  let transfersIn = 0;
+  for (const [c, v] of Object.entries(m.creditByCategory || {})) {
+    const b = typeOf(BACK_TYPES, c);
+    if (b) back[b] = (back[b] || 0) + v;
+    else if (TRANSFER_CATS.has(c)) transfersIn += v;
+    else {
+      const k = typeOf(INCOME_TYPES, c) || 'Other';
+      income[k] = (income[k] || 0) + v;
+    }
+  }
+  for (const [c, v] of Object.entries(m.categories || {})) {
+    const k = typeOf(INVEST_TYPES, c);
+    if (k) invest[k] = (invest[k] || 0) + v;
+  }
+  const total = (o) => Object.values(o).reduce((a, v) => a + v, 0);
+  return { income, back, invest, transfersIn, incomeTotal: total(income), backTotal: total(back), investTotal: total(invest) };
+}
+
+/** The selected month's biggest transactions, money in and out (optionally one category). */
+function renderTopTransactions() {
   const data = (DATA.spending || {})[state.currency];
-  if (!data) { $('tx-table').innerHTML = ''; return; }
-  const ex = getExcluded(state.currency);
-  const fmt = (v) => (v ? money(v, state.currency) : '');
+  if (!data) { $('tx-top').innerHTML = ''; return; }
   const inMonth = data.transactions.filter((t) => t.month === state.month);
-
-  const cats = [...new Set(inMonth.map((t) => t.category))].sort();
-  if (state.txCategory && !cats.includes(state.txCategory)) state.txCategory = '';
-  $('tx-cat').innerHTML = ['<option value="">All categories</option>', ...cats.map((c) => `<option value="${esc(c)}" ${c === state.txCategory ? 'selected' : ''}>${esc(c)}${ex.has(c) ? ' (excluded)' : ''}</option>`)].join('');
-  $('tx-cat').onchange = (e) => { state.txCategory = e.target.value; renderTransactions(); };
-  $('tx-search').value = state.txSearch;
-  $('tx-search').oninput = (e) => { state.txSearch = e.target.value; renderTransactions(); };
-
-  const q = state.txSearch.trim().toLowerCase();
-  const rows = inMonth.filter((t) => (!state.txCategory || t.category === state.txCategory) && (!q || `${t.description} ${t.category} ${t.account}`.toLowerCase().includes(q)));
-  const out = rows.reduce((a, t) => a + t.debit, 0);
-  const inn = rows.reduce((a, t) => a + t.credit, 0);
-  $('tx-count').innerHTML = `<span class="muted">· ${monthLabel(state.month)} · ${rows.length} of ${inMonth.length} · out ${money(out, state.currency)} · in ${money(inn, state.currency)}</span>`;
-
-  if (!rows.length) { $('tx-table').innerHTML = '<div class="empty" style="padding:12px">No matching transactions</div>'; return; }
+  if (state.txCategory && !inMonth.some((t) => t.category === state.txCategory)) state.txCategory = '';
+  const rows = inMonth.filter((t) => !state.txCategory || t.category === state.txCategory);
   const day = (iso) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' });
-  $('tx-table').innerHTML = `<table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Account</th><th>Debit</th><th>Credit</th></tr></thead><tbody>${rows
-    .map((t) => `<tr class="${ex.has(t.category) ? 'excluded' : ''}"><td>${day(t.date)}</td><td class="desc">${esc(t.description)}</td><td>${esc(t.category)}${ex.has(t.category) ? '<span class="tag">excluded</span>' : ''}</td><td>${esc(t.account)}</td><td>${fmt(t.debit)}</td><td class="up">${fmt(t.credit)}</td></tr>`)
-    .join('')}</tbody></table>`;
+  const label = (t) => (t.credit
+    ? typeOf(BACK_TYPES, t.category) || (TRANSFER_CATS.has(t.category) ? 'Own transfer' : typeOf(INCOME_TYPES, t.category) || t.category)
+    : typeOf(INVEST_TYPES, t.category) ? `Invested: ${typeOf(INVEST_TYPES, t.category)}` : t.category);
+  const top = (key) => rows.filter((t) => t[key] > 0).sort((a, b) => b[key] - a[key]).slice(0, 5);
+  const list = (items, key, sign) => (items.length
+    ? `<table><tbody>${items.map((t) => `<tr><td>${day(t.date)}</td><td class="desc">${esc(t.description)}<div class="muted">${esc(label(t))}</div></td><td class="${sign > 0 ? 'up' : ''}">${sign > 0 ? '+' : '−'}${money(t[key], state.currency)}</td></tr>`).join('')}</tbody></table>`
+    : '<div class="empty" style="padding:12px">None</div>');
+  $('tx-top-title').innerHTML = `Biggest transactions: ${monthLabel(state.month)}${state.txCategory ? ` · ${esc(state.txCategory)} <button class="linkish" id="tx-clear">show all</button>` : ''}`;
+  $('tx-top').innerHTML = `<h4 class="block-title">Money in</h4>${list(top('credit'), 'credit', 1)}<h4 class="block-title">Money out</h4>${list(top('debit'), 'debit', -1)}`;
+  const clear = $('tx-clear');
+  if (clear) clear.onclick = () => { state.txCategory = ''; renderTopTransactions(); };
 }
 
 // ---------- hero & ticker ----------
