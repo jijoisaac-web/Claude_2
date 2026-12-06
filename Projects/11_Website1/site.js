@@ -541,7 +541,10 @@ async function updateAll(){
   }
 
   // Fetch live rate (race) + cross-check all sources in parallel
-  const [live,crossResults]=await Promise.all([fetchRate(baseCur),fetchRateCrossCheck(baseCur)]);
+  const reqCur=baseCur;
+  const [live,crossResults]=await Promise.all([fetchRate(reqCur),fetchRateCrossCheck(reqCur)]);
+  // A newer updateAll (currency changed while fetching) owns the UI; drop this stale result
+  if(reqCur!==baseCur)return;
   ld.style.display='none';
   if(live){
     midRate=live;rateIsLive=true;updateHeroRate();
@@ -563,6 +566,14 @@ async function updateAll(){
     ld.innerHTML='<span style="color:var(--red)">⚠ Could not load rates. Check your internet connection.</span>';
     ld.style.display='flex';
   }
+  refreshLocalHints();
+}
+// "≈ MYR 675/mo" hints under calculator inputs: recompute with the current currency and rate
+function refreshLocalHints(){
+  if(!(midRate>0))return;
+  ['updateInvestHints','updateExpTotal','updateRpLocal','calcEdPlan'].forEach(function(f){
+    try{ if(typeof window[f]==='function') window[f](); }catch(e){}
+  });
 }
 
 function syncAmount(v){document.getElementById('sendAmount').value=v;}
