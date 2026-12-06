@@ -1,8 +1,9 @@
 # Cloudflare Pages cache + security headers
 
-# HTML pages
+# HTML pages: always revalidate so a new deploy shows on the next page load
+# (Pages clears its own edge cache on every deploy; extensionless URLs get the same default)
 /*.html
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=0, must-revalidate
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
@@ -11,7 +12,7 @@
 
 # Root index
 /
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=0, must-revalidate
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
