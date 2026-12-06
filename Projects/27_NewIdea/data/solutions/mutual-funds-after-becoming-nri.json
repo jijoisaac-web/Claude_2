@@ -1,7 +1,7 @@
 {
   "pain_point": "mutual-funds-after-becoming-nri",
-  "author_type": "ai_draft",
-  "status": "needs_review",
+  "author_type": "editor",
+  "status": "solved",
   "short_answer": "You can keep your mutual funds after becoming an NRI, but you must update your status to NRI with each fund house and link an NRE or NRO bank account. SIPs must then be paid from an NRE or NRO account. If you move to the USA or Canada, some fund houses will not accept new investments.",
   "body_md": "## Quick answer\n\n| What | What happens |\n|---|---|\n| Existing units | You keep them; there is no need to sell |\n| Your status | Must be changed from resident to NRI (KYC update) |\n| Bank account | Replace your resident account with NRE or NRO |\n| SIPs | Continue only after the bank mandate is moved to NRE or NRO |\n| Redemptions | TDS is deducted (20% short-term, 12.5% long-term on equity funds) |\n\n## If you moved to the USA or Canada\n\nMany fund houses limit investments from US and Canadian residents because of US and Canadian reporting rules. Check the [list of fund houses that accept them](https://www.mfuindia.com/for-investors/usa-canada-residents). US residents should also check the US PFIC tax rules before investing.\n\n## NRE or NRO?\n\n- **NRE:** money from abroad; redemption proceeds can be sent abroad freely.\n- **NRO:** Indian income; repatriation is capped at USD 1 million a year.\n\n## Common mistakes\n\n- Leaving the status as resident, which can block redemptions later.\n- SIPs bouncing because the old resident account was closed.\n- US residents adding to Indian funds without US tax advice.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a qualified adviser._",
   "steps": [
@@ -16,19 +16,23 @@
       "title": "Master Circular on Know Your Client (KYC) norms for the securities market",
       "publisher": "SEBI",
       "url": "https://www.sebi.gov.in/legal/master-circulars/oct-2023/master-circular-on-know-your-client-kyc-norms-for-the-securities-market_77945.html",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "Master Direction: Foreign Investment in India",
       "publisher": "Reserve Bank of India",
       "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11200",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "Which fund houses accept investors resident in the USA and Canada",
       "publisher": "MF Utilities (shared platform run by the fund houses)",
       "url": "https://www.mfuindia.com/for-investors/usa-canada-residents",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     }
-  ]
+  ],
+  "last_verified_at": "2026-12-07"
 }

@@ -1,7 +1,7 @@
 {
   "pain_point": "nri-income-tax",
-  "author_type": "ai_draft",
-  "status": "needs_review",
+  "author_type": "editor",
+  "status": "solved",
   "short_answer": "As an NRI you pay Indian tax only on income earned in India, such as rent, NRO interest, dividends and capital gains. Your salary abroad is not taxed in India. You must file a return if your Indian income is above ₹4 lakh, and it is worth filing to get back extra TDS.",
   "body_md": "## What is taxed in India\n\n| Income | Taxed in India? |\n|---|---|\n| Salary for work done abroad | No |\n| NRE and FCNR interest | No |\n| NRO interest | Yes |\n| Rent from Indian property | Yes |\n| Capital gains on Indian shares, funds or property | Yes |\n| Dividends from Indian companies or funds | Yes |\n\n## Rates (new tax regime, tax year 2026-27)\n\n| Income | Rate |\n|---|---|\n| Up to ₹4 lakh | Nil |\n| ₹4 to 8 lakh | 5% |\n| ₹8 to 12 lakh | 10% |\n| ₹12 to 16 lakh | 15% |\n| ₹16 to 20 lakh | 20% |\n| ₹20 to 24 lakh | 25% |\n| Above ₹24 lakh | 30% |\n\nCapital gains have their own rates. The rebate that makes income up to ₹12 lakh tax-free applies to residents only, not NRIs.\n\n## When to file a return\n\n- Your Indian income is above ₹4 lakh.\n- You want back TDS that was more than your real tax.\n- You have capital gains or losses to report or carry forward.\n\nThe usual deadline is 31 July after the tax year ends.\n\n## Am I an NRI?\n\nCheck with our [tax residency calculator](https://nrifinancehub.com/nri-tax-residency-calculator).\n\n## Common mistakes\n\n- Thinking no return is needed because TDS was deducted.\n- Expecting the ₹12 lakh rebate as an NRI.\n- Forgetting to report capital gains from mutual funds.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a qualified adviser._",
   "steps": [
@@ -16,13 +16,16 @@
       "title": "Income-tax Act, 2025 (in force from 1 April 2026): residential status, tax rates and filing of returns",
       "publisher": "Government of India (Gazette)",
       "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "Finance Act, 2026: rates for tax year 2026-27",
       "publisher": "Government of India (Gazette)",
       "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     }
-  ]
+  ],
+  "last_verified_at": "2026-12-07"
 }

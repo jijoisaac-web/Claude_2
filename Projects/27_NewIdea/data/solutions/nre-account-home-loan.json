@@ -1,7 +1,7 @@
 {
   "pain_point": "nre-account-home-loan",
-  "author_type": "ai_draft",
-  "status": "needs_review",
+  "author_type": "editor",
+  "status": "solved",
   "short_answer": "Yes. You can repay an Indian home loan from your NRE, NRO or FCNR account, or by sending money from abroad. Paying from NRE or from abroad is best if you may sell later, because that amount can be sent back abroad more easily.",
   "body_md": "## Quick answer\n\n| Repay from | Allowed? | Why it matters later |\n|---|---|---|\n| NRE account | Yes | Counts as foreign money: easier to repatriate when you sell |\n| FCNR deposit | Yes | Same as NRE |\n| Money sent from abroad | Yes | Same as NRE |\n| NRO account | Yes | Sale money linked to it goes through the USD 1 million a year NRO route |\n| A close relative in India | Yes | Fine for repayment; keep records |\n\n## Why paying from NRE helps\n\nWhen you sell a home in India, the part you paid in foreign money (through NRE, FCNR or remittances, including loan EMIs paid that way) can be sent abroad, for up to two residential properties. Keep the bank statements showing EMIs paid from NRE.\n\n## Tax benefits\n\nYou only benefit from home loan deductions if you have taxable income in India, such as rent. With rent, the loan interest can be set against it. Without Indian income, there is nothing to deduct it from.\n\n## Common mistakes\n\n- Paying EMIs from NRO by default, then finding repatriation harder when you sell.\n- Not keeping records of where each EMI came from.\n- Assuming you can claim tax deductions in India with no Indian income.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a qualified adviser._",
   "steps": [
@@ -16,19 +16,23 @@
       "title": "Master Direction: Borrowing and Lending in Indian Rupees with NRIs/PIOs",
       "publisher": "Reserve Bank of India",
       "url": "https://www.rbi.org.in/Scripts/BS_ViewMasCirculardetails.aspx?id=10191",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "Master Circular: Housing Finance",
       "publisher": "Reserve Bank of India",
       "url": "https://www.rbi.org.in/Scripts/BS_ViewMasCirculardetails.aspx?id=12824",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "Master Direction: Remittance of Assets (USD 1 million a year)",
       "publisher": "Reserve Bank of India",
       "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10197",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     }
-  ]
+  ],
+  "last_verified_at": "2026-12-07"
 }

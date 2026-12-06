@@ -1,7 +1,7 @@
 {
   "pain_point": "tds-property-sale",
-  "author_type": "ai_draft",
-  "status": "needs_review",
+  "author_type": "editor",
+  "status": "solved",
   "short_answer": "When an NRI sells property in India, the buyer must deduct tax before paying. For property held more than 24 months it is 12.5% plus surcharge and cess (about 13% to 15%), usually on the whole sale price. You can cut it to the actual tax on your gain by getting a lower-deduction certificate from the Income Tax Department before the sale.",
   "body_md": "## Quick answer (tax year 2026-27)\n\n| Held for | Tax on the gain | TDS rate the buyer deducts |\n|---|---|---|\n| More than 24 months (long-term) | 12.5%, no indexation | 12.5% + surcharge + 4% cess: about **13%** (sale up to ₹50 lakh), **14.3%** (₹50 lakh to ₹1 crore), **14.95%** (above ₹1 crore) |\n| 24 months or less (short-term) | Your slab rate | 30% + surcharge + 4% cess: about **31.2%** or more |\n\nThe buyer deducts TDS, deposits it with the government and gives you a TDS certificate. Most buyers deduct on the **whole sale price**, not just your gain, because they are liable if they deduct too little.\n\n## Example\n\nYou sell a flat for ₹1 crore that you bought for ₹60 lakh eight years ago.\n- Without a certificate, the buyer deducts 14.3% of ₹1 crore: **₹14.3 lakh**.\n- Your actual tax: 12.5% of the ₹40 lakh gain, plus cess: about **₹5.2 lakh**.\n- The extra ₹9.1 lakh comes back only after you file an Indian tax return.\n\nWith a lower-deduction certificate, the buyer deducts about ₹5.2 lakh at the time of sale.\n\n## How to reduce the TDS\n\n- **Lower-deduction certificate:** apply online to the Income Tax Department (TRACES) before the sale, with the sale agreement and purchase cost. The certificate tells the buyer the lower amount to deduct. Apply early: it can take several weeks.\n- **Reinvest and pay no tax on the gain:**\n  - Buy or build another residential house in India (within 1 year before or 2 years after the sale, or build within 3 years). The exemption is capped at ₹10 crore.\n  - Or put up to ₹50 lakh of the gain into specified capital gains bonds within 6 months (5-year lock-in).\n- **Claim back extra TDS** by filing an Indian tax return after the year ends.\n\n## What is different for NRIs\n\n- **No indexation choice.** Residents can choose 20% with indexation for property bought before 23 July 2024; NRIs pay 12.5% without indexation.\n- **The buyer must deduct TDS** even on small sales; the 1% rule for residents does not apply.\n- **Buyer's paperwork is simpler from 1 October 2026:** an individual buyer can deposit the TDS using their PAN instead of getting a TAN.\n\n## Taking the money abroad\n\nThe sale money goes into your NRO account. You can send up to USD 1 million per financial year abroad from it, with a chartered accountant's certificate and your declaration to the bank.\n\n## Common mistakes\n\n- Selling without a lower-deduction certificate and waiting a year or more for a refund.\n- Selling a property within 24 months of buying and paying slab-rate tax.\n- Not filing a tax return, so the excess TDS is never refunded.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a tax adviser._",
   "steps": [
@@ -17,19 +17,23 @@
       "title": "Income-tax Act, 2025: capital gains on property and tax deducted at source on payments to non-residents",
       "publisher": "Government of India (Gazette)",
       "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "Finance Act, 2026: rates for tax year 2026-27 and PAN-based TDS for property bought from non-residents",
       "publisher": "Government of India (Gazette)",
       "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "Master Direction: Remittance of Assets (USD 1 million a year from NRO balances)",
       "publisher": "Reserve Bank of India",
       "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10197",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     }
-  ]
+  ],
+  "last_verified_at": "2026-12-07"
 }

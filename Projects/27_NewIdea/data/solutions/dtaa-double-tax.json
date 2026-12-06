@@ -1,7 +1,7 @@
 {
   "pain_point": "dtaa-double-tax",
-  "author_type": "ai_draft",
-  "status": "needs_review",
+  "author_type": "editor",
+  "status": "solved",
   "short_answer": "You usually avoid double tax through the tax treaty (DTAA) between India and your country: either India taxes at a lower treaty rate, or your country of residence gives you a credit for the Indian tax. You need a tax residency certificate to claim treaty rates in India.",
   "body_md": "## How it works\n\n| Income | Who taxes it first | How double tax is avoided |\n|---|---|---|\n| Interest on NRO deposits | India (TDS) | Treaty may cap India's rate; your country gives a credit |\n| Dividends from Indian shares or funds | India (TDS 20%) | Treaty rate if lower; credit where you live |\n| Capital gains in India | India | Credit where you live, if your country taxes the gain |\n| Rent from Indian property | India | Credit where you live |\n| Salary earned abroad | Your country | Not taxed in India if you are an NRI |\n\n## Claiming the treaty rate in India\n\nGive the bank, broker or fund house:\n- a **tax residency certificate** from your country's tax authority, and\n- the **self-declaration** they ask for, and your PAN.\n\n## In Gulf countries\n\nThe UAE, Saudi Arabia, Qatar and most Gulf countries have no personal income tax, so Indian tax is usually the only tax. The treaty still helps for lower TDS on interest and dividends.\n\nEstimate your position with our [DTAA tax calculator](https://nrifinancehub.com/dtaa-tax-calculator).\n\n## Common mistakes\n\n- Not claiming the foreign tax credit in your country's return.\n- Paying full Indian TDS when the treaty rate is lower.\n- Missing your country's deadline for claiming credit.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a qualified adviser._",
   "steps": [
@@ -16,13 +16,16 @@
       "title": "Income-tax Act, 2025 (in force from 1 April 2026): relief under tax treaties and TDS on non-residents",
       "publisher": "Government of India (Gazette)",
       "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "Finance Act, 2026: rates for tax year 2026-27",
       "publisher": "Government of India (Gazette)",
       "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     }
-  ]
+  ],
+  "last_verified_at": "2026-12-07"
 }

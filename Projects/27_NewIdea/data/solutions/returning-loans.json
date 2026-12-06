@@ -1,7 +1,7 @@
 {
   "pain_point": "returning-loans",
-  "author_type": "ai_draft",
-  "status": "needs_review",
+  "author_type": "editor",
+  "status": "solved",
   "short_answer": "Yes. Once you are back you borrow as a resident, but banks want Indian income and an Indian credit history. The easiest loans are a loan against property you already own, a car loan once you have an Indian job, and keeping any NRI home loan you already have. Prepare before you move.",
   "body_md": "## Quick answer\n\n- **You borrow as a resident** once you return, on the same terms as other residents.\n- **The hurdle is proof:** banks want Indian salary slips or business income and an Indian credit score (CIBIL). Your foreign credit history does not carry over.\n- **What is easiest:**\n  - **Loan against property** you already own in India: the property is the security, so banks worry less about your short Indian income history.\n  - **Car loan** once you have an Indian job offer or salary.\n  - **Your existing NRI home loan** continues; tell the bank your status has changed.\n\n## Loans when you return\n\n| Loan | What banks usually ask for | Tip |\n|---|---|---|\n| Loan against property | Clear property papers, income proof, valuation | Banks usually lend only part of the property's value |\n| Home loan | Indian job or business income, credit score | Some lenders accept an Indian job offer with a few months' salary |\n| Car loan | Salary slips or job offer, bank statements | Often the quickest to approve |\n| Personal loan | Several months of Indian salary and a credit score | Hardest in the first months back |\n| Education loan for children | Admission letter, your income as co-borrower | Available as for any resident |\n\n## Before you move back\n\n- **Keep an Indian credit history alive.** An Indian credit card used lightly while you are abroad (many banks offer one against a fixed deposit) gives you a score when you return.\n- **Take big loans while it is easier.** A home loan can be taken as an NRI on your foreign income before you return; it continues after you come back.\n- **Collect papers:** passport with return stamps, Indian job offer or appointment letter, PAN, Aadhaar, Indian address proof, and foreign salary slips and tax returns.\n\n## After you return\n\n- Tell every bank where you have an NRI loan or account that you are now a resident; NRI loans continue, and accounts are redesignated.\n- Make the first loan repayments on time; this builds your score quickly.\n- Apply to one or two lenders at a time; many applications at once lower your score.\n\n## Common mistakes\n\n- Closing every Indian card and account while abroad, leaving no credit history.\n- Applying for a personal loan in the first weeks back, before you have Indian salary slips.\n- Not informing the bank of your new status, which can cause problems with the loan account.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a tax adviser._",
   "steps": [
@@ -17,19 +17,23 @@
       "title": "Master Direction: Borrowing and Lending in Indian Rupees with NRIs/PIOs (change of status of the borrower)",
       "publisher": "Reserve Bank of India",
       "url": "https://www.rbi.org.in/Scripts/BS_ViewMasCirculardetails.aspx?id=10191",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "Master Direction: Deposits and Accounts under FEMA",
       "publisher": "Reserve Bank of India",
       "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10198",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "Master Circular: Housing Finance (loan-to-value limits)",
       "publisher": "Reserve Bank of India",
       "url": "https://www.rbi.org.in/Scripts/BS_ViewMasCirculardetails.aspx?id=12824",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     }
-  ]
+  ],
+  "last_verified_at": "2026-12-07"
 }

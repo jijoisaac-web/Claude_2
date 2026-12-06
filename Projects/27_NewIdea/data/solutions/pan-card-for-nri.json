@@ -1,7 +1,7 @@
 {
   "pain_point": "pan-card-for-nri",
-  "author_type": "ai_draft",
-  "status": "needs_review",
+  "author_type": "editor",
+  "status": "solved",
   "short_answer": "A PAN is not compulsory for every NRI, but you need one if you have taxable income in India, invest in shares or mutual funds, buy or sell property, or want to avoid higher TDS. Apply online through Protean or UTIITSL; Indian citizens use Form 93 and foreign citizens (including OCI holders) use Form 95. Keep your existing PAN; never apply for a second one.",
   "body_md": "## Do you need a PAN?\n\n| Your situation | PAN needed? |\n|---|---|\n| You invest in Indian shares or mutual funds | Yes |\n| You buy or sell property in India | Yes |\n| You earn rent, interest, dividends or other income in India | Yes, and without it TDS is higher |\n| You need to file an Indian tax return | Yes |\n| You only hold an NRE account with no Indian income | Banks usually still ask for it |\n\n## How to apply from abroad\n\n| | Indian citizen living abroad | Foreign citizen (including OCI) |\n|---|---|---|\n| Form (from 1 April 2026) | Form 93 (replaced Form 49A) | Form 95 (replaced Form 49AA) |\n| Proof of identity | Indian passport | Foreign passport, or OCI card |\n| Proof of address | Overseas address proof, such as a foreign bank statement, residence ID or utility bill, or an Indian address | Overseas address proof |\n| Where | Protean or UTIITSL websites | Protean or UTIITSL websites |\n\nThe card can be posted to an address abroad for a higher fee; an e-PAN arrives by email sooner.\n\n## Already have a PAN from before you moved?\n\n- **Keep it.** Your PAN never changes. Holding two PANs is an offence with a penalty.\n- **Update your details** (address, name) through the PAN change request on the same websites.\n- **Tell the tax department you are an NRI.** NRIs do not have to link Aadhaar with PAN, but if the tax records still show you as a resident and your PAN is not linked, it can become inoperative. File your return as a non-resident, or ask your assessing officer to update your status.\n\n## Common mistakes\n\n- Applying for a new PAN instead of updating the old one.\n- Leaving an unlinked PAN with resident status, then finding it inoperative when selling shares or property.\n- Using the wrong form: Form 93 is for Indian citizens, Form 95 for foreign citizens.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a tax adviser._",
   "steps": [
@@ -17,19 +17,23 @@
       "title": "PAN application forms (Forms 93 and 95, from 1 April 2026)",
       "publisher": "Protean (authorised by the Income Tax Department)",
       "url": "https://tinpan.proteantech.in/downloads/pan/downloads-pan.html",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "Apply for PAN, change or correction, reprint",
       "publisher": "Protean (authorised by the Income Tax Department)",
       "url": "https://tinpan.proteantech.in/services/pan/pan-index.html",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "Income-tax Act, 2025: PAN requirements and higher TDS without PAN",
       "publisher": "Government of India (Gazette)",
       "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     }
-  ]
+  ],
+  "last_verified_at": "2026-12-07"
 }

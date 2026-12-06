@@ -1,7 +1,7 @@
 {
   "pain_point": "convert-resident-account-to-nro",
-  "author_type": "ai_draft",
-  "status": "needs_review",
+  "author_type": "editor",
+  "status": "solved",
   "short_answer": "Once you become an NRI, you must tell your bank and have your resident savings account changed (redesignated) to an NRO account. You cannot keep using it as a resident account. Then open an NRE account for money you send from abroad.",
   "body_md": "## Quick answer\n\nThe rules on Indian accounts held by people living abroad say that resident accounts must be redesignated as NRO when you move abroad for work or to settle. The account number often stays the same.\n\n## What else to update\n\n| What you hold | What to do |\n|---|---|\n| Savings account | Redesignate as NRO |\n| Fixed deposits | Redesignate as NRO deposits |\n| Demat and trading account | Convert to an NRI (NRO) demat account |\n| Mutual funds | Update your status to NRI with each fund house |\n| PPF | Can continue until maturity, without extension |\n| Insurance, PAN and KYC | Update your status and overseas address |\n\n## How to do it\n\nMost banks let you request redesignation online or by email with your passport, visa or residence permit, overseas address proof and PAN. Some ask you to visit a branch or send signed forms.\n\n## Common mistakes\n\n- Leaving the resident account as it is. It is against the rules and can freeze your account.\n- Sending foreign salary into the NRO account instead of a new NRE account. Read [NRE vs NRO](https://nrifinancehub.com/nre-nro).\n- Forgetting demat and mutual fund records.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a qualified adviser._",
   "steps": [
@@ -16,13 +16,16 @@
       "title": "Master Direction: Deposits and Accounts under FEMA",
       "publisher": "Reserve Bank of India",
       "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10198",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "Master Circular on Know Your Client (KYC) norms for the securities market",
       "publisher": "SEBI",
       "url": "https://www.sebi.gov.in/legal/master-circulars/oct-2023/master-circular-on-know-your-client-kyc-norms-for-the-securities-market_77945.html",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     }
-  ]
+  ],
+  "last_verified_at": "2026-12-07"
 }
