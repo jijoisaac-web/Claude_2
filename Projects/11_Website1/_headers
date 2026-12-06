@@ -53,3 +53,11 @@
 
 /robots.txt
   Cache-Control: public, max-age=86400
+
+# Duplicate Cloudflare Pages addresses: keep them out of search results.
+# The real site is https://nrifinancehub.com (Google applies the most restrictive robots value).
+https://nri-finance-hub.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.nri-finance-hub.pages.dev/*
+  X-Robots-Tag: noindex
