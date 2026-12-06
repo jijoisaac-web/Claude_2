@@ -763,7 +763,7 @@ function computePlan(){
   document.getElementById('plan-result').style.display='block';
 }
 
-var SEND_GUIDE={MYR:['malaysia','Malaysia'],USD:['usa','USA'],GBP:['uk','UK'],CAD:['canada','Canada'],AUD:['australia','Australia'],SGD:['singapore','Singapore']};
+var SEND_GUIDE={AED:['uae','UAE'],MYR:['malaysia','Malaysia'],USD:['usa','USA'],GBP:['uk','UK'],CAD:['canada','Canada'],AUD:['australia','Australia'],SGD:['singapore','Singapore']};
 function renderRates(){
   if(!midRate)return;
   var amt=parseFloat(document.getElementById('sendAmount').value)||1000;
