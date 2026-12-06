@@ -2968,3 +2968,67 @@ body.tool-view .main > .tool-section:not(.active) + .aff-banner + .aff-disclaime
   .hero-stat-item{flex:0 0 50%;padding:0 6px;box-sizing:border-box;}
   .hero-stat-sep{display:none;}
 }
+
+/* ── RETURN PLANNER v2: everything visible, live result panel ── */
+.tab-section-bg--return .fl-tab-bg-inner{max-width:1200px;}
+/* clip (not hidden) keeps the full-width background trimmed without breaking the sticky result panel */
+.tab-section-bg--return{overflow:clip;}
+.rp2-headline{font-size:clamp(24px,3vw,38px);margin-bottom:8px;}
+.rp2-tagline{max-width:720px;margin-bottom:14px;color:rgba(255,255,255,0.75);}
+.rp2-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+.rp2-chip{font-size:12px;font-weight:600;color:#e2e8f0;background:rgba(8,14,32,0.72);border:1px solid rgba(255,255,255,0.14);border-radius:100px;padding:5px 12px;}
+.rp2-layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start;}
+.rp2-inputs{display:flex;flex-direction:column;gap:14px;min-width:0;}
+.rp2-card{padding:18px 20px!important;margin:0!important;}
+.rp2-card-hd{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;}
+.rp2-card-hd .rp-step-hint{white-space:normal;font-size:12px;}
+.rp2-total{margin-left:auto;text-align:right;flex-shrink:0;}
+.rp2-total-val{font-size:22px;font-weight:900;color:var(--amber);line-height:1.1;}
+.rp2-total-sub{font-size:12px;color:var(--teal);font-weight:600;margin-top:2px;}
+.rp2-city-row{margin-bottom:0;}
+.rp2-city-row .city-btn{flex:1 1 150px;text-align:left;line-height:1.25;}
+.rp2-city-row .city-btn small{display:block;font-size:11px;font-weight:500;opacity:.75;margin-top:2px;}
+.rp2-exp-grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin-bottom:0;}
+.rp2-fg{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-bottom:0;}
+.rp2-fg .f input{padding:10px 14px;}
+.rp2-f-note{font-size:12px;color:var(--teal);margin-top:4px;}
+.rp2-f-note:empty{display:none;}
+.rp2-f-help{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4;}
+.rp2-summary{position:sticky;top:80px;padding:18px!important;margin:0!important;text-align:left;}
+.rp2-sum-hd{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:800;color:var(--text);margin-bottom:10px;}
+#rp-sum-cur{font-size:11px;font-weight:600;color:var(--muted);}
+.rp2-badge{display:inline-block;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:700;margin-bottom:8px;}
+.rp2-badge.ok{background:rgba(74,222,128,0.12);color:var(--green);}
+.rp2-badge.bad{background:rgba(239,68,68,0.12);color:var(--red);}
+.rp2-sum-row{padding:10px 0;border-top:1px solid var(--border);}
+.rp2-sum-lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;}
+.rp2-sum-val{font-size:24px;font-weight:900;color:var(--text);line-height:1.2;margin-top:2px;font-variant-numeric:tabular-nums;}
+.rp2-sum-val small{font-size:13px;font-weight:500;}
+.rp2-sum-sub{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4;}
+.rp2-sum-more{width:100%;justify-content:center;margin-top:8px;font-size:12px!important;}
+.tab-section-bg--return .rp-result-card,.tab-section-bg--return .checklist-card{margin-top:16px;}
+.rp2-mini{display:none;}
+@media(max-width:900px){
+  .rp2-layout{grid-template-columns:1fr;}
+  .rp2-summary{position:static;}
+  .rp2-mini.show{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:240;align-items:center;gap:6px;padding:9px 12px;border-radius:12px;border:1px solid rgba(20,184,166,0.45);background:rgba(8,14,32,0.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--text);font-family:inherit;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.4);}
+  .rp2-mini span{flex:1;display:flex;flex-direction:column;align-items:flex-start;min-width:0;}
+  .rp2-mini b{font-size:14px;font-weight:800;white-space:nowrap;}
+  .rp2-mini small{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+  .rp2-mini .rp2-mini-go{flex:0 0 auto;color:var(--teal);font-size:16px;}
+}
+@media(max-width:768px){
+  .rp2-mini.show{bottom:calc(66px + env(safe-area-inset-bottom,0px));}
+  .rp2-card{padding:14px!important;}
+  .rp2-card-hd{flex-wrap:wrap;}
+  .rp2-total{margin-left:40px;text-align:left;}
+  .rp2-exp-grid{grid-template-columns:1fr 1fr;}
+  .rp2-exp-grid .expense-item{flex-wrap:wrap;gap:4px 8px;padding:8px 10px;}
+  .rp2-exp-grid .expense-item .ei-label{flex:1 1 60%;font-size:12px;}
+  .rp2-exp-grid .expense-item input{width:100%;}
+  .rp2-fg{grid-template-columns:1fr 1fr;gap:10px;}
+  .rp2-fg .f label{font-size:10px;letter-spacing:.3px;}
+}
+[data-theme="light"] .rp2-mini.show{background:rgba(255,255,255,0.97);}
+/* Homepage pathway bar is noise inside a tool */
+body.tool-view #jumpNav{display:none!important;}

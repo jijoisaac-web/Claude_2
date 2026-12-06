@@ -571,7 +571,7 @@ async function updateAll(){
 // "≈ MYR 675/mo" hints under calculator inputs: recompute with the current currency and rate
 function refreshLocalHints(){
   if(!(midRate>0))return;
-  ['updateInvestHints','updateExpTotal','updateRpLocal','calcEdPlan'].forEach(function(f){
+  ['updateInvestHints','updateExpTotal','updateRpLocal','calcEdPlan','calcReturn'].forEach(function(f){
     try{ if(typeof window[f]==='function') window[f](); }catch(e){}
   });
 }
@@ -1155,6 +1155,7 @@ function setCity(tier,btn){
   const p=CITY_PRESETS[tier];
   ['food','rent','transport','util','lifeins','healthins','medical','edu','ent','travel','clothing','misc'].forEach(k=>document.getElementById('exp-'+k).value=p[k]);
   updateExpTotal();
+  if(document.getElementById('rp-summary')){try{calcReturn();}catch(e){}}
   // Update Step 1 hint with chosen city
   var hint=document.getElementById('rp-step1-hint');
   if(hint) hint.textContent=btn.textContent.trim();
@@ -1266,21 +1267,24 @@ document.addEventListener('input',e=>{if(e.target.id&&e.target.id.startsWith('ex
 function calcReturn(){
   const ids=['food','rent','transport','util','lifeins','healthins','medical','edu','ent','travel','clothing','misc'];
   const baseMonthly=ids.reduce((s,id)=>s+(parseFloat(document.getElementById('exp-'+id).value)||0),0);
-  const inflation=parseFloat(document.getElementById('rp-inflation').value)/100;
-  const roi=parseFloat(document.getElementById('rp-roi').value)/100;
-  const indiaIncome=parseFloat(document.getElementById('rp-income').value)||0;
-  const years=parseInt(document.getElementById('rp-years').value);
-  const savingsNow=parseFloat(document.getElementById('rp-savings').value)*100000;
-  const monthlySavings=parseFloat(document.getElementById('rp-monthly').value)*100000;
+  const num=(id)=>{const v=parseFloat(document.getElementById(id).value);return isFinite(v)?v:0;};
+  const inflation=num('rp-inflation')/100;
+  const roi=num('rp-roi')/100;
+  const indiaIncome=Math.max(0,num('rp-income'));
+  const years=Math.max(0,Math.min(50,Math.round(num('rp-years'))));
+  const savingsNow=Math.max(0,num('rp-savings'))*100000;
+  const monthlySavings=Math.max(0,num('rp-monthly'))*100000;
   document.getElementById('exp-total-display').textContent='₹'+Math.round(baseMonthly).toLocaleString('en-IN');
   const mr=roi/12,n=years*12;
   const fvSavings=savingsNow*Math.pow(1+mr,n);
-  const fvContrib=monthlySavings*(Math.pow(1+mr,n)-1)/mr;
+  const fvContrib=mr!==0?monthlySavings*(Math.pow(1+mr,n)-1)/mr:monthlySavings*n;
   const projCorpus=fvSavings+fvContrib;
   const returnMonthly=baseMonthly*Math.pow(1+inflation,years);
   const shortfall=Math.max(0,returnMonthly-indiaIncome);
   const netRate=roi-inflation;
   const corpusNeeded=netRate>0?shortfall*12/netRate:shortfall*12*30;
+  // Corpus that lasts exactly 40 years under the same rules as the year-by-year table
+  let need40=0;{let e=returnMonthly;for(let y=1;y<=40;y++){need40+=Math.max(0,e*12-indiaIncome*12)/Math.pow(1+roi,y);e*=(1+inflation);}}
   // Drawdown simulation — starts at return date with projCorpus
   returnProjData=[];
   let corpus=projCorpus,expM=returnMonthly,tbody='',surviveYears=0,depleted=false;
@@ -1333,17 +1337,18 @@ function calcReturn(){
   document.getElementById('rp-result-grid').innerHTML=`
     <div class="ri"><div class="ri-lbl">Monthly Expenses Today</div><div class="rp-dual"><div class="ri-val" style="font-size:20px">₹${Math.round(baseMonthly).toLocaleString('en-IN')}</div>${lcSub(baseMonthly)}</div><div class="ri-sub">before inflation</div></div>
     <div class="ri"><div class="ri-lbl">Monthly at Return</div><div class="rp-dual"><div class="ri-val">₹${Math.round(returnMonthly).toLocaleString('en-IN')}</div>${lcSub(returnMonthly)}</div><div class="ri-sub">after ${years}yr × ${(inflation*100).toFixed(0)}% inflation</div></div>
-    <div class="ri"><div class="ri-lbl">Projected Corpus</div><div class="rp-dual"><div class="ri-val" style="color:${projCorpus>=corpusNeeded?'var(--green)':'var(--red)'}">₹${(projCorpus/100000).toFixed(1)}L</div>${lcLSub(projCorpus)}</div><div class="ri-sub">at return date</div></div>
-    <div class="ri"><div class="ri-lbl">Corpus Required</div><div class="rp-dual"><div class="ri-val" style="font-size:20px">₹${(corpusNeeded/100000).toFixed(1)}L</div>${lcLSub(corpusNeeded)}</div><div class="ri-sub">for inflation-adjusted income</div></div>
+    <div class="ri"><div class="ri-lbl">Savings at Return</div><div class="rp-dual"><div class="ri-val" style="color:${projCorpus>=need40?'var(--green)':'var(--red)'}">₹${(projCorpus/100000).toFixed(1)}L</div>${lcLSub(projCorpus)}</div><div class="ri-sub">at return date</div></div>
+    <div class="ri"><div class="ri-lbl">Needed for 40 Years</div><div class="rp-dual"><div class="ri-val" style="font-size:20px">₹${(need40/100000).toFixed(1)}L</div>${lcLSub(need40)}</div><div class="ri-sub">runs down to ₹0 in year 40</div></div>
+    <div class="ri"><div class="ri-lbl">Needed to Never Run Out</div><div class="rp-dual"><div class="ri-val" style="font-size:20px">₹${(corpusNeeded/100000).toFixed(1)}L</div>${lcLSub(corpusNeeded)}</div><div class="ri-sub">lives on returns above inflation</div></div>
     <div class="ri" style="border-color:${survivalColor};background:${depleted&&surviveYears<15?'rgba(239,68,68,0.06)':'rgba(74,222,128,0.05)'}"><div class="ri-lbl">&#9200; Corpus Survives</div><div class="ri-val" style="color:${survivalColor}">${survivalLabel}</div><div class="ri-sub">${survivalSub}</div></div>
     <div class="ri" style="border-color:var(--teal);background:rgba(20,184,166,0.05);grid-column:1/-1"><div class="ri-lbl">&#128181; Max Monthly Take-Home from Corpus</div><div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end;margin-top:6px"><div><div style="font-size:11px;color:var(--muted);margin-bottom:3px">40-year drawdown (corpus → ₹0)</div><div class="ri-val" style="color:var(--teal);font-size:22px">₹${beMonthly.toLocaleString('en-IN')}<span style="font-size:13px;font-weight:500">/mo</span></div>${beLcSub}</div><div style="width:1px;background:var(--border);align-self:stretch"></div><div><div style="font-size:11px;color:var(--muted);margin-bottom:3px">Sustainable forever (corpus stays intact)</div><div class="ri-val" style="color:var(--green);font-size:22px">₹${beSustainMonthly.toLocaleString('en-IN')}<span style="font-size:13px;font-weight:500">/mo</span></div>${midRate>0?`<div class="ri-local">≈ ${baseCur} ${Math.round(beSustainMonthly/midRate).toLocaleString('en-IN')}/mo</div>`:''}</div></div><div style="font-size:11px;color:var(--muted);margin-top:8px">&#128161; Starting monthly — grows with ${(inflation*100).toFixed(0)}% inflation each year · add India income of ₹${indiaIncome.toLocaleString('en-IN')}/mo on top</div></div>`;
-  const onTrack=projCorpus>=corpusNeeded*0.9;
-  const gapInr=(corpusNeeded-projCorpus);
+  const onTrack=projCorpus>=need40;
+  const gapInr=(need40-projCorpus);
   const gapLocal=midRate>0?` (${baseCur} ${(gapInr/midRate/100000).toFixed(1)}L)`:'';
   const projLocal=midRate>0?` · ${baseCur} ${(projCorpus/midRate/100000).toFixed(1)}L`:'';
   document.getElementById('rp-verdict').innerHTML=onTrack
-    ?`<div class="box-green">✅ <strong>You're on track!</strong> Projected corpus of ₹${(projCorpus/100000).toFixed(1)}L${projLocal} covers your inflation-adjusted lifestyle. Ensure you are invested in equity mutual funds + NPS + NRE FDs for the optimal return mix.</div>`
-    :`<div class="box-red">⚠️ <strong>Gap of ~₹${(gapInr/100000).toFixed(1)}L${gapLocal}.</strong> Options: stay longer abroad · increase monthly savings · reduce expenses by switching to Tier 2 city · consult a SEBI-RIA for a personalised plan.</div>`;
+    ?`<div class="box-green">✅ <strong>You're on track!</strong> Projected corpus of ₹${(projCorpus/100000).toFixed(1)}L${projLocal} covers 40 years of your inflation-adjusted expenses. Ensure you are invested in equity mutual funds + NPS + NRE FDs for the optimal return mix.</div>`
+    :`<div class="box-red">⚠️ <strong>Short by ~₹${(gapInr/100000).toFixed(1)}L${gapLocal} for 40 years.</strong> Options: stay longer abroad · increase monthly savings · reduce expenses by switching to Tier 2 city · consult a SEBI-RIA for a personalised plan.</div>`;
   // Update currency badge in results header
   var badge=document.getElementById('rp-result-cur-badge');
   if(badge&&baseCur) badge.textContent='₹ INR + '+baseCur;
@@ -1353,13 +1358,57 @@ function calcReturn(){
   if(rb) rb.style.display='block';
   if(rt) rt.innerHTML='&#9660; Collapse';
   var res=document.getElementById('rp-result');
-  res.style.display='block';
-  setTimeout(function(){res.scrollIntoView({behavior:'smooth',block:'start'});},80);
+  if(res) res.style.display='block';
+  rpFillSummary({projCorpus,need40,corpusNeeded,onTrack,depleted,surviveYears,beMonthly,years,indiaIncome,returnMonthly});
 }
+function rpFillSummary(r){
+  var set=function(id,html){var el=document.getElementById(id);if(el)el.innerHTML=html;};
+  var L=function(v){return '₹'+(v/100000).toLocaleString('en-IN',{maximumFractionDigits:1})+'L';};
+  var locL=function(v){return midRate>0?'≈ '+baseCur+' '+(v/midRate/100000).toFixed(1)+'L':'';};
+  var locM=function(v){return midRate>0?'≈ '+baseCur+' '+Math.round(v/midRate).toLocaleString('en-IN')+'/mo':'';};
+  set('rp-sum-cur',midRate>0?'₹ + '+baseCur:'');
+  set('rp-sum-have',L(r.projCorpus));
+  set('rp-sum-have-sub',(locL(r.projCorpus)?locL(r.projCorpus)+' · ':'')+'in '+r.years+' year'+(r.years===1?'':'s'));
+  set('rp-sum-need',L(r.need40));
+  set('rp-sum-need-sub',(locL(r.need40)?locL(r.need40)+' · ':'')+'never run out: '+L(r.corpusNeeded));
+  var gap=r.need40-r.projCorpus;
+  set('rp-sum-gap-lbl',gap>0?'Shortfall':'Surplus');
+  set('rp-sum-gap','<span style="color:'+(gap>0?'var(--red)':'var(--green)')+'">'+(gap>0?'':'+')+L(Math.abs(gap))+'</span>');
+  set('rp-sum-gap-sub',gap>0?'Save more, stay abroad longer or choose a lower-cost city':'More than enough for 40 years');
+  var lastColor=r.depleted?(r.surviveYears<15?'var(--red)':'var(--amber)'):'var(--green)';
+  set('rp-sum-last','<span style="color:'+lastColor+'">'+(r.depleted?r.surviveYears+' years':'40+ years')+'</span>');
+  set('rp-sum-last-sub',r.depleted?'after you move back, then savings run out':'after you move back');
+  set('rp-sum-draw','₹'+r.beMonthly.toLocaleString('en-IN')+'<small>/mo</small>');
+  var needM=Math.max(0,Math.round(r.returnMonthly-r.indiaIncome));
+  set('rp-sum-draw-sub',(locM(r.beMonthly)?locM(r.beMonthly)+' · ':'')+'safe for 40 years, rising with inflation. You need <b>₹'+needM.toLocaleString('en-IN')+'/mo</b> from savings (expenses ₹'+Math.round(r.returnMonthly).toLocaleString('en-IN')+' minus India income ₹'+r.indiaIncome.toLocaleString('en-IN')+').');
+  set('rp-mini-have',L(r.projCorpus));
+  set('rp-mini-need','<span style="color:'+(gap>0?'var(--red)':'var(--green)')+'">'+L(r.need40)+'</span>');
+  set('rp-mini-last',r.depleted?r.surviveYears+' yrs':'40+ yrs');
+  set('rp-sum-verdict',r.onTrack
+    ?'<div class="rp2-badge ok">&#9989; On track for 40 years</div>'
+    :'<div class="rp2-badge bad">&#9888;&#65039; Not enough yet</div>');
+}
+// Live recalculation while typing in the Return Planner
+(function(){
+  var t=null;
+  document.addEventListener('input',function(e){
+    if(!e.target.closest||!e.target.closest('#tab-return'))return;
+    clearTimeout(t);t=setTimeout(function(){try{calcReturn();if(typeof updateRpLocal==='function')updateRpLocal();}catch(err){}},120);
+  });
+  window.addEventListener('DOMContentLoaded',function(){
+    var sum=document.getElementById('rp-summary'),mini=document.getElementById('rp-mini');
+    if(!sum)return;
+    try{calcReturn();if(typeof updateRpLocal==='function')updateRpLocal();}catch(err){}
+    // Phones: show the mini result bar only while the full result card is off screen
+    if(mini&&'IntersectionObserver' in window){
+      new IntersectionObserver(function(en){mini.classList.toggle('show',!en[0].isIntersecting);}).observe(sum);
+    }
+  });
+})();
 function toggleRpTable(){
   const wrap=document.getElementById('rp-table-wrap');
   const btn=document.getElementById('rp-table-toggle');
-  const hidden=wrap.style.display==='none';
+  const hidden=getComputedStyle(wrap).display==='none';
   wrap.style.display=hidden?'block':'none';
   btn.innerHTML=hidden?'&#9660; Year-by-Year Table':'&#9658; Year-by-Year Table';
 }
@@ -1446,6 +1495,7 @@ if('scrollRestoration' in history)history.scrollRestoration='manual';
 function showTab(id,btn){
   const tabEl=document.getElementById('tab-'+id);if(!tabEl)return;
   setActiveBottomTab(id);
+  if(typeof window.setMobBnav==='function')window.setMobBnav(id);
   if(!_navFromHistory&&history&&history.pushState&&location.hash!=='#'+id)history.pushState(null,'','#'+id);
   document.querySelectorAll('.tool-section').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.drawer-item').forEach(t=>t.classList.remove('active'));
