@@ -21,7 +21,6 @@
       <a href="#equity">Equity</a>
       <a href="#stocks">Stock research</a>
       <a href="#mf">Mutual funds</a>
-      <a href="#market">Market check</a>
       <a href="#cas">Transactions</a>
       <a href="#retirement">PRS &amp; EPF</a>
       <a href="#spending">Spending</a>
@@ -152,7 +151,7 @@
     </section>
 
     <section class="card" id="mf">
-      <p class="eyebrow">Your funds</p>
+      <p class="eyebrow">Your funds, costs, performance and holdings</p>
       <h2>Mutual funds</h2>
       <p class="sub">Indian funds from the MutualFund tab. Each fund is judged against a fixed-deposit hurdle (<span id="mf-hurdle"></span> a year). LT = held more than 1 year.</p>
       <div class="tiles" id="mf-tiles"></div>
@@ -172,25 +171,49 @@
       <h3 class="sub" style="margin:24px 0 8px">All funds</h3>
       <div class="table-wrap" id="mf-table"></div>
       <details><summary>Notes per fund (tax, FD comparison, overlap)</summary><div class="fund-cards" id="mf-cards"></div></details>
-      <div id="mf-soon"></div>
-    </section>
 
-    <section class="card feature" id="market">
-      <p class="eyebrow">Live, not in your sheet</p>
-      <h2>Market check</h2>
-      <p class="sub" id="mk-sub">Live NAVs and index comparisons.</p>
-      <div class="tiles" id="mk-tiles"></div>
-      <div class="grid2">
-        <div>
-          <h3 class="sub" style="margin-bottom:8px">Fund vs its index: 3-year return gap (% a year)</h3>
-          <div class="chart" id="mk-vs"></div>
-        </div>
-        <div>
-          <h3 class="sub" style="margin-bottom:8px">Fund choice vs index fund, since you invested (₹)</h3>
-          <div class="chart" id="mk-ret"></div>
-        </div>
+      <div class="mf-block" id="mf-costs">
+        <h3 class="block-title">Costs and fund facts</h3>
+        <p class="sub" id="mf-costs-sub">Expense ratio (TER) of the direct plan, fund size, risk level and managers, from AMFI data via TigZig.</p>
+        <div class="tiles" id="mf-cost-tiles"></div>
+        <div class="table-wrap" id="mf-facts"></div>
       </div>
-      <details open><summary>Fund returns, risk and index comparison</summary><div class="table-wrap" id="mk-table"></div></details>
+
+      <div class="mf-block" id="mf-perf">
+        <h3 class="block-title">Performance vs index and risk</h3>
+        <p class="sub" id="mf-perf-sub">Live NAVs from AMFI (via mfapi.in). Each fund is compared with an index fund for its category.</p>
+        <div class="grid2">
+          <div>
+            <h3 class="sub" style="margin-bottom:8px">Fund vs its index: 3-year return gap (% a year)</h3>
+            <div class="chart" id="mk-vs"></div>
+          </div>
+          <div>
+            <h3 class="sub" style="margin-bottom:8px">Fund choice vs index fund, same money and dates (₹)</h3>
+            <div class="chart" id="mk-ret"></div>
+          </div>
+        </div>
+        <details open><summary>Returns, risk and index comparison</summary><div class="table-wrap" id="mk-table"></div></details>
+      </div>
+
+      <div class="mf-block" id="mf-holdings">
+        <h3 class="block-title">What your funds own and where they overlap</h3>
+        <p class="sub" id="hold-sub">Loading the funds' latest monthly portfolios…</p>
+        <div class="tiles" id="hold-tiles"></div>
+        <div class="grid2">
+          <div>
+            <h3 class="sub" style="margin-bottom:8px">Overlap between your funds (share of holdings in common)</h3>
+            <div class="table-wrap" id="hold-overlap"></div>
+          </div>
+          <div>
+            <h3 class="sub" style="margin-bottom:8px">Most overlapping pairs</h3>
+            <div id="hold-pairs"></div>
+          </div>
+        </div>
+        <h3 class="sub" style="margin:20px 0 8px">Your biggest company exposures, through funds and directly</h3>
+        <div class="table-wrap" id="hold-look"></div>
+        <details><summary>Top 10 holdings of each fund</summary><div class="hold-funds" id="hold-funds"></div></details>
+      </div>
+      <div id="mf-soon"></div>
     </section>
 
     <section class="card" id="cas">

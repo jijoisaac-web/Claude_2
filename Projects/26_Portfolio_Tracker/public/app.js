@@ -1,5 +1,6 @@
 import { lineChart, hBars, segBar, columns, esc } from './charts.js';
 import { readXlsx, casPayload } from './xlsx.js';
+import { loadHoldings, analyseHoldings } from './holdings.js';
 
 const $ = (id) => document.getElementById(id);
 let DATA = null;
@@ -430,19 +431,38 @@ function renderTicker() {
 function renderMarket() {
   const mk = DATA.market;
   if (!mk || !mk.funds.length) {
-    $('mk-tiles').innerHTML = '<div class="empty">Live market data is unavailable right now. Try Refresh in a minute.</div>';
-    ['mk-vs', 'mk-ret', 'mk-table'].forEach((id) => ($(id).innerHTML = ''));
+    $('mf-perf-sub').textContent = 'Live market data is unavailable right now. Try Refresh in a minute.';
+    $('mf-costs-sub').textContent = 'Fund details need live market data, which is unavailable right now.';
+    ['mk-vs', 'mk-ret', 'mk-table', 'mf-cost-tiles', 'mf-facts'].forEach((id) => ($(id).innerHTML = ''));
     return;
   }
   const t = mk.totals;
-  $('mk-sub').textContent = `Live from AMFI (via mfapi.in), NAVs of ${t.navDate}. Each fund is compared with an index fund for its category. None of this is in your sheet.${t.partial ? ` Only ${t.matched} of ${t.held} funds loaded this time; press Refresh to try the rest.` : ''}`;
-  const d = t.liveValue - t.sheetValue;
-  $('mk-tiles').innerHTML = [
-    tile(t.partial ? `Live value, ${t.matched} of ${t.held} funds` : 'Value at live NAVs', inr(t.liveValue, true), `${d >= 0 ? '+' : '−'}${inr(Math.abs(d), true)} vs sheet${t.partial ? ' (same funds)' : ''}`, cls(d)),
-    tile('Beating their index (3Y)', `${t.beatingIndex3y} of ${t.withIndex3y}`, 'funds with 3+ years of history', 'muted'),
-    tile('Fund choice vs index', `<span class="${cls(t.selectionEdge)}">${t.selectionEdge >= 0 ? '+' : '−'}${inr(Math.abs(t.selectionEdge), true)}</span>`, 'same money, same start dates', 'muted'),
-    ...Object.values(mk.benchmarks).slice(0, 2).map((b) => tile(`${b.name}, 3 years`, pctPlain(b.r3y), `1Y ${pct(b.r1y)}`, cls(b.r1y))),
-  ].join('');
+  $('mf-perf-sub').textContent = `Live NAVs of ${t.navDate} from AMFI (via mfapi.in). Each fund is compared with an index fund for its category. ${t.beatingIndex3y} of ${t.withIndex3y} funds beat their index over 3 years; choosing these funds over index funds ${t.selectionEdge >= 0 ? 'earned' : 'cost'} about ${inr(Math.abs(t.selectionEdge), true)}.${t.partial ? ` Only ${t.matched} of ${t.held} funds loaded this time; press Refresh to try the rest.` : ''}`;
+
+  // Costs and facts
+  const withTer = mk.funds.filter((r) => r.ter != null);
+  $('mf-cost-tiles').innerHTML = withTer.length ? [
+    tile('You pay in fund fees', `${inr(t.annualCost, true)} a year`, `${pctPlain(t.weightedTer, 2)} weighted expense ratio`, 'muted'),
+    tile('Cheapest', esc(withTer.reduce((a, b) => (b.ter < a.ter ? b : a)).short), pctPlain(withTer.reduce((a, b) => (b.ter < a.ter ? b : a)).ter, 2), 'muted'),
+    tile('Costliest', esc(withTer.reduce((a, b) => (b.ter > a.ter ? b : a)).short), pctPlain(withTer.reduce((a, b) => (b.ter > a.ter ? b : a)).ter, 2), 'muted'),
+  ].join('') : '';
+  const yrs = (d) => (d ? ((Date.now() - Date.parse(d)) / (365.25 * 864e5)).toFixed(0) : '–');
+  $('mf-facts').innerHTML = table(
+    ['Fund', 'Expense ratio', 'Fees / year', 'Fund size', 'Risk', 'Benchmark', 'Lead manager', 'Fund age'],
+    [...mk.funds].sort((a, b) => (b.annualCost || 0) - (a.annualCost || 0)).map((r) => {
+      const lead = (r.managers || []).slice().sort((a, b) => (a.since || '').localeCompare(b.since || ''))[0];
+      return [
+        `<span title="${esc(r.schemeName)}">${esc(r.short)}</span>`,
+        r.ter == null ? '–' : pctPlain(r.ter, 2),
+        r.annualCost == null ? '–' : inr(r.annualCost),
+        r.aumCr == null ? '–' : `₹${Math.round(r.aumCr).toLocaleString('en-IN')} Cr`,
+        esc(r.riskometer || '–'),
+        `<span class="muted clip" title="${esc(r.officialBenchmark || r.benchmark || '')}">${esc(r.officialBenchmark || r.benchmark || '–')}</span>`,
+        lead ? `${esc(lead.name)} <span class="muted">since ${esc((lead.since || '').slice(0, 4))}</span>${r.managers.length > 1 ? ` <span class="muted">+${r.managers.length - 1}</span>` : ''}` : '–',
+        `${yrs(r.launched)} yrs`,
+      ];
+    }),
+  );
 
   const vs = mk.funds.filter((r) => r.vsIndex3y !== null).sort((a, b) => b.vsIndex3y - a.vsIndex3y);
   hBars($('mk-vs'), vs.map((r) => ({
@@ -475,6 +495,79 @@ function renderMarket() {
       inr(r.liveValue),
     ]),
   );
+}
+
+// ---------- what the funds own (browser-side, from monthly portfolio disclosures) ----------
+
+let HOLD = null;
+async function loadFundHoldings(force = false) {
+  try {
+    HOLD = await loadHoldings({ force });
+  } catch (err) {
+    HOLD = { error: err.message };
+  }
+  renderHoldings();
+}
+
+function renderHoldings() {
+  const sub = $('hold-sub');
+  if (!HOLD) { sub.textContent = 'Loading the funds\' latest monthly portfolios…'; return; }
+  const ids = ['hold-tiles', 'hold-overlap', 'hold-pairs', 'hold-look', 'hold-funds'];
+  if (HOLD.error || !DATA) {
+    sub.textContent = HOLD.error ? `Fund holdings unavailable right now (${HOLD.error}).` : '';
+    ids.forEach((id) => ($(id).innerHTML = ''));
+    return;
+  }
+  const mine = (DATA.market?.funds?.length ? DATA.market.funds.map((r) => ({ short: r.short, fund: r.fund, value: r.liveValue }))
+    : (DATA.mutualFunds?.funds || []).map((f) => ({ short: f.short, fund: f.fund, value: f.value })));
+  const direct = [
+    ...(DATA.equity?.holdings || []).map((h) => ({ symbol: h.ticker, name: h.name, value: h.current, kind: 'stock' })),
+    ...(DATA.rsu?.holdings || []).map((h) => ({ symbol: h.ticker, name: h.name, value: h.value, kind: 'RSU' })),
+  ];
+  const a = analyseHoldings(HOLD, mine, direct);
+  const total = mine.reduce((x, m) => x + m.value, 0);
+  const monthLbl = a.month ? new Date(a.month + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+  sub.textContent = `Portfolios as of ${monthLbl}, from the funds' monthly disclosures (compiled by TigZig, which covers 24 large equity funds). Covers ${a.covered.length} of your ${mine.length} funds (${pctPlain(total ? a.coveredValue / total : 0, 0)} of your mutual-fund money)${a.missing.length ? `; not covered: ${a.missing.map((m) => m.short).join(', ')}` : ''}. Overlap = the share of holdings two funds have in common.`;
+  if (!a.covered.length) { ids.forEach((id) => ($(id).innerHTML = '')); return; }
+
+  const top = a.pairs[0];
+  const viaMf = a.lookThrough.reduce((x, s) => x + s.viaMf, 0);
+  const top10 = a.lookThrough.filter((s) => s.viaMf > 0).sort((x, y) => y.viaMf - x.viaMf).slice(0, 10).reduce((x, s) => x + s.viaMf, 0);
+  const multi = a.lookThrough.filter((s) => s.funds.length >= 3).length;
+  $('hold-tiles').innerHTML = [
+    tile('Companies you own through funds', a.uniqueStocks.toLocaleString('en-IN'), `across ${a.covered.length} funds`, 'muted'),
+    tile('Biggest overlap', top ? `${pctPlain(top.overlap, 0)}` : '–', top ? `${top.a} & ${top.b}` : '', top && top.overlap > 0.3 ? 'down' : 'muted'),
+    tile('Held by 3+ of your funds', `${multi} companies`, 'the same bets several times', 'muted'),
+    tile('Top 10 companies', viaMf ? pctPlain(top10 / viaMf, 0) : '–', 'of the stock money in these funds', 'muted'),
+  ].join('');
+
+  // Overlap heatmap: one sequential hue, stronger = more in common.
+  const head = `<tr><th></th>${a.covered.map((f) => `<th title="${esc(f.short)}">${esc(f.short.split(' ').slice(0, 2).join(' '))}</th>`).join('')}</tr>`;
+  const body = a.covered.map((f, i) => `<tr><th style="text-align:left">${esc(f.short)}</th>${a.covered.map((g, j) => {
+    if (i === j) return '<td class="cell self">–</td>';
+    const v = a.overlap[i][j];
+    return `<td class="cell" style="background:color-mix(in srgb, var(--s1) ${Math.round(Math.min(1, v / 0.5) * 70)}%, transparent)" title="${esc(f.short)} & ${esc(g.short)}: ${pctPlain(v, 1)} in common">${pctPlain(v, 0)}</td>`;
+  }).join('')}</tr>`).join('');
+  $('hold-overlap').innerHTML = `<table class="heat"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+
+  $('hold-pairs').innerHTML = `<ul class="pairs">${a.pairs.slice(0, 6).map((p) => `<li><span>${esc(p.a)} &amp; ${esc(p.b)}</span><span><b>${pctPlain(p.overlap, 0)}</b> <span class="muted">· ${p.shared} stocks</span></span><span class="bar"><span style="width:${Math.round(Math.min(1, p.overlap) * 100)}%"></span></span></li>`).join('')}</ul>
+    ${top && top.overlap > 0.3 ? `<p class="sub" style="margin-top:12px">${esc(top.a)} and ${esc(top.b)} share ${pctPlain(top.overlap, 0)} of their holdings, so together they diversify less than two funds would suggest.</p>` : ''}`;
+
+  $('hold-look').innerHTML = table(
+    ['Company', 'Through your funds', 'Directly', 'Total', 'Held by'],
+    a.lookThrough.slice(0, 25).map((s) => [
+      `${esc(s.name)}${s.symbol ? ` <span class="muted">${esc(s.symbol)}</span>` : ''}`,
+      s.viaMf ? inr(s.viaMf) : '–',
+      s.direct ? `${inr(s.direct)}${s.kind === 'RSU' ? ' <span class="muted">RSU</span>' : ''}` : '–',
+      `<b>${inr(s.total)}</b>`,
+      s.funds.length ? `<span title="${esc(s.funds.map((f) => `${f.short} ${pctPlain(f.pct, 1)}`).join(', '))}">${s.funds.length} fund${s.funds.length === 1 ? '' : 's'}</span>` : '<span class="muted">direct only</span>',
+    ]),
+  );
+
+  $('hold-funds').innerHTML = a.covered.map((f) => `<div>
+      <h4>${esc(f.short)} <span class="muted" style="font-weight:400">· ${f.stocks} stocks · top 10 = ${pctPlain(f.top10Pct, 0)}${f.equityPct < 0.95 ? ` · ${pctPlain(1 - f.equityPct, 0)} cash/other` : ''}</span></h4>
+      <ol>${f.top.map((x) => `<li>${esc(x.name)} <span>${pctPlain(x.pct, 1)}</span></li>`).join('')}</ol>
+    </div>`).join('');
 }
 
 // ---------- financial independence planner (all in today's rupees) ----------
@@ -795,6 +888,7 @@ function renderAll() {
   renderStocks();
   renderMF();
   renderMarket();
+  renderHoldings();
   renderRsu();
   renderCas();
   renderRetirement();
@@ -814,6 +908,7 @@ async function load(refresh = false) {
     DATA = body;
     renderAll();
     loadStocks(refresh);
+    if (!HOLD || refresh) loadFundHoldings();
   } catch (err) {
     $('meta').textContent = 'Error';
     $('banners').innerHTML = `<div class="banner error">Could not load data: ${esc(err.message)}</div>`;

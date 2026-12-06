@@ -356,3 +356,18 @@ ul.news small { display: block; font-size: 11px; margin-top: 1px; }
 .btn.ghost { color: var(--text-primary); background: transparent; border-color: var(--border); }
 .btn[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
 #cas-file:focus-visible + .btn, .btn:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+
+/* Mutual fund analysis blocks */
+.mf-block { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--border); }
+.block-title { font-family: var(--display); text-transform: uppercase; font-size: 17px; letter-spacing: 0.04em; margin: 0 0 6px; }
+.heat td.cell { text-align: center; font-variant-numeric: tabular-nums; min-width: 56px; }
+.heat td.self { color: var(--text-secondary); }
+.pairs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pairs li { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 13px; }
+.pairs .bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--wash); overflow: hidden; }
+.pairs .bar span { display: block; height: 100%; border-radius: 3px; background: var(--s1); }
+.hold-funds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; margin-top: 12px; }
+.hold-funds h4 { margin: 0 0 6px; font-size: 14px; }
+.hold-funds ol { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; }
+.hold-funds li span { float: right; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.clip { display: inline-block; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }

@@ -111,7 +111,7 @@ async function buildPayload(env) {
   let market = null;
   if (liveOn && mfTab.funds.length) {
     try {
-      market = await marketData(mfTab.funds, rates);
+      market = await marketData(mfTab.funds, rates, { kv: env.CAS || null });
       warnings.push(...market.warnings);
     } catch (err) {
       warnings.push(`Live market data unavailable: ${err.message}`);

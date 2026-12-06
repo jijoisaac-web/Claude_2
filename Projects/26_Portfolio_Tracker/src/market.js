@@ -116,6 +116,7 @@ export function drawdowns(series, years = 3) {
 
 // ---------- fetching (with per-isolate caches) ----------
 
+const TIGZIG = 'https://api.tigzig.com/mf/v1';
 const navCache = new Map(); // code -> { at, meta, series }
 const matchCache = new Map(); // fund name -> { at, match }
 let fxCache = null;
@@ -155,7 +156,15 @@ async function matchScheme(fundName) {
   const queries = [...new Set([[...new Set(tokens(fundName))].join(' '), [...new Set(rawTokens(fundName))].join(' ')])];
   let failed = 0;
   const lists = await Promise.all(queries.map((q) => getJson(`${MFAPI}/search?q=${encodeURIComponent(q)}`, 86400).catch(() => { failed++; return []; })));
-  if (failed === queries.length) throw new Error('scheme search unavailable');
+  if (failed === queries.length) {
+    // mfapi search down or rate-limited: search TigZig's copy of the AMFI scheme list instead.
+    const tz = await Promise.all(queries.map((q) => getJson(`${TIGZIG}/search?q=${encodeURIComponent(q)}&plan=direct&option=growth`, 86400)
+      .then((j) => (j.results || []).map((r) => ({ schemeCode: r.scheme_code, schemeName: r.scheme_name })))
+      .catch(() => null)));
+    if (tz.every((x) => x === null)) throw new Error('scheme search unavailable');
+    lists.splice(0, lists.length, ...tz.filter(Boolean));
+    failed = 0;
+  }
   const seen = new Map();
   for (const r of lists.flat()) seen.set(r.schemeCode, r);
   const match = pickScheme(fundName, [...seen.values()]);
@@ -227,7 +236,27 @@ const toT = (iso) => (iso ? Date.parse(iso + 'T00:00:00Z') : NaN);
  * funds: parsed MutualFund rows ({fund, short, date, units, nav, invested, value, sip}).
  * rates: from getRates() (or null). Returns { funds:[...], totals, benchmarks, fx, warnings }.
  */
-export async function marketData(funds, rates = null) {
+/** Many schemes' NAV history in one TigZig call (fallback when mfapi fails or rate-limits). */
+async function bulkHistories(codes, fromT) {
+  if (!codes.length) return new Map();
+  const since = new Date(fromT - 15 * DAY).toISOString().slice(0, 10);
+  const j = await getJson(`${TIGZIG}/nav?schemes=${[...codes].sort().join(',')}&since=${since}`, 21600);
+  const out = new Map();
+  for (const sc of j.schemes || []) {
+    const series = (sc.data || []).map((r) => ({ t: Date.parse(r.date + 'T00:00:00Z'), nav: Number(r.nav) })).filter((p) => Number.isFinite(p.t) && p.nav > 0).sort((a, b) => a.t - b.t);
+    if (!series.length) continue;
+    const entry = { at: Date.now(), meta: { scheme_name: sc.scheme_name }, series };
+    navCache.set(Number(sc.scheme_code), entry);
+    out.set(Number(sc.scheme_code), entry);
+  }
+  return out;
+}
+
+/**
+ * kv (optional): a KV namespace used to remember fund -> scheme matches, so a fresh Worker
+ * doesn't have to search mfapi for every fund again.
+ */
+export async function marketData(funds, rates = null, { kv = null } = {}) {
   const warnings = [];
   const held = funds.filter((f) => f.units > 0);
   const fiveYearsAgo = Date.now() - 5 * YEAR;
@@ -235,8 +264,34 @@ export async function marketData(funds, rates = null) {
 
   const fx = rates?.myrInr ? { rate: rates.myrInr, date: rates.date, source: rates.source } : null;
   const errs = new Map();
+  const saved = kv ? (await kv.get('schemeMatches', 'json').catch(() => null)) || {} : {};
+  for (const [name, m] of Object.entries(saved)) if (!matchCache.has(name)) matchCache.set(name, { at: m.at, match: { code: m.code, name: m.name, score: 1 } });
   const matches = await mapLimit(held, 4, (f) => matchScheme(f.fund).catch((e) => { errs.set(f.short, e.message); return null; }));
+  if (kv) {
+    const next = { ...saved };
+    held.forEach((f, i) => { if (matches[i] && saved[f.fund]?.code !== matches[i].code) next[f.fund] = { code: matches[i].code, name: matches[i].name, at: Date.now() }; });
+    if (Object.keys(next).length !== Object.keys(saved).length || held.some((f, i) => matches[i] && saved[f.fund]?.code !== matches[i].code)) await kv.put('schemeMatches', JSON.stringify(next)).catch(() => {});
+  }
   const histories = await mapLimit(held, 4, (f, i) => (matches[i] ? getHistory(matches[i].code, earliest).catch((e) => { errs.set(f.short, e.message); return null; }) : null));
+  // mfapi failed for some funds: fetch those in one call from TigZig instead.
+  const gaps = held.map((f, i) => (matches[i] && !histories[i] ? matches[i].code : null)).filter(Boolean);
+  if (gaps.length) {
+    try {
+      const got = await bulkHistories(gaps, earliest);
+      held.forEach((f, i) => { if (matches[i] && !histories[i] && got.has(Number(matches[i].code))) { histories[i] = got.get(Number(matches[i].code)); errs.delete(f.short); } });
+    } catch { /* keep the mfapi errors */ }
+  }
+  // Category (for the index comparison) and facts from TigZig, one call for all funds.
+  let details = new Map();
+  const codes = matches.filter(Boolean).map((m) => m.code);
+  if (codes.length) {
+    try {
+      const j = await getJson(`${TIGZIG}/details?schemes=${[...codes].sort().join(',')}&view=compact`, 86400);
+      details = new Map((j.data || []).map((d) => [Number(d.scheme_code), d]));
+    } catch (e) {
+      warnings.push(`Fund costs and details unavailable (${e.message}).`);
+    }
+  }
 
   const rows = [];
   const needBench = new Set();
@@ -253,7 +308,7 @@ export async function marketData(funds, rates = null) {
       warnings.push(`Skipped live NAV for ${f.short}: matched "${m.name}" but its NAV ${last.nav} is far from the sheet's ${f.nav}.`);
       return;
     }
-    const category = h.meta.scheme_category || '';
+    const category = h.meta.scheme_category || (details.get(Number(m.code))?.category_sub ? `Equity Scheme - ${details.get(Number(m.code)).category_sub}` : '');
     const bKey = benchmarkKey(category);
     if (bKey) needBench.add(bKey);
     rows.push({ f, m, h, last, category, bKey });
@@ -261,8 +316,16 @@ export async function marketData(funds, rates = null) {
 
   const benchHist = {};
   await Promise.all([...needBench].map(async (k) => {
-    try { benchHist[k] = await getHistory(BENCHMARKS[k].code, earliest); } catch { warnings.push(`Benchmark ${BENCHMARKS[k].name} unavailable.`); }
+    try { benchHist[k] = await getHistory(BENCHMARKS[k].code, earliest); } catch { /* try TigZig below */ }
   }));
+  const benchGaps = [...needBench].filter((k) => !benchHist[k]);
+  if (benchGaps.length) {
+    const got = await bulkHistories(benchGaps.map((k) => BENCHMARKS[k].code), earliest).catch(() => new Map());
+    for (const k of benchGaps) {
+      if (got.has(Number(BENCHMARKS[k].code))) benchHist[k] = got.get(Number(BENCHMARKS[k].code));
+      else warnings.push(`Benchmark ${BENCHMARKS[k].name} unavailable.`);
+    }
+  }
   const benchmarks = Object.fromEntries(Object.entries(benchHist).map(([k, h]) => [k, {
     name: BENCHMARKS[k].name,
     r1y: trailingReturn(h.series, 1),
@@ -317,6 +380,21 @@ export async function marketData(funds, rates = null) {
     };
   }).sort((a, b) => b.liveValue - a.liveValue);
 
+  // Fund facts (expense ratio, size, riskometer, managers) from TigZig's open AMFI-based API.
+  for (const r of out) {
+    const d = details.get(Number(r.schemeCode));
+    if (!d) continue;
+    const ter = d.ter?.direct ?? d.ter?.regular ?? null;
+    r.ter = ter === null ? null : ter / 100;
+    r.terDate = d.ter?.date || null;
+    r.aumCr = d.amfi_daily?.fund_aum_cr_all_plans ?? null;
+    r.riskometer = d.amfi_daily?.riskometer || null;
+    r.officialBenchmark = d.amfi_daily?.benchmark || null;
+    r.managers = (d.ssd?.fund_managers || []).map((x) => ({ name: x.name, since: x.since }));
+    r.launched = d.ssd?.allotment_date || null;
+    r.annualCost = r.ter !== null ? r.liveValue * r.ter : null;
+  }
+
   const s = (k) => out.reduce((a, r) => a + (r[k] || 0), 0);
   const compared = out.filter((r) => r.indexValue !== null);
   const totals = {
@@ -332,6 +410,8 @@ export async function marketData(funds, rates = null) {
     comparedValue: compared.reduce((a, r) => a + r.fundSameTiming, 0),
     selectionEdge: compared.reduce((a, r) => a + r.selectionEdge, 0),
     comparedCount: compared.length,
+    annualCost: s('annualCost'),
+    weightedTer: out.some((r) => r.ter != null) ? s('annualCost') / out.filter((r) => r.ter != null).reduce((a, r) => a + r.liveValue, 0) : null,
     beatingIndex3y: out.filter((r) => r.vsIndex3y !== null && r.vsIndex3y > 0).length,
     withIndex3y: out.filter((r) => r.vsIndex3y !== null).length,
   };
