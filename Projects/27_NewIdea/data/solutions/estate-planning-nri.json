@@ -3,7 +3,7 @@
   "author_type": "editor",
   "status": "solved",
   "short_answer": "Make a will that covers your Indian assets and one that covers assets where you live, or a single will that is valid in both places. Keep nominations up to date, but remember a nominee does not always inherit. In the UAE, non-Muslims should register a will, for example with the DIFC Wills Service.",
-  "body_md": "## Why a will matters for NRIs\n\nWithout a will, your Indian assets pass under Indian succession law and your foreign assets under local law. That can mean long court processes for your family in two countries.\n\n## One will or two?\n\n| Approach | When it suits |\n|---|---|\n| Separate wills for India and your country of residence | Most NRIs with assets in both places |\n| One will for everything | Simple estates, if valid in both countries |\n\nIf you make two wills, make sure the second does not cancel the first: each should cover only its own country's assets.\n\n## Indian will basics\n\n- Written and signed by you, with two witnesses.\n- Registration is optional but helps.\n- India has no inheritance tax.\n\n## Nominations\n\nUpdate nominees on every bank account, demat account, mutual fund and insurance policy. For some assets, such as shares, the nominee may hold assets only on behalf of the legal heirs, so the will still matters.\n\n## UAE and other Gulf countries\n\nNon-Muslims in the UAE can register a will through the [DIFC Courts Wills Service](https://www.difccourts.ae/difc-courts-wills/services) or the Abu Dhabi courts. Without one, local rules may decide who inherits and who becomes guardian of your children.\n\n## Heirs abroad\n\nHeirs living abroad can send inherited money out of India, up to USD 1 million a year.\n\n## Common mistakes\n\n- Relying only on nominations.\n- A new will accidentally cancelling the will in another country.\n- No guardian named for young children.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a qualified adviser._",
+  "body_md": "## Why a will matters for NRIs\n\nWithout a will, your Indian assets pass under Indian succession law and your foreign assets under local law. That can mean long court processes for your family in two countries.\n\n## One will or two?\n\n| Approach | When it suits |\n|---|---|\n| Separate wills for India and your country of residence | Most NRIs with assets in both places |\n| One will for everything | Simple estates, if valid in both countries |\n\nIf you make two wills, make sure the second does not cancel the first: each should cover only its own country's assets.\n\n## Indian will basics\n\n- Written and signed by you, with two witnesses.\n- Registration is optional but helps.\n- India has no inheritance tax.\n\n## Nominations\n\nUpdate nominees on every bank account, demat account, mutual fund and insurance policy. For some assets, such as shares, the nominee may hold assets only on behalf of the legal heirs, so the will still matters.\n\n## UAE and other Gulf countries\n\nNon-Muslims in the UAE can register a will through the [DIFC Courts Wills Registry for Non-Muslims](https://www.difccourts.ae/rules-and-decisions/practice-directions/2018/06/24/practice-direction-no-3-of-2018-difc-courts) or the Abu Dhabi courts. Without one, local rules may decide who inherits and who becomes guardian of your children.\n\n## Heirs abroad\n\nHeirs living abroad can send inherited money out of India, up to USD 1 million a year.\n\n## Common mistakes\n\n- Relying only on nominations.\n- A new will accidentally cancelling the will in another country.\n- No guardian named for young children.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a qualified adviser._",
   "steps": [
     "List all your assets in India and abroad, with account numbers.",
     "Decide whether you need separate wills for each country.",
@@ -13,9 +13,9 @@
   ],
   "sources": [
     {
-      "title": "DIFC Courts Wills Service for non-Muslims",
+      "title": "Practice Direction No. 3 of 2018: DIFC Courts Wills Registry for Non-Muslims",
       "publisher": "DIFC Courts (Government of Dubai)",
-      "url": "https://www.difccourts.ae/difc-courts-wills/services",
+      "url": "https://www.difccourts.ae/rules-and-decisions/practice-directions/2018/06/24/practice-direction-no-3-of-2018-difc-courts",
       "kind": "official",
       "verified": true
     },
@@ -23,6 +23,13 @@
       "title": "Master Direction: Remittance of Assets (USD 1 million a year)",
       "publisher": "Reserve Bank of India",
       "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10197",
+      "kind": "official",
+      "verified": true
+    },
+    {
+      "title": "Probate service for wills registered with the DIFC Courts",
+      "publisher": "DIFC Courts (Government of Dubai)",
+      "url": "https://www.difccourts.ae/services/probate-service",
       "kind": "official",
       "verified": true
     }
