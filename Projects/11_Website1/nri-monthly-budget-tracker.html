@@ -95,7 +95,12 @@
         </div>
       </div>
     </div>
-    <a onclick="showTab('articles',document.querySelector('[data-tab=articles]'));(function(){var m=document.querySelector('.main');if(m)window.scrollTo({top:m.getBoundingClientRect().top+window.scrollY-80,behavior:'smooth'});})()" class="hide-1060">Guides</a>
+    <div class="nav-dropdown-wrap hide-1060">
+    <button type="button" class="nav-dd-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="dd-learn">Learn<svg class="nav-dd-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
+    <div class="nav-dropdown nav-dd2" id="dd-learn">
+    <a onclick="showTab('articles',document.querySelector('[data-tab=articles]'));(function(){var m=document.querySelector('.main');if(m)window.scrollTo({top:m.getBoundingClientRect().top+window.scrollY-80,behavior:'smooth'});})()" href="/#guides"><span class="nav-dd2-name">Guides</span><span class="nav-dd2-desc">In-depth NRI money guides</span></a>
+    <a href="/solved/"><span class="nav-dd2-name">Solved</span><span class="nav-dd2-desc">Real NRI questions answered step by step</span></a>
+    </div></div>
   </div>
   <div class="nav-right">
     <button class="nav-hamburger" onclick="openDrawer()" aria-label="Open navigation menu">&#9776;</button>
@@ -712,7 +717,6 @@
       </div>
       <button class="drawer-close" onclick="closeDrawer()">✕</button>
     </div>
-    <a class="drawer-item" href="/solved/" style="text-decoration:none;color:inherit"><div class="drawer-icon">✅</div><div class="drawer-info"><div class="drawer-name">Answers</div><div class="drawer-desc">NRI money problems, solved step by step</div></div></a>
     <div class="drawer-section-lbl">Send Money</div>
     <div class="drawer-item active" data-tab="rates" onclick="showTab('rates',this)">
       <div class="drawer-icon"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
@@ -800,6 +804,7 @@
       <div class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
       <div class="drawer-info"><div class="drawer-name">NRI Finance Guides</div><div class="drawer-desc">Tax, banking, property &amp; more</div></div>
     </div>
+    <a class="drawer-item" href="/solved/" style="text-decoration:none;color:inherit"><div class="drawer-icon">✅</div><div class="drawer-info"><div class="drawer-name">Solved</div><div class="drawer-desc">Real NRI questions answered step by step</div></div></a>
     <div class="drawer-section-lbl">&#128200; Markets</div>
     <div class="drawer-item" data-tab="deals" onclick="showTab('deals',this);initDeals()">
       <div class="drawer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>

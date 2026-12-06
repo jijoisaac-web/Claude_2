@@ -138,6 +138,7 @@ a.art-cta-btn,a.art-cta-btn:hover{color:#000;text-decoration:none;}
 .my-disclaimer{font-size:12px;color:var(--muted)!important;margin-top:28px;}
 @media(max-width:600px){.my-live{padding:16px;}.my-live-val{font-size:22px;}.my-live-btn{width:100%;text-align:center;}}
 </style>
+<style>.learn-dd{position:relative;display:inline-block}.learn-dd>button{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0}.learn-menu{display:none;position:absolute;top:100%;left:0;min-width:200px;padding:8px;margin-top:6px;background:#0d1632;border:1px solid rgba(100,130,220,.25);border-radius:10px;z-index:1000;box-shadow:0 12px 30px rgba(0,0,0,.5)}.learn-dd:hover .learn-menu,.learn-dd:focus-within .learn-menu{display:block}.learn-menu a{display:block;padding:8px 10px;border-radius:6px;white-space:nowrap}.learn-menu a:hover{background:rgba(99,102,241,.15)}.learn-dd::after{content:"";position:absolute;left:0;right:0;top:100%;height:8px}</style>
 </head>
 <body>
 <nav class="site-nav">
@@ -153,8 +154,7 @@ a.art-cta-btn,a.art-cta-btn:hover{color:#000;text-decoration:none;}
   <nav class="nav-center">
     <a href="/#rates">Live Rates</a>
     <a href="/#tools">Tools</a>
-    <a href="/#guides">Guides</a>
-    <a href="/solved/">Answers</a>
+    <div class="learn-dd"><button type="button" aria-haspopup="true">Learn ▾</button><div class="learn-menu"><a href="/#guides">Guides</a><a href="/solved/">Solved answers</a></div></div>
   </nav>
   <a href="/" class="nav-back">
     <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>

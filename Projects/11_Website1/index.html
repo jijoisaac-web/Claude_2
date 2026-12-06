@@ -310,8 +310,12 @@ document.addEventListener('DOMContentLoaded',function(){
 <a href="/#nrifi" data-tool="nrifi"><span class="nav-dd2-name">NRI-FI Score</span><span class="nav-dd2-desc">Your financial independence score</span></a>
 </div></div>
 <a href="/#flights" data-tool="flights">Flights</a>
-<a href="/#guides" data-tool="articles">Guides</a>
-<a href="/solved/">Answers</a>
+<div class="nav-dropdown-wrap">
+<button type="button" class="nav-dd-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="dd-learn">Learn<svg class="nav-dd-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
+<div class="nav-dropdown nav-dd2" id="dd-learn">
+<a href="/#guides" data-tool="articles"><span class="nav-dd2-name">Guides</span><span class="nav-dd2-desc">In-depth NRI money guides</span></a>
+<a href="/solved/"><span class="nav-dd2-name">Solved</span><span class="nav-dd2-desc">Real NRI questions answered step by step</span></a>
+</div></div>
 </div>
 <div class="nav-right">
     <div class="cur-dropdown" id="curDropdown">
@@ -1109,7 +1113,6 @@ document.addEventListener('DOMContentLoaded',function(){
       </div>
       <button class="drawer-close" onclick="closeDrawer()">✕</button>
     </div>
-<a class="drawer-item" href="/solved/" style="text-decoration:none;color:inherit"><div class="drawer-icon">✅</div><div class="drawer-info"><div class="drawer-name">Answers</div><div class="drawer-desc">NRI money problems, solved step by step</div></div></a>
 <div class="drawer-section-lbl">Send Money</div>
     <div class="drawer-item active" data-tab="rates" onclick="showTab('rates',this)">
       <div class="drawer-icon"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></div>
@@ -1195,6 +1198,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <div class="drawer-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
       <div class="drawer-info"><div class="drawer-name">Guides</div><div class="drawer-desc">Tax, banking, property and more</div></div>
     </div>
+    <a class="drawer-item" href="/solved/" style="text-decoration:none;color:inherit"><div class="drawer-icon">✅</div><div class="drawer-info"><div class="drawer-name">Solved</div><div class="drawer-desc">Real NRI questions answered step by step</div></div></a>
     <div class="drawer-footer">Free · No signup · Live rates<br>Not financial advice — consult a CA/SEBI-RIA</div>
   </div>
 
