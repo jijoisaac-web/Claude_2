@@ -4,8 +4,26 @@
     {
       "name": "solved-preview",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8766", "--directory", "preview"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8766",
+        "--directory",
+        "preview"
+      ],
       "port": 8766
+    },
+    {
+      "name": "website",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8770",
+        "--directory",
+        "../11_Website1"
+      ],
+      "port": 8770
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "pain_point": "invest-mutual-funds-from-abroad",
-  "author_type": "ai_draft",
-  "status": "needs_review",
+  "author_type": "editor",
+  "status": "solved",
   "short_answer": "Yes. NRIs can invest in Indian mutual funds, including SIPs, as long as the money comes from an NRE, NRO or FCNR account and your KYC shows NRI status. Residents of the USA and Canada can only use the fund houses that accept them.",
   "body_md": "## Quick answer\n\n- You **can** invest in Indian mutual funds while living abroad, as a lump sum or a monthly SIP.\n- Payments must come from an **Indian NRE, NRO or FCNR account**, not straight from a foreign bank account.\n- Your **KYC must show NRI status** with your overseas address.\n- **USA and Canada residents:** many fund houses do not accept them because of extra reporting rules. Some do, often with a signed declaration form.\n\n## NRE or NRO: which account should pay?\n\n| Pay from | Can you take the money abroad later? | Best for |\n|---|---|---|\n| NRE account | Yes, freely (repatriable) | Money earned abroad |\n| NRO account | Only within the yearly limit, after tax | Rent, dividends and other Indian income |\n\nRedemption money goes back to the same type of account the investment came from.\n\n## Ways to invest\n\n| Route | Notes |\n|---|---|\n| Fund house website or app | Direct plans (lower fees). Check it accepts your country |\n| Registrar platforms (such as MF Central, CAMS, KFintech) | One place to manage funds from many fund houses |\n| Your Indian bank or a distributor | Easier setup; usually regular plans with higher fees |\n\n## Tax in short\n\nGains are taxed in India, and the fund house deducts TDS when you redeem. Equity funds: 20% on gains within 12 months, 12.5% after 12 months on gains above ₹1.25 lakh a year. See the mutual fund tax page for details. You may also owe tax in your country of residence, with credit for Indian tax under the tax treaty.\n\n## Common mistakes\n\n- Investing from your old resident savings account after becoming an NRI. It must first become an NRO account, and your folios need NRI status.\n- Choosing a fund house that does not accept US or Canada residents, only for the purchase to be rejected.\n- Forgetting that India deducts tax on redemption even if your country also taxes the gain.\n\n_This is general information, not investment or tax advice. Fund house policies change, so check before investing._",
   "steps": [
@@ -17,19 +17,23 @@
       "title": "Master Direction: Foreign Investment in India (investment by NRIs on repatriation and non-repatriation basis)",
       "publisher": "Reserve Bank of India",
       "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11200",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "Master Circular on Know Your Client (KYC) norms for the securities market",
       "publisher": "SEBI",
       "url": "https://www.sebi.gov.in/legal/master-circulars/oct-2023/master-circular-on-know-your-client-kyc-norms-for-the-securities-market_77945.html",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "Which fund houses accept investors resident in the USA and Canada",
       "publisher": "MF Utilities (shared platform run by the fund houses)",
       "url": "https://www.mfuindia.com/for-investors/usa-canada-residents",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     }
-  ]
+  ],
+  "last_verified_at": "2026-12-07"
 }

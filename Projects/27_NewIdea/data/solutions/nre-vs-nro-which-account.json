@@ -1,7 +1,7 @@
 {
   "pain_point": "nre-vs-nro-which-account",
-  "author_type": "ai_draft",
-  "status": "needs_review",
+  "author_type": "editor",
+  "status": "solved",
   "short_answer": "There is no separate \"NRI account\": it is the umbrella name for NRE, NRO and FCNR accounts. Most NRIs need both an NRE account (for money earned abroad) and an NRO account (for income earned in India).",
   "body_md": "## Quick answer\n\n- **NRE account**: for money you earn abroad. You can move it back abroad freely, and the interest is **tax-free in India** while you remain an NRI.\n- **NRO account**: for income that arises in India, such as rent, dividends or pension. The interest is **taxable in India**, and the bank deducts TDS.\n- **FCNR deposit**: a fixed deposit held in a foreign currency (such as USD), which protects you from the rupee falling.\n\n## Which one do you need?\n\n| Your situation | Account |\n|---|---|\n| You send part of your foreign salary to India | NRE |\n| You still receive rent, dividends, pension or other Indian income | NRO |\n| You had a regular savings account before moving abroad | It must be changed to NRO |\n| You want a fixed deposit that stays in dollars or pounds | FCNR |\n\n## Key differences\n\n| | NRE | NRO |\n|---|---|---|\n| Money you can deposit | Foreign earnings | Foreign and Indian income |\n| Interest taxed in India | No, while you are an NRI | Yes, with TDS deducted |\n| Moving money back abroad | Freely, principal and interest | Up to USD 1 million per financial year, after tax, with Forms 15CA/15CB |\n| Currency | Indian rupees | Indian rupees |\n\n## Common mistakes\n\n- Keeping your old resident savings account unchanged after moving abroad. Banks require it to be redesignated as NRO.\n- Depositing Indian rent or dividends into an NRE account. Indian income belongs in NRO.\n- Assuming the tax-free NRE interest is tax-free in your country of residence too. Check local rules.\n\n_This is general information, not personal tax or legal advice._",
   "steps": [
@@ -16,19 +16,23 @@
       "title": "Master Direction: Deposits and Accounts under FEMA",
       "publisher": "Reserve Bank of India",
       "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10198",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "Income-tax Act, 2025 (in force from 1 April 2026): exemption of NRE account interest (was section 10(4)(ii) of the 1961 Act)",
       "publisher": "Government of India (Gazette)",
       "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "Master Direction: Remittance of Assets (USD 1 million a year from NRO balances)",
       "publisher": "Reserve Bank of India",
       "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10197",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     }
-  ]
+  ],
+  "last_verified_at": "2026-12-07"
 }

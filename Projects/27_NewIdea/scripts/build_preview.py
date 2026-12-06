@@ -298,7 +298,10 @@ def shell(title, description, canonical, body, preview, extra_head="") -> str:
 """
 
 
-def build(public_only: bool) -> None:
+def build(public_only: bool, out=None) -> None:
+    global OUT
+    if out:
+        OUT = Path(out).resolve() / "solved"
     conn = sqlite3.connect(ROOT / "db" / "painpoints.db")
     conn.row_factory = sqlite3.Row
     statuses = ("solved",) if public_only else ("solved", "needs_review", "drafting")
@@ -365,6 +368,8 @@ def build(public_only: bool) -> None:
                '[{"@type":"Question","name":' + to_json(p["title"]) + ',"acceptedAnswer":{"@type":"Answer","text":'
                + to_json(p["short_answer"]) + '}}]}</script>')
 
+        metoo_html = (f'<div class="box" style="background:var(--butter)"><div class="stat" id="metoo-count">{p["me_too_count"]:,}</div>people said “me too”'
+                      f'<div style="margin-top:12px"><button class="pill solid" data-metoo="{esc(p["slug"])}">I have this problem too</button></div></div>') if preview else ""
         body = f"""
 <header class="hero"><div class="wrap grid">
 <div>
@@ -385,8 +390,7 @@ def build(public_only: bool) -> None:
 </article>
 <aside class="side">
 <div class="box" style="background:var(--maroon);color:var(--butter)"><div class="stat">{searches:,}</div>recent Google searches for this</div>
-<div class="box" style="background:var(--butter)"><div class="stat" id="metoo-count">{p['me_too_count']:,}</div>people said “me too”
-<div style="margin-top:12px"><button class="pill solid" data-metoo="{esc(p['slug'])}">I have this problem too</button></div></div>
+{metoo_html}
 <div class="box" style="background:var(--card);border:1.5px solid var(--line)">Know someone with the same question?
 <div style="margin-top:12px"><a class="pill wa" href="{share}" target="_blank" rel="noopener">Share on WhatsApp</a></div></div>
 {offer_html}
@@ -492,7 +496,7 @@ def build(public_only: bool) -> None:
 <section class="dark" id="post"><div class="wrap">
 <div class="kicker">Not here?</div>
 <p class="bigmail">Tell us your NRI money problem. If others have it too, we answer it next.</p>
-<p>Posting opens when the site goes live. Until then, the most-searched problems are answered first.</p>
+<p>{'Posting opens when the site goes live. Until then, the most-searched problems are answered first.' if preview else 'Posting opens soon. Until then, we answer the most-searched problems first.'}</p>
 <p class="disclaimer">General information, not personal financial, tax or legal advice. Page design based on the MIT-licensed murmur template by 8B.</p>
 </div></section>
 """
@@ -500,11 +504,13 @@ def build(public_only: bool) -> None:
                                           "Real NRI money questions answered step by step with official sources.",
                                           f"{SITE}/solved/", body, preview), encoding="utf-8")
     conn.close()
-    print(f"Wrote {len(published)} answer pages and the index to {OUT.relative_to(ROOT)}"
+    print(f"Wrote {len(published)} answer pages and the index to {OUT}"
           f" ({'public only' if public_only else 'preview, drafts included'})")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--public-only", action="store_true")
-    build(ap.parse_args().public_only)
+    ap.add_argument("--out", help="folder to write solved/ into (default: preview/)")
+    a = ap.parse_args()
+    build(a.public_only, a.out)

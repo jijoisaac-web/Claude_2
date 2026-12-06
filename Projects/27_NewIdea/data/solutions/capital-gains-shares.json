@@ -1,7 +1,7 @@
 {
   "pain_point": "capital-gains-shares",
-  "author_type": "ai_draft",
-  "status": "needs_review",
+  "author_type": "editor",
+  "status": "solved",
   "short_answer": "For listed Indian shares in tax year 2026-27, NRIs pay 20% on gains from shares held 12 months or less, and 12.5% on gains from shares held longer, above ₹1.25 lakh a year. Your broker deducts this as TDS when you sell.",
   "body_md": "## Quick answer\n\n| Holding period | Tax rate (listed shares, STT paid) |\n|---|---|\n| 12 months or less (short-term) | **20%** on the whole gain |\n| More than 12 months (long-term) | **12.5%** on gains above **₹1.25 lakh** a year |\n\nAdd surcharge (capped at 15% for these gains) and 4% cess. The rates are the same as for residents.\n\n## What is different for NRIs\n\n- **Tax is deducted at source.** Your broker or bank deducts TDS when you sell, so you receive the money after tax.\n- **No basic exemption adjustment.** A resident with low income can set the tax-free slab against these gains; an NRI cannot.\n- **The ₹1.25 lakh exemption still applies** to long-term gains, across all your listed shares and equity funds together.\n- **Share buybacks** are taxed as capital gains again from 1 April 2026.\n\n## Example\n\nYou sell shares held for 18 months with a ₹2.5 lakh gain.\n- Taxable: ₹2.5 lakh − ₹1.25 lakh = ₹1.25 lakh\n- Tax: 12.5% × ₹1.25 lakh = ₹15,625, plus cess\n\nSold after 8 months instead, the full ₹2.5 lakh is taxed at 20%: ₹50,000 plus cess.\n\n## Unlisted shares\n\nLong-term after 24 months and taxed at 12.5% without indexation; short-term gains are taxed at your slab rate.\n\n## Tax in your country of residence\n\n- **UAE, Saudi Arabia and other no-income-tax countries:** the Indian tax is usually your only tax on the gain.\n- **UK, USA, Canada, Australia and others:** the gain may also be taxed there, with credit for Indian tax under the tax treaty.\n\n## When to file an Indian tax return\n\n- To claim a refund if TDS was higher than your actual tax.\n- To carry forward losses to set against future gains.\n- When your total Indian income requires a return.\n\n## Common mistakes\n\n- Selling just before the 12-month mark and paying 20% instead of 12.5%.\n- Not using the ₹1.25 lakh yearly exemption by booking long-term gains each year.\n- Skipping the Indian tax return and losing a refund or carried-forward losses.\n\n_This is general information, not tax advice. Check your own situation with a tax adviser._",
   "steps": [
@@ -17,19 +17,23 @@
       "title": "Income-tax Act, 2025 (in force from 1 April 2026): capital gains on listed equity",
       "publisher": "Government of India (Gazette)",
       "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "Finance Act, 2026: rates for tax year 2026-27",
       "publisher": "Government of India",
       "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "LTCG and STCG tax on stock gains, FY 2026-27",
       "publisher": "Value Research",
       "url": "https://www.valueresearchonline.com/learn/stocks/ltcg-stcg-tax-stock-gains-fy-2026-27/",
-      "kind": "news"
+      "kind": "news",
+      "verified": true
     }
-  ]
+  ],
+  "last_verified_at": "2026-12-07"
 }

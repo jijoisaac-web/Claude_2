@@ -1,9 +1,9 @@
 slug,title,topic,status,demand_score,search_queries,avg_position
-nre-vs-nro-which-account,"Which account do I need: NRE, NRO or an ""NRI account""?",Banking & Accounts,needs_review,4601,275,54.9
-invest-mutual-funds-from-abroad,How can I invest in Indian mutual funds while living abroad?,Investing,needs_review,457,63,76.5
-home-loan-eligibility,"Can I get a home loan in India while living abroad, and how much?",Loans & Credit,needs_review,227,46,51.7
-capital-gains-shares,How much tax do I pay when I sell Indian shares as an NRI?,Tax,needs_review,172,25,46.0
-mutual-fund-tax-nri,How are my Indian mutual fund gains taxed as an NRI?,Tax,needs_review,115,26,51.7
+nre-vs-nro-which-account,"Which account do I need: NRE, NRO or an ""NRI account""?",Banking & Accounts,solved,4601,275,54.9
+invest-mutual-funds-from-abroad,How can I invest in Indian mutual funds while living abroad?,Investing,solved,457,63,76.5
+home-loan-eligibility,"Can I get a home loan in India while living abroad, and how much?",Loans & Credit,solved,227,46,51.7
+capital-gains-shares,How much tax do I pay when I sell Indian shares as an NRI?,Tax,solved,172,25,46.0
+mutual-fund-tax-nri,How are my Indian mutual fund gains taxed as an NRI?,Tax,solved,115,26,51.7
 fcnr-deposits,"What is an FCNR deposit, and is it better than an NRE fixed deposit?",Banking & Accounts,needs_review,101,41,26.8
 returning-loans,"I'm moving back to India: can I get a home, car or personal loan?",Returning to India,needs_review,100,8,37.2
 tds-property-sale,"How much TDS is deducted when I sell property in India, and can I reduce it?",Property,needs_review,73,17,16.6

@@ -1,7 +1,7 @@
 {
   "pain_point": "home-loan-eligibility",
-  "author_type": "ai_draft",
-  "status": "needs_review",
+  "author_type": "editor",
+  "status": "solved",
   "short_answer": "Yes. Indian banks and housing finance companies lend to NRIs for homes in India. You can usually borrow up to 75–90% of the property value, depending on the loan size, and repay from your NRE or NRO account.",
   "body_md": "## Quick answer\n\n- NRIs and OCI holders **can** take a home loan in India to buy, build or renovate a residential property.\n- Loans are **not available for agricultural land, plantations or farmhouses**, which NRIs cannot buy.\n- You can borrow up to a share of the property value set by RBI rules, and the bank also checks your income.\n- Repay through **NRE, NRO or FCNR accounts**, Indian rental income, or a close relative in India.\n\n## How much can you borrow?\n\n| Loan amount | Maximum share of property value (RBI cap) |\n|---|---|\n| Up to ₹30 lakh | 90% |\n| ₹30 lakh to ₹75 lakh | 80% |\n| Above ₹75 lakh | 75% |\n\nThe rest is your down payment. Banks also limit the loan so that all your monthly loan payments stay within a share of your income, commonly around half.\n\n## What banks usually look at\n\n| Factor | Typical expectation (varies by lender) |\n|---|---|\n| Work abroad | Often at least 1–2 years overseas, with a stable job |\n| Income | A minimum monthly salary set by each lender |\n| Age | Loan to end by your retirement age |\n| Tenure | Often shorter than for residents, commonly up to 15–20 years |\n| Interest rate | Usually a little higher than resident rates |\n\n## Documents usually needed\n\n- Passport, visa or residence permit, and work permit\n- Employment contract and recent salary slips\n- Overseas bank statements (often 6 months) and Indian NRE/NRO statements\n- PAN card\n- Property documents and sale agreement\n- A power of attorney for someone in India, if you will not be there to sign\n\n## Common mistakes\n\n- Comparing only interest rates and missing processing fees, insurance bundling and prepayment terms.\n- Not appointing a power of attorney early, which delays registration and loan disbursement.\n- Assuming a home loan tax deduction will help: it only matters if you have taxable income in India, and depends on your tax regime.\n\n_This is general information, not financial advice. Terms vary by lender and change often._",
   "steps": [
@@ -17,19 +17,23 @@
       "title": "Master Circular: Housing Finance (loan-to-value limits)",
       "publisher": "Reserve Bank of India",
       "url": "https://www.rbi.org.in/Scripts/BS_ViewMasCirculardetails.aspx?id=12824",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "Master Direction: Borrowing and Lending in Indian Rupees with NRIs/PIOs (housing loans)",
       "publisher": "Reserve Bank of India",
       "url": "https://www.rbi.org.in/Scripts/BS_ViewMasCirculardetails.aspx?id=10191",
-      "kind": "official"
+      "kind": "official",
+      "verified": true
     },
     {
       "title": "NRI home loan eligibility and documents",
       "publisher": "Kotak Mahindra Bank",
       "url": "https://www.kotak.bank.in/en/stories-in-focus/loans/home-loan/nri-home-loan-eligibility-criteria-and-documentation.html",
-      "kind": "bank"
+      "kind": "bank",
+      "verified": true
     }
-  ]
+  ],
+  "last_verified_at": "2026-12-07"
 }
