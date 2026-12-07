@@ -3313,335 +3313,305 @@ onkeydown="if(event.key==='Enter'){event.preventDefault();renderRates();renderMa
   <!-- TAB: NRI CREDIT CARDS -->
   <div class="tool-section" id="tab-cards">
     <div class="tool-hd">
-      <h2 class="tool-title">&#128179; NRI Credit Card Comparison</h2>
-      <p class="tool-sub">Compare multi-currency international cards and Indian bank NRI credit cards &mdash; filter by where you live and what matters most to you.</p>
+      <h2 class="tool-title">&#128179; Which credit card should you carry?</h2>
+      <p class="tool-sub">Answer three questions. We rank the cards an NRI can actually get, show what each one pays back in a year at your spend, and how to squeeze more out of the points.</p>
     </div>
 
-    <!-- Filter bar -->
-    <div class="cc-bar">
-      <div class="cc-type-row">
-        <button class="cc-type active" onclick="ccType('all',this)">All Cards</button>
-        <button class="cc-type" onclick="ccType('intl',this)">&#127758; International</button>
-        <button class="cc-type" onclick="ccType('india',this)">&#127470;&#127475; Indian Bank</button>
-      </div>
-      <div class="cc-filter-row">
-        <span class="cc-filter-lbl">Your country:</span>
-        <div class="cc-chips" id="cc-country-chips">
-          <button class="cc-chip active" onclick="ccCountry('all',this)">All</button>
-          <button class="cc-chip" onclick="ccCountry('UAE',this)">UAE / Gulf</button>
-          <button class="cc-chip" onclick="ccCountry('US',this)">US</button>
-          <button class="cc-chip" onclick="ccCountry('UK',this)">UK</button>
-          <button class="cc-chip" onclick="ccCountry('SG',this)">Singapore</button>
-          <button class="cc-chip" onclick="ccCountry('AU',this)">Australia</button>
+    <div class="cf-box">
+      <div class="cf-q">
+        <div class="cf-ql"><span class="cf-n">1</span>Where will you use it most?</div>
+        <div class="cf-opts" data-k="where">
+          <button class="cf-o active" data-v="india">On trips to India</button>
+          <button class="cf-o" data-v="home">Where I live now</button>
+          <button class="cf-o" data-v="both">Both</button>
         </div>
       </div>
-      <div class="cc-filter-row">
-        <span class="cc-filter-lbl">Annual fee:</span>
-        <div class="cc-chips" id="cc-fee-chips">
-          <button class="cc-chip active" onclick="ccFee('all',this)">All fees</button>
-          <button class="cc-chip" onclick="ccFee('free',this)">Free only</button>
-          <button class="cc-chip" onclick="ccFee('paid',this)">Paid cards</button>
+      <div class="cf-q" id="cf-q-bank">
+        <div class="cf-ql"><span class="cf-n">2</span>Where do you bank in India?</div>
+        <div class="cf-opts" data-k="bank">
+          <button class="cf-o" data-v="HDFC">HDFC</button>
+          <button class="cf-o" data-v="ICICI">ICICI</button>
+          <button class="cf-o" data-v="Axis">Axis</button>
+          <button class="cf-o active" data-v="any">Other / none yet</button>
         </div>
+      </div>
+      <div class="cf-q" id="cf-q-home" style="display:none">
+        <div class="cf-ql"><span class="cf-n">2</span>Which country do you live in?</div>
+        <div class="cf-opts" data-k="ctry">
+          <button class="cf-o" data-v="UAE">UAE / Gulf</button>
+          <button class="cf-o active" data-v="US">US</button>
+          <button class="cf-o" data-v="UK">UK</button>
+          <button class="cf-o" data-v="SG">Singapore</button>
+          <button class="cf-o" data-v="AU">Australia</button>
+        </div>
+      </div>
+      <div class="cf-q">
+        <div class="cf-ql"><span class="cf-n">3</span>What do you want back?</div>
+        <div class="cf-opts" data-k="want">
+          <button class="cf-o active" data-v="value">Most value overall</button>
+          <button class="cf-o" data-v="miles">Flights &amp; lounges</button>
+          <button class="cf-o" data-v="cheap">Lowest annual fee</button>
+        </div>
+      </div>
+      <div class="cf-q cf-spend" id="cf-q-spend">
+        <div class="cf-ql">Card spend in India per month <b id="cf-spend-v">&#8377;50,000</b></div>
+        <input type="range" id="cf-spend" min="10000" max="300000" step="5000" value="50000" aria-label="Monthly card spend in India">
+        <div class="cf-hint">Count what you would put on the card: flights home, hotels, shopping, family bills. Rent, fuel and wallet top-ups mostly earn nothing.</div>
       </div>
     </div>
 
-    <!-- International Cards Section -->
-    <div class="cc-section" id="cc-sec-intl">
-      <div class="cc-sec-hd">
-        <div class="cc-sec-icon">&#127758;</div>
-        <div>
-          <div class="cc-sec-title">Multi-Currency International Cards</div>
-          <div class="cc-sec-sub">Zero or near-zero forex fees for daily spending abroad and ATM withdrawals. These cards are issued in the country where you live.</div>
-        </div>
+    <div id="cf-india-wrap">
+      <div class="cf-res-hd">
+        <div class="cf-res-t">Indian bank cards for NRIs</div>
+        <div class="cf-res-s" id="cf-india-sum"></div>
       </div>
-      <div class="cc-grid" id="cc-grid-intl"></div>
-      <p class="cc-no-results" id="cc-no-intl" style="display:none">No international cards match your filters. Try selecting "All" to reset.</p>
+      <div id="cf-india"></div>
     </div>
 
-    <!-- Indian Bank Cards Section -->
-    <div class="cc-section" id="cc-sec-india">
-      <div class="cc-sec-hd">
-        <div class="cc-sec-icon">&#127470;&#127475;</div>
-        <div>
-          <div class="cc-sec-title">Indian Bank NRI Credit Cards</div>
-          <div class="cc-sec-sub">Issued by Indian banks and secured against your NRE or NRO fixed deposit. Use for India spending, lounge access during visits, and earning rewards in INR.</div>
-        </div>
+    <div id="cf-home-wrap" style="display:none">
+      <div class="cf-res-hd">
+        <div class="cf-res-t">Cards issued where you live</div>
+        <div class="cf-res-s">For everyday spending abroad and for paying in rupees on trips without a foreign-currency fee.</div>
       </div>
-      <div class="cc-grid" id="cc-grid-india"></div>
-      <p class="cc-no-results" id="cc-no-india" style="display:none">No Indian bank cards match your current filters.</p>
+      <div id="cf-home"></div>
     </div>
 
-    <p class="cc-disclaimer">&#8505;&#65039; Card fees and features change frequently &mdash; verify on the issuer website before applying. Indian NRI cards are typically secured against an NRE/NRO fixed deposit (no Indian credit history required). This is not financial advice.</p>
+    <div class="cf-rules">
+      <div class="cf-rules-t">&#128161; Seven habits that double what your points are worth</div>
+      <ol>
+        <li><b>Redeem for flights and hotels, not cash.</b> The same HDFC or Axis point is usually worth two to four times more on the bank's own travel portal or as airline miles than as statement credit or vouchers.</li>
+        <li><b>Book through the bank's portal when it pays extra.</b> HDFC SmartBuy and Axis Travel EDGE add bonus points on flights and hotels, up to a monthly cap. Check the cap before a big booking.</li>
+        <li><b>Know what earns zero.</b> Rent, fuel, wallet top-ups and government payments earn nothing on most cards, and some charge a 1% fee on them. Use a debit card or UPI for those.</li>
+        <li><b>Hit the milestone, then stop.</b> Fee waivers and milestone bonuses (for example Axis Atlas pays 2,500 miles at &#8377;3 lakh a year) are often worth more than the points themselves.</li>
+        <li><b>Abroad, pay in the local currency.</b> If a shop or ATM offers to charge you in rupees, say no. That "dynamic currency conversion" costs 1% to 3.5% extra on Indian cards.</li>
+        <li><b>Do not let points die.</b> HDFC points last three years and are cancelled if the card is unused for 365 days. Put one small bill on the card every few months.</li>
+        <li><b>Link the card to your NRE account.</b> NRE auto-debit gets you a card that works worldwide. NRO-linked NRI cards at HDFC and ICICI work in India only.</li>
+      </ol>
+      <a class="cf-guide" href="/nri-credit-card-india">Read the full NRI credit card guide: eligibility, FD rules and what changes in 2027 &#8594;</a>
+    </div>
+
+    <p class="cc-disclaimer">&#8505;&#65039; Earn rates, fees and caps checked on the banks' own pages on 7 December 2026. Banks change these often; the value figures assume &#8377;1 per airline mile and the point values shown in each card. Approval is at the bank's discretion. This is not financial advice.</p>
 
   <style>
   /* ── NRI Credit Cards Tab ──────────────────────────────── */
-  .tool-hd{margin-bottom:1.25rem}
+  .tool-hd{margin-bottom:1.1rem}
   .tool-title{font-size:1.3rem;font-weight:700;color:var(--text);margin:0 0 .35rem}
-  .tool-sub{font-size:.82rem;color:var(--muted);margin:0;line-height:1.5}
-  .cc-bar{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.3rem;margin-bottom:1.5rem;display:flex;flex-direction:column;gap:.7rem}
-  .cc-type-row{display:flex;gap:.5rem;flex-wrap:wrap}
-  .cc-type{background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2);border-radius:8px;color:var(--muted);font-size:.8rem;font-weight:600;padding:.42rem .85rem;cursor:pointer;transition:all .2s}
-  .cc-type:hover,.cc-type.active{background:rgba(99,102,241,0.22);border-color:rgba(99,102,241,0.55);color:var(--text)}
-  .cc-filter-row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
-  .cc-filter-lbl{font-size:.72rem;color:var(--muted);font-weight:600;min-width:95px;white-space:nowrap}
-  .cc-chips{display:flex;gap:.4rem;flex-wrap:wrap}
-  .cc-chip{background:var(--elevated);border:1px solid var(--border);border-radius:20px;color:var(--muted);font-size:.72rem;padding:.28rem .72rem;cursor:pointer;transition:all .2s}
-  .cc-chip:hover,.cc-chip.active{background:rgba(99,102,241,0.18);border-color:#6366f1;color:var(--text)}
-  .cc-section{margin-bottom:2rem}
-  .cc-sec-hd{display:flex;align-items:flex-start;gap:.85rem;margin-bottom:1.1rem;padding:.85rem 1rem;background:var(--elevated);border-radius:10px;border-left:3px solid rgba(99,102,241,0.5)}
-  .cc-sec-icon{font-size:1.4rem;line-height:1;flex-shrink:0}
-  .cc-sec-title{font-size:.92rem;font-weight:700;color:var(--text);margin-bottom:.18rem}
-  .cc-sec-sub{font-size:.76rem;color:var(--muted);line-height:1.45}
-  .cc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1rem}
-  .cc-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.2rem;display:flex;flex-direction:column;gap:.8rem;transition:border-color .2s,transform .2s}
-  .cc-card:hover{border-color:rgba(99,102,241,0.4);transform:translateY(-2px)}
-  .cc-badge{display:inline-block;font-size:.62rem;font-weight:700;padding:.18rem .55rem;border-radius:12px;color:#fff;letter-spacing:.04em;margin-bottom:.3rem}
-  .cc-name{font-size:.98rem;font-weight:700;color:var(--text);line-height:1.2}
-  .cc-issuer{font-size:.72rem;color:var(--muted);margin-top:.12rem}
-  .cc-ctype{font-size:.67rem;color:#818cf8;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2);border-radius:4px;padding:.12rem .45rem;display:inline-block;margin-top:.28rem}
-  .cc-specs{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;background:var(--elevated);border-radius:8px;padding:.7rem}
-  .cc-spec{display:flex;flex-direction:column;gap:.12rem}
-  .cc-spec-l{font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
-  .cc-spec-v{font-size:.78rem;color:var(--text2);font-weight:600}
-  .cc-feats{margin:0;padding:0 0 0 1rem;display:flex;flex-direction:column;gap:.3rem}
-  .cc-feats li{font-size:.76rem;color:var(--text2);line-height:1.4}
-  .cc-note{font-size:.73rem;color:#a5b4fc;background:rgba(99,102,241,0.08);border-left:2px solid rgba(99,102,241,0.4);padding:.45rem .7rem;border-radius:0 6px 6px 0;line-height:1.4}
-  .cc-stars{font-size:.74rem;color:#fbbf24;letter-spacing:.04em}
-  .cc-stars span{color:var(--muted);margin-left:.25rem;font-size:.72rem}
-  .cc-apply{display:block;text-align:center;padding:.6rem 1rem;background:rgba(99,102,241,0.13);border:1px solid rgba(99,102,241,0.3);border-radius:8px;color:#a5b4fc;font-size:.78rem;font-weight:600;text-decoration:none;transition:all .2s;margin-top:auto}
-  .cc-apply:hover{background:rgba(99,102,241,0.28);border-color:#6366f1;color:var(--text)}
-  .cc-no-results{font-size:.83rem;color:var(--muted);text-align:center;padding:1.75rem;background:var(--elevated);border-radius:8px;border:1px dashed var(--border);margin:0}
-  .cc-disclaimer{font-size:.73rem;color:var(--muted);text-align:center;padding:.8rem;line-height:1.5;border-top:1px solid var(--border);margin-top:.5rem}
-  @media(max-width:600px){.cc-grid{grid-template-columns:1fr}.cc-filter-row{flex-direction:column;align-items:flex-start}.cc-filter-lbl{min-width:unset}}
+  .tool-sub{font-size:.84rem;color:var(--muted);margin:0;line-height:1.5}
+  .cf-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.25rem;margin-bottom:1.4rem;display:grid;gap:1rem}
+  .cf-ql{font-size:.8rem;font-weight:700;color:var(--text);margin-bottom:.45rem;display:flex;align-items:center;gap:.45rem}
+  .cf-ql b{color:#a5b4fc;margin-left:.3rem}
+  .cf-n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:rgba(99,102,241,.25);color:#c7d2fe;font-size:.68rem}
+  .cf-opts{display:flex;gap:.45rem;flex-wrap:wrap}
+  .cf-o{background:var(--elevated);border:1px solid var(--border);border-radius:20px;color:var(--text2);font-size:.78rem;padding:.42rem .9rem;cursor:pointer;transition:all .15s;font-family:inherit}
+  .cf-o:hover{border-color:#6366f1}
+  .cf-o.active{background:rgba(99,102,241,.22);border-color:#6366f1;color:var(--text);font-weight:600}
+  .cf-spend input{width:100%;accent-color:#6366f1}
+  .cf-hint{font-size:.7rem;color:var(--muted);margin-top:.3rem;line-height:1.45}
+  .cf-res-hd{margin:0 0 .7rem}
+  .cf-res-t{font-size:.95rem;font-weight:700;color:var(--text)}
+  .cf-res-s{font-size:.76rem;color:var(--muted);margin-top:.15rem;line-height:1.45}
+  #cf-india,#cf-home{display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.6rem}
+  .cf-row{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .2s}
+  .cf-row.top{border-color:rgba(16,185,129,.55);box-shadow:0 0 0 1px rgba(16,185,129,.25)}
+  .cf-main{display:grid;grid-template-columns:28px 1fr auto;gap:.8rem;align-items:center;padding:.85rem 1rem;cursor:pointer}
+  .cf-rank{font-size:.9rem;font-weight:800;color:var(--muted);text-align:center}
+  .cf-row.top .cf-rank{color:#34d399}
+  .cf-name{font-size:.93rem;font-weight:700;color:var(--text);line-height:1.25}
+  .cf-bank{font-size:.72rem;color:var(--muted);margin-top:.1rem}
+  .cf-tags{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.4rem}
+  .cf-tag{font-size:.64rem;padding:.12rem .45rem;border-radius:10px;background:var(--elevated);color:var(--text2);border:1px solid var(--border);white-space:nowrap}
+  .cf-tag.g{color:#6ee7b7;border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.08)}
+  .cf-tag.w{color:#fcd34d;border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.08)}
+  .cf-val{text-align:right;min-width:104px}
+  .cf-val-n{font-size:1.05rem;font-weight:800;color:#34d399;line-height:1.1}
+  .cf-val-n.neg{color:#f87171}
+  .cf-val-l{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .cf-more{font-size:.7rem;color:#a5b4fc;margin-top:.25rem;white-space:nowrap}
+  .cf-det{display:none;border-top:1px solid var(--border);padding:.9rem 1rem 1rem;background:var(--elevated)}
+  .cf-row.open .cf-det{display:block}
+  .cf-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-bottom:.85rem}
+  .cf-k{font-size:.6rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+  .cf-v{font-size:.78rem;color:var(--text);font-weight:600;margin-top:.1rem}
+  .cf-play{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+  .cf-play h4{font-size:.74rem;margin:0 0 .35rem;color:var(--text)}
+  .cf-play ul{margin:0;padding-left:1rem;display:flex;flex-direction:column;gap:.28rem}
+  .cf-play li{font-size:.75rem;color:var(--text2);line-height:1.45}
+  .cf-math{font-size:.72rem;color:var(--muted);margin-top:.8rem;line-height:1.5}
+  .cf-link{display:inline-block;margin-top:.7rem;font-size:.76rem;font-weight:600;color:#a5b4fc;text-decoration:none}
+  .cf-link:hover{text-decoration:underline}
+  .cf-rules{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.25rem;margin-bottom:1rem}
+  .cf-rules-t{font-size:.92rem;font-weight:700;color:var(--text);margin-bottom:.6rem}
+  .cf-rules ol{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.45rem}
+  .cf-rules li{font-size:.78rem;color:var(--text2);line-height:1.5}
+  .cf-rules b{color:var(--text)}
+  .cf-guide{display:inline-block;margin-top:.85rem;font-size:.8rem;font-weight:600;color:#a5b4fc;text-decoration:none}
+  .cf-guide:hover{text-decoration:underline}
+  .cc-disclaimer{font-size:.72rem;color:var(--muted);text-align:center;padding:.8rem;line-height:1.5;border-top:1px solid var(--border);margin-top:.5rem}
+  @media(max-width:640px){
+    .cf-main{grid-template-columns:22px 1fr;gap:.6rem}
+    .cf-val{grid-column:2;text-align:left;display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+    .cf-grid{grid-template-columns:1fr 1fr}
+    .cf-play{grid-template-columns:1fr}
+  }
   </style>
 
   <script>
   (function(){
-    var INTL=[
-      {id:'wise',name:'Wise Card',issuer:'Wise',ctype:'Prepaid Debit',
-       ctry:['UAE','US','UK','SG','AU'],fee:0,feeL:'Free',
-       s1l:'Annual Fee',s1v:'Free',s2l:'Forex Markup',s2v:'0.35 - 1.7%',s3l:'ATM',s3v:'Free up to $200/mo',s4l:'Best For',s4v:'Best overall',
-       feats:['Holds 40+ currencies at mid-market rate','0.35-1.7% conversion fee depending on currency pair','ATM free up to $200/mo then 1.75% + $1.50','Works in 150+ countries with physical and virtual card'],
-       note:'Mid-market rate - often 3-5% better than your bank',
-       badge:'Most Popular',bc:'#6366f1',link:'https://wise.com/us/card/',stars:4.8},
-      {id:'revolut',name:'Revolut Standard',issuer:'Revolut',ctype:'Prepaid Debit',
-       ctry:['UK','SG','AU','US'],fee:0,feeL:'Free',
-       s1l:'Annual Fee',s1v:'Free',s2l:'Forex Markup',s2v:'0% (weekdays)',s3l:'ATM',s3v:'Free up to £200/mo',s4l:'Best For',s4v:'UK and Europe NRIs',
-       feats:['0% forex fee on weekdays within monthly allowance','+1% on weekends and 0.5% over your monthly limit','Free ATM up to £200/month then 2%','Available in UK, EU, US, Singapore and Australia'],
-       note:'Upgrade to Premium (£9.99/mo) to remove all currency limits',
-       badge:'UK Favourite',bc:'#0ea5e9',link:'https://www.revolut.com/',stars:4.5},
-      {id:'niyo',name:'Niyo Global',issuer:'Niyo (SBM Bank India)',ctype:'Prepaid Debit (Visa)',
-       ctry:['UAE','US','UK','SG','AU'],fee:0,feeL:'Free',
-       s1l:'Annual Fee',s1v:'Free',s2l:'Forex Markup',s2v:'0% (Visa rate)',s3l:'ATM',s3v:'Free at select ATMs',s4l:'Best For',s4v:'Indian travelers',
-       feats:['Zero forex markup at Visa network rates worldwide','Load in INR from Indian account - spend in local currency','Free ATM withdrawals at select international ATMs','Best for Indians visiting abroad - issued from India'],
-       note:'Ideal for NRIs who travel back and forth and need an India-issued card',
-       badge:'India Issued',bc:'#f97316',link:'https://niyo.co/global',stars:4.3},
-      {id:'schwab',name:'Schwab Investor Checking',issuer:'Charles Schwab (US)',ctype:'Debit Card',
-       ctry:['US'],fee:0,feeL:'Free',
-       s1l:'Annual Fee',s1v:'Free',s2l:'Forex Markup',s2v:'0%',s3l:'ATM',s3v:'Unlimited rebates worldwide',s4l:'Best For',s4v:'US NRIs - ATM use',
-       feats:['Zero foreign transaction fees on all purchases','Unlimited ATM fee reimbursement at any ATM in the world','No monthly fee and no minimum balance required','Requires a free Schwab brokerage account to open'],
-       note:'The #1 pick for US-based NRIs - withdraw INR in India at zero cost',
-       badge:'Best ATM Card',bc:'#10b981',link:'https://www.schwab.com/checking',stars:4.9},
-      {id:'starling',name:'Starling Bank',issuer:'Starling Bank (UK)',ctype:'Current Account Debit',
-       ctry:['UK'],fee:0,feeL:'Free',
-       s1l:'Annual Fee',s1v:'Free',s2l:'Forex Markup',s2v:'0% (Mastercard)',s3l:'ATM',s3v:'Free globally',s4l:'Best For',s4v:'UK NRIs - daily use',
-       feats:['0% foreign transaction fee at Mastercard wholesale rates','Free ATM withdrawals anywhere in the world','UK current account with no monthly fee','Instant spending alerts and excellent budgeting tools'],
-       note:'UK equivalent of Charles Schwab - the go-to debit card for UK-based NRIs',
-       badge:'UK Best Debit',bc:'#8b5cf6',link:'https://www.starlingbank.com/',stars:4.7},
-      {id:'halifax',name:'Halifax Clarity',issuer:'Halifax (UK)',ctype:'Credit Card',
-       ctry:['UK'],fee:0,feeL:'Free',
-       s1l:'Annual Fee',s1v:'Free',s2l:'Forex Markup',s2v:'0% (Mastercard)',s3l:'ATM',s3v:'Cash advance fee applies',s4l:'Best For',s4v:'UK NRIs - backup CC',
-       feats:['0% foreign transaction fee on all purchases','No annual fee - good as a backup card','Mastercard rates are close to mid-market','Apply online - straightforward credit card'],
-       note:'Good no-fee credit card for UK NRIs spending in India during visits',
-       badge:'No-Fee UK CC',bc:'#0ea5e9',link:'https://www.halifax.co.uk/creditcards/clarity-card.html',stars:4.2},
-      {id:'chase-sp',name:'Chase Sapphire Preferred',issuer:'Chase (US)',ctype:'Travel Credit Card',
-       ctry:['US'],fee:95,feeL:'$95/yr',
-       s1l:'Annual Fee',s1v:'$95/yr',s2l:'Forex Markup',s2v:'0%',s3l:'ATM',s3v:'N/A (credit card)',s4l:'Best For',s4v:'US NRIs - travel rewards',
-       feats:['0% foreign transaction fee on all international purchases','3X points on dining and 2X on all travel spend','Valuable sign-up bonus - check current offer on Chase website','Transfer to Air India, United, Hyatt and 12+ airline and hotel partners'],
-       note:'Best rewards card for US-based NRIs who travel between US and India',
-       badge:'Top Rewards',bc:'#6366f1',link:'https://creditcards.chase.com/travel-credit-cards/sapphire/preferred',stars:4.6},
-      {id:'cap1',name:'Capital One Venture',issuer:'Capital One (US)',ctype:'Travel Credit Card',
-       ctry:['US'],fee:95,feeL:'$95/yr',
-       s1l:'Annual Fee',s1v:'$95/yr',s2l:'Forex Markup',s2v:'0%',s3l:'ATM',s3v:'N/A (credit card)',s4l:'Best For',s4v:'US NRIs - simple rewards',
-       feats:['0% foreign transaction fee on all purchases','2X miles on every single purchase - no category tracking','Sign-up bonus available - check current offer','Simple flat-rate rewards - ideal as a single everyday card'],
-       note:'Simpler than Chase Sapphire - perfect if you want one card for everything',
-       badge:'2X on All Spend',bc:'#d97706',link:'https://www.capitalone.com/credit-cards/venture/',stars:4.4},
-    ];
-
+    // Indian bank cards an NRI can get. Checked on the banks' pages, 7 Dec 2026.
+    // ppr = points earned per Rs 100; pv = rupee value of one point at its best normal use.
     var INDIA=[
-      {id:'hdfc-reg',name:'HDFC Regalia',issuer:'HDFC Bank',ctype:'Credit Card (FD-backed)',
-       fee:2500,feeL:'₹2,500/yr',
-       s1l:'Annual Fee',s1v:'₹2,500/yr',s2l:'Forex on Foreign Txns',s2v:'2% + GST',s3l:'Security',s3v:'NRE/NRO FD',s4l:'Lounge Access',s4v:'12 domestic + 6 intl',
-       feats:['Annual fee ₹2,500 - waived if you spend ₹3L in a year','4 reward points per ₹150 on dining and travel','12 domestic and 6 international lounge visits per year','Secured against NRE or NRO fixed deposit - no India credit score needed'],
-       note:'Most popular NRI credit card - best all-round option for India visits',
-       badge:'Most Popular',bc:'#6366f1',link:'https://www.hdfcbank.com/personal/pay/cards/credit-cards/nri-credit-card',stars:4.5},
-      {id:'axis-mag',name:'Axis Magnus',issuer:'Axis Bank',ctype:'Credit Card (FD-backed)',
-       fee:12500,feeL:'₹12,500/yr',
-       s1l:'Annual Fee',s1v:'₹12,500/yr',s2l:'Forex on Foreign Txns',s2v:'2% + GST',s3l:'Security',s3v:'NRE/NRO FD',s4l:'Lounge Access',s4v:'Unlimited domestic + intl',
-       feats:['Annual fee ₹12,500 - waived if you spend ₹15L in a year','12 EDGE Miles per ₹200 spend - best rewards rate in India','Unlimited domestic and international lounge access','Transfer miles to Air India, Singapore Airlines, Marriott and more'],
-       note:'Best rewards rate of any Indian NRI card - worth it for frequent premium travelers',
-       badge:'Best Rewards',bc:'#a855f7',link:'https://www.axisbank.com/retail/cards/credit-card/magnus-credit-card',stars:4.7},
-      {id:'sbi-elite',name:'SBI Card Elite',issuer:'SBI Card',ctype:'Credit Card (FD-backed)',
-       fee:4999,feeL:'₹4,999/yr',
-       s1l:'Annual Fee',s1v:'₹4,999/yr',s2l:'Forex on Foreign Txns',s2v:'1.99% + GST',s3l:'Security',s3v:'SBI NRE FD (YONO)',s4l:'Lounge Access',s4v:'6 domestic + 6 intl',
-       feats:['Annual fee ₹4,999 - waived on ₹10L annual spend','5X reward points on dining, groceries and departmental stores','6 domestic and 6 international lounge visits','Lowest forex surcharge (1.99%) among all Indian NRI cards'],
-       note:'Best for NRIs who spend heavily in India - lowest forex fee of the lot',
-       badge:'Lowest Forex Fee',bc:'#dc2626',link:'https://www.sbicard.com/en/personal/credit-cards/travel/sbi-card-elite.page',stars:4.1},
-      {id:'icici-nri',name:'ICICI Bank NRI Card',issuer:'ICICI Bank',ctype:'Credit Card (FD-backed)',
-       fee:1500,feeL:'₹1,500/yr',
-       s1l:'Annual Fee',s1v:'₹1,500/yr',s2l:'Forex on Foreign Txns',s2v:'3.5% + GST',s3l:'Security',s3v:'NRE/NRO FD',s4l:'Lounge Access',s4v:'Domestic lounges',
-       feats:['Annual fee ₹1,500 - affordable entry-level NRI card','Reward points on all India purchases','Domestic lounge access at select airports','FD-backed - no Indian credit history required to apply'],
-       note:'Good starter NRI card if you already hold an ICICI NRI savings account',
-       badge:'ICICI NRI',bc:'#0ea5e9',link:'https://www.icicibank.com/nri/cards/credit-cards',stars:3.9},
-      {id:'federal',name:'Federal Bank Celesta',issuer:'Federal Bank',ctype:'Credit Card (FD-backed)',
-       fee:500,feeL:'₹500/yr',
-       s1l:'Annual Fee',s1v:'₹500/yr',s2l:'Forex on Foreign Txns',s2v:'3.5% + GST',s3l:'Security',s3v:'NRE FD',s4l:'Lounge Access',s4v:'Yes (select airports)',
-       feats:['Very low annual fee of just ₹500','Reward points on all transactions','Lounge access at select Indian airports','Very popular among UAE and Gulf-based Kerala NRIs'],
-       note:'Federal Bank is widely used by Kerala/UAE NRIs. Lowest entry cost to an Indian NRI card.',
-       badge:'Lowest Annual Fee',bc:'#10b981',link:'https://www.federalbank.co.in/credit-cards',stars:4.0},
-      {id:'kotak-nri',name:'Kotak 811 NRI Card',issuer:'Kotak Mahindra Bank',ctype:'Credit Card (FD-backed)',
-       fee:0,feeL:'Free',
-       s1l:'Annual Fee',s1v:'Free',s2l:'Forex on Foreign Txns',s2v:'3.5% + GST',s3l:'Security',s3v:'NRE FD',s4l:'Lounge Access',s4v:'None',
-       feats:['Zero annual fee - best free Indian NRI credit card','Basic reward points on all India spending','Secured against NRE FD - no credit history needed','No lounge access - purely for spending convenience'],
-       note:'Best option if you want an Indian credit card without paying any annual fee',
-       badge:'No Annual Fee',bc:'#10b981',link:'https://www.kotak.com/en/personal-banking/cards/credit-cards.html',stars:3.7},
-      {id:'hdfc-infinia',name:'HDFC Infinia Metal',issuer:'HDFC Bank',ctype:'Credit Card (FD-backed)',
-       fee:12500,feeL:'₹12,500/yr',
-       s1l:'Annual Fee',s1v:'₹12,500/yr',s2l:'Forex on Foreign Txns',s2v:'2% + GST',s3l:'Security',s3v:'NRE/NRO FD',s4l:'Lounge Access',s4v:'Unlimited (Dreamfolks)',
-       feats:['Annual fee ₹12,500 - waived on ₹10L annual spend','5 reward points per ₹150 on all spend categories','Unlimited domestic and international lounge access via Dreamfolks','Premium metal card - top HDFC card for high-income NRI professionals'],
-       note:'Top-tier HDFC card with no category restrictions on rewards - best for NRIs with high India spend',
-       badge:'HDFC Top Card',bc:'#0f4c81',link:'https://www.hdfcbank.com/personal/pay/cards/credit-cards/infinia-credit-card',stars:4.6},
-      {id:'hdfc-millennia',name:'HDFC Millennia',issuer:'HDFC Bank',ctype:'Credit Card (FD-backed)',
-       fee:1000,feeL:'₹1,000/yr',
-       s1l:'Annual Fee',s1v:'₹1,000/yr',s2l:'Forex on Foreign Txns',s2v:'2% + GST',s3l:'Security',s3v:'NRE/NRO FD',s4l:'Lounge Access',s4v:'None',
-       feats:['Annual fee ₹1,000 - waived on ₹1L spend in a year','5% cashback on Amazon, Flipkart, Myntra and other online platforms','1% cashback on all other India purchases','Best entry-level cashback card for NRI online shopping in India'],
-       note:'Best for NRIs who shop online in India frequently - 5% back on top e-commerce sites',
-       badge:'Cashback Card',bc:'#0284c7',link:'https://www.hdfcbank.com/personal/pay/cards/credit-cards/millennia-credit-card',stars:4.1},
-      {id:'icici-sapphiro',name:'ICICI Sapphiro NRI',issuer:'ICICI Bank',ctype:'Credit Card (FD-backed)',
-       fee:3500,feeL:'₹3,500/yr',
-       s1l:'Annual Fee',s1v:'₹3,500/yr',s2l:'Forex on Foreign Txns',s2v:'3.5% + GST',s3l:'Security',s3v:'NRE/NRO FD',s4l:'Lounge Access',s4v:'Domestic + International',
-       feats:['Annual fee ₹3,500 - premium ICICI NRI offering','2 PAYBACK points per ₹100 on domestic spend, 4 points on international','Domestic and international lounge access included','Golf privileges and dining benefits across India'],
-       note:'Premium step-up from the basic ICICI NRI card - better rewards and international lounge access',
-       badge:'ICICI Premium',bc:'#b45309',link:'https://www.icicibank.com/nri/cards/credit-cards',stars:4.1},
-      {id:'icici-coral',name:'ICICI Coral NRI',issuer:'ICICI Bank',ctype:'Credit Card (FD-backed)',
-       fee:500,feeL:'₹500/yr',
-       s1l:'Annual Fee',s1v:'₹500/yr',s2l:'Forex on Foreign Txns',s2v:'3.5% + GST',s3l:'Security',s3v:'NRE/NRO FD',s4l:'Lounge Access',s4v:'1 domestic/quarter',
-       feats:['Very low annual fee of ₹500','2 PAYBACK points per ₹100 on all spends','1 complimentary domestic lounge visit per quarter','Ideal first NRI credit card for ICICI banking customers'],
-       note:'Best entry-level ICICI NRI card - low cost with basic lounge access',
-       badge:'ICICI Entry',bc:'#0ea5e9',link:'https://www.icicibank.com/nri/cards/credit-cards',stars:3.8},
-      {id:'sbi-prime',name:'SBI Card Prime',issuer:'SBI Card',ctype:'Credit Card (FD-backed)',
-       fee:2999,feeL:'₹2,999/yr',
-       s1l:'Annual Fee',s1v:'₹2,999/yr',s2l:'Forex on Foreign Txns',s2v:'3.5% + GST',s3l:'Security',s3v:'SBI NRE FD (YONO)',s4l:'Lounge Access',s4v:'8 domestic visits',
-       feats:['Annual fee ₹2,999 - waived on ₹3L annual spend','10X reward points on dining, grocery and department store spends','8 complimentary domestic lounge visits per year','Apply via YONO SBI NRI app - fully digital process'],
-       note:'Best mid-range SBI card for NRIs who spend on dining and groceries during India visits',
-       badge:'SBI Mid-Tier',bc:'#be123c',link:'https://www.sbicard.com/en/personal/credit-cards/rewards/sbi-card-prime.page',stars:4.0},
-      {id:'indusind-pinnacle',name:'IndusInd Pinnacle NRI',issuer:'IndusInd Bank',ctype:'Credit Card (FD-backed)',
-       fee:6999,feeL:'₹6,999/yr',
-       s1l:'Annual Fee',s1v:'₹6,999/yr',s2l:'Forex on Foreign Txns',s2v:'2% + GST',s3l:'Security',s3v:'NRE/NRO FD',s4l:'Lounge Access',s4v:'Unlimited domestic',
-       feats:['Annual fee ₹6,999 - waived on ₹6L annual spend','1.5 reward points per ₹100 on all spends','Unlimited complimentary domestic lounge access','Lower forex surcharge of 2% - good for frequent India visitors'],
-       note:'Good premium option if you bank with IndusInd - unlimited domestic lounges and low forex fee',
-       badge:'IndusInd Premium',bc:'#7c3aed',link:'https://www.indusind.com/in/en/personal/cards/credit-card.html',stars:3.9},
-      {id:'yes-first',name:'YES First Preferred',issuer:'YES Bank',ctype:'Credit Card (FD-backed)',
-       fee:2500,feeL:'₹2,500/yr',
-       s1l:'Annual Fee',s1v:'₹2,500/yr',s2l:'Forex on Foreign Txns',s2v:'3% + GST',s3l:'Security',s3v:'NRE FD',s4l:'Lounge Access',s4v:'Yes (domestic)',
-       feats:['Annual fee ₹2,500 - waived on ₹3L annual spend','4 YES reward points per ₹100 on all purchases','Complimentary domestic airport lounge access','Secured against NRE FD - available to all NRIs'],
-       note:'Solid mid-range card from YES Bank - good rewards rate and reasonable annual fee',
-       badge:'YES Bank NRI',bc:'#0369a1',link:'https://www.yesbank.in/personal-banking/yes-individual/cards/credit-cards',stars:3.8},
+      {id:'infinia',name:'HDFC Infinia Metal',bank:'HDFC',fee:12500,waive:1000000,ppr:5/1.5,pv:1,miles:3,
+       forex:'2%',lounge:'Unlimited, worldwide',route:'NRI version against an HDFC NRE FD of at least &#8377;11 lakh',
+       tags:[['g','3.3% back on SmartBuy travel'],['','2% forex fee'],['','Unlimited lounges']],
+       earn:['5 points per &#8377;150 on most spends, so &#8377;100 earns 3.3 points.','Book flights and hotels on HDFC SmartBuy for bonus points, capped at 15,000 bonus points a month (of which only 3,000 can come from vouchers since 1 July 2026).','Grocery, utility and telecom spends earn at most 2,000 points a month each.'],
+       burn:['Best use: flights and hotels on SmartBuy at &#8377;1 a point, up to 70% of the booking. Cap: 1.5 lakh points a month.','Statement credit is worth far less. Use it only to clear points you cannot use.','Points expire after three years, and all of them go if the card is unused for 365 days.'],
+       link:'https://www.hdfc.bank.in/credit-cards/infinia-credit-card'},
+      {id:'regalia',name:'HDFC Regalia (NRI)',bank:'HDFC',fee:2500,waive:400000,ppr:4/1.5,pv:0.5,miles:1,
+       forex:'2%',lounge:'12 India + 6 abroad a year',route:'NRI version against an HDFC NRE FD of at least &#8377;4 lakh',
+       tags:[['g','Low fee, easy waiver'],['','2% forex fee'],['','18 lounge visits']],
+       earn:['4 points per &#8377;150. The Regalia Gold resident card also gives 5X on selected brands.','Annual spends of &#8377;5 lakh and &#8377;7.5 lakh each unlock a &#8377;5,000 flight voucher on Regalia Gold.','Fee of &#8377;2,500 is waived on &#8377;4 lakh of yearly spend (the NRI version may use &#8377;3 lakh; ask your branch).'],
+       burn:['Redeem on SmartBuy flights and hotels, where a point is worth about &#8377;0.50.','Vouchers and statement credit are worth less: skip them unless points are about to expire.'],
+       link:'https://www.hdfc.bank.in/credit-cards/regalia-gold-credit-card'},
+      {id:'magnus',name:'Axis Magnus',bank:'Axis',fee:12500,waive:2500000,tier:true,pv:0.4,miles:3,
+       forex:'2%',lounge:'Unlimited, worldwide',route:'Listed on Axis Bank\'s NRI page; usually against an FD or relationship. Ask your Axis RM',
+       tags:[['g','Big spenders earn double'],['w','Fee rises to &#8377;15,000 from Jul 2027'],['','2% forex fee']],
+       earn:['12 points per &#8377;200 on the first &#8377;1.5 lakh each month. From 1 Jan 2027, 24 points per &#8377;200 above that, capped at 20,000 bonus points a month.','Travel EDGE bookings earn 5X on up to &#8377;50,000 a month.','From 1 Apr 2027 Magnus points can no longer be pooled with points from other Axis cards.'],
+       burn:['Transfer 5 points to 2 airline or hotel miles across about 20 partners. That is where the value is.','Fee waived on &#8377;25 lakh of spend today. From July 2027 the fee is &#8377;15,000, waived only with &#8377;30 lakh kept with Axis.'],
+       link:'https://www.axis.bank.in/cards/credit-card/axis-bank-magnus-credit-card'},
+      {id:'atlas',name:'Axis Atlas',bank:'Axis',fee:5000,waive:0,ppr:2,pv:1,miles:3,ms:true,
+       forex:'3.5%',lounge:'8 India + 4 abroad (Silver tier)',route:'Listed on Axis Bank\'s NRI page. Ask your Axis RM',
+       tags:[['g','Milestone miles'],['w','3.5% forex fee: India use only'],['w','Partner transfers cut 1 Jan 2027']],
+       earn:['2 EDGE Miles per &#8377;100; 5 per &#8377;100 on Travel EDGE, airline and hotel websites.','Milestones: 2,500 miles at &#8377;3 lakh a year, another 2,500 at &#8377;7.5 lakh, another 5,000 at &#8377;15 lakh.','Rent, fuel, wallet, insurance, utilities and gold do not count toward milestones.'],
+       burn:['1 EDGE Mile = &#8377;1 on Travel EDGE flights and hotels.','Partner transfers pay 2 miles per EDGE Mile until 31 Dec 2026. From 1 Jan 2027 it falls to 1:1 or 2:1, so transfer before then if you have a plan for them.','Fee doubles to &#8377;10,000 for renewals from 1 July 2027.'],
+       link:'https://www.axis.bank.in/cards/credit-card/axis-bank-atlas-credit-card'},
+      {id:'em-emeralde',name:'Emirates Skywards ICICI Emeralde',bank:'ICICI',fee:10000,waive:0,ppr:2.5,pv:1,miles:3,
+       forex:'See ICICI MITC',lounge:'Unlimited, worldwide',route:'ICICI NRE offering. Needs &#8377;50 lakh with ICICI, age 25+, apply at a branch',
+       tags:[['g','Best for Gulf NRIs flying Emirates'],['','10,000 welcome miles'],['','Unlimited lounges']],
+       earn:['2.5 Skywards Miles per &#8377;100, credited straight to your Emirates account.','10,000 Skywards Miles on joining and Skywards Silver status.','Up to 10% off Emirates flights with the card\'s promo code.'],
+       burn:['Use miles for Emirates upgrades and long-haul award seats, where a mile goes furthest.','Combine with miles from flying: they land in the same Skywards account.'],
+       link:'https://www.icici.bank.in/personal-banking/cards/credit-card/emirates-skywards/emirates-emeralde'},
+      {id:'em-sapphiro',name:'Emirates Skywards ICICI Sapphiro',bank:'ICICI',fee:5000,waive:0,ppr:1.5,pv:1,miles:2,
+       forex:'See ICICI MITC',lounge:'Abroad + India (spend-based)',route:'ICICI NRE offering. Needs &#8377;50 lakh with ICICI, age 25+, apply at a branch',
+       tags:[['','5,000 welcome miles'],['','Skywards Silver'],['','Mid-tier fee']],
+       earn:['1.5 Skywards Miles per &#8377;100 per the card page (ICICI\'s overview page says 2; confirm in your MITC).','5,000 Skywards Miles on joining.'],
+       burn:['Same as Emeralde: Emirates upgrades and award seats. Good if you fly Emirates but spend under &#8377;10 lakh a year.'],
+       link:'https://www.icici.bank.in/personal-banking/cards/credit-card/emirates-skywards/emirates-sapphiro'},
+      {id:'coral',name:'ICICI NRI Coral / Secured Coral',bank:'ICICI',fee:500,waive:0,ppr:2,pv:0.25,miles:1,
+       forex:'See ICICI MITC',lounge:'1 India visit a quarter',route:'NRI Coral needs &#8377;50 lakh with ICICI. NRI Secured Coral is issued against an FD instead',
+       tags:[['g','Cheapest way in'],['','Builds Indian credit history'],['w','NRO-linked: India only']],
+       earn:['Basic rewards on retail and utilities; 25% off movie tickets twice a month.','The Secured Coral is the route if you do not have &#8377;50 lakh with ICICI.'],
+       burn:['Treat this as a card for India bills and a credit score, not for rewards.'],
+       link:'https://www.icici.bank.in/nri-banking/cards/credit-card'}
     ];
 
-    var _type='all', _ctry='all', _fee='all';
+    var HOME=[
+      {name:'Wise Card',bank:'Wise',ctry:['UAE','US','UK','SG','AU'],fee:'Free',tag:'Mid-market rate',
+       why:'Holds 40+ currencies and converts at the real exchange rate plus a small fee. Good for paying in rupees on India trips.',link:'https://wise.com/card/'},
+      {name:'Revolut Standard',bank:'Revolut',ctry:['UK','SG','AU','US'],fee:'Free',tag:'Weekday 0% fee',
+       why:'No conversion fee on weekdays within the monthly allowance; extra on weekends and above the limit.',link:'https://www.revolut.com/'},
+      {name:'Schwab Investor Checking',bank:'Charles Schwab',ctry:['US'],fee:'Free',tag:'ATM fees refunded',
+       why:'No foreign transaction fee and ATM fees refunded worldwide, so you can draw rupees in India at the network rate.',link:'https://www.schwab.com/checking'},
+      {name:'Chase Sapphire Preferred',bank:'Chase',ctry:['US'],fee:'$95/yr',tag:'Points transfer to airlines',
+       why:'No foreign transaction fee; points transfer to airline and hotel partners for flights home.',link:'https://creditcards.chase.com/travel-credit-cards/sapphire/preferred'},
+      {name:'Capital One Venture',bank:'Capital One',ctry:['US'],fee:'$95/yr',tag:'2X miles on everything',
+       why:'No foreign transaction fee and one flat earn rate, so there is nothing to track.',link:'https://www.capitalone.com/credit-cards/venture/'},
+      {name:'Starling Bank',bank:'Starling',ctry:['UK'],fee:'Free',tag:'0% abroad',
+       why:'UK current account debit card with no fee on spending abroad.',link:'https://www.starlingbank.com/'},
+      {name:'Halifax Clarity',bank:'Halifax',ctry:['UK'],fee:'Free',tag:'0% abroad, credit card',
+       why:'No-fee UK credit card with no foreign transaction fee on purchases.',link:'https://www.halifax.co.uk/creditcards/clarity-card.html'}
+    ];
 
-    function starsHTML(n){
-      var s='';
-      for(var i=1;i<=5;i++) s+=(i<=Math.floor(n))?'&#9733;':'&#9734;';
-      return s+'<span>'+n+'</span>';
+    var S={where:'india',bank:'any',ctry:'US',want:'value',spend:50000};
+
+    function inr(n){var neg=n<0;n=Math.round(Math.abs(n));var s=String(n),l=s.slice(-3),r=s.slice(0,-3);if(r)l=r.replace(/\B(?=(\d{2})+(?!\d))/g,',')+','+l;return (neg?'-':'')+'&#8377;'+l;}
+
+    function calc(c,m){
+      var yr=m*12,pts;
+      if(c.tier){var lo=Math.min(m,150000),hi=Math.max(0,m-150000);
+        pts=(lo*12/200+hi*12/200+Math.min(hi*12/200,20000))*12;}
+      else pts=yr*c.ppr/100;
+      var val=pts*c.pv;
+      if(c.ms){val+=(yr>=300000?2500:0)+(yr>=750000?2500:0)+(yr>=1500000?5000:0);}
+      var fee=(c.waive&&yr>=c.waive)?0:c.fee*1.18;
+      return {pts:pts,val:val,fee:fee,net:val-fee,yr:yr};
     }
 
-    function cardHTML(c){
-      var featsHtml='';
-      for(var i=0;i<c.feats.length;i++) featsHtml+='<li>'+c.feats[i]+'</li>';
-      return '<div class="cc-card">'+
-        '<div>'+
-          '<div class="cc-badge" style="background:'+c.bc+'">'+c.badge+'</div>'+
-          '<div class="cc-name">'+c.name+'</div>'+
-          '<div class="cc-issuer">'+c.issuer+'</div>'+
-          '<div class="cc-ctype">'+c.ctype+'</div>'+
+    function rowIndia(c,i){
+      var r=calc(c,S.spend),mine=(S.bank===c.bank);
+      var tags='';
+      if(mine)tags+='<span class="cf-tag g">You bank here: easiest approval</span>';
+      for(var t=0;t<c.tags.length;t++)tags+='<span class="cf-tag '+c.tags[t][0]+'">'+c.tags[t][1]+'</span>';
+      var li=function(a){var h='';for(var k=0;k<a.length;k++)h+='<li>'+a[k]+'</li>';return h;};
+      var feeTxt=r.fee===0?'waived at this spend':inr(r.fee)+' incl. GST';
+      return '<div class="cf-row'+(i===0?' top':'')+'" id="cf-'+c.id+'">'+
+        '<div class="cf-main" onclick="this.parentNode.classList.toggle(\'open\')">'+
+          '<div class="cf-rank">'+(i+1)+'</div>'+
+          '<div><div class="cf-name">'+c.name+'</div><div class="cf-bank">'+c.bank+' Bank &middot; fee '+inr(c.fee)+' + GST</div><div class="cf-tags">'+tags+'</div></div>'+
+          '<div class="cf-val"><div class="cf-val-l">Back per year</div><div class="cf-val-n'+(r.net<0?' neg':'')+'">'+inr(r.net)+'</div><div class="cf-more">How to max it &#9662;</div></div>'+
         '</div>'+
-        '<div class="cc-specs">'+
-          '<div class="cc-spec"><span class="cc-spec-l">'+c.s1l+'</span><span class="cc-spec-v">'+c.s1v+'</span></div>'+
-          '<div class="cc-spec"><span class="cc-spec-l">'+c.s2l+'</span><span class="cc-spec-v">'+c.s2v+'</span></div>'+
-          '<div class="cc-spec"><span class="cc-spec-l">'+c.s3l+'</span><span class="cc-spec-v">'+c.s3v+'</span></div>'+
-          '<div class="cc-spec"><span class="cc-spec-l">'+c.s4l+'</span><span class="cc-spec-v">'+c.s4v+'</span></div>'+
-        '</div>'+
-        '<ul class="cc-feats">'+featsHtml+'</ul>'+
-        '<div class="cc-note">'+c.note+'</div>'+
-        '<div class="cc-stars">'+starsHTML(c.stars)+'</div>'+
-        '<a class="cc-apply" href="'+c.link+'" target="_blank" rel="noopener">Learn More &amp; Apply &#8594;</a>'+
-      '</div>';
+        '<div class="cf-det">'+
+          '<div class="cf-grid">'+
+            '<div><div class="cf-k">Forex fee</div><div class="cf-v">'+c.forex+'</div></div>'+
+            '<div><div class="cf-k">Lounges</div><div class="cf-v">'+c.lounge+'</div></div>'+
+            '<div><div class="cf-k">Point value</div><div class="cf-v">'+(c.pv>=1?'&#8377;1':'&#8377;'+c.pv.toFixed(2))+' each</div></div>'+
+            '<div><div class="cf-k">Annual fee</div><div class="cf-v">'+feeTxt+'</div></div>'+
+          '</div>'+
+          '<div class="cf-play"><div><h4>&#11014;&#65039; Earn more</h4><ul>'+li(c.earn)+'</ul></div><div><h4>&#127919; Redeem smart</h4><ul>'+li(c.burn)+'</ul></div></div>'+
+          '<div class="cf-math"><b>How NRIs get it:</b> '+c.route+'.<br><b>Our maths:</b> '+inr(r.yr)+' a year earns about '+Math.round(r.pts).toLocaleString('en-IN')+' points, worth '+inr(r.val)+', minus '+(r.fee===0?'no fee':inr(r.fee)+' fee')+'.</div>'+
+          '<a class="cf-link" href="'+c.link+'" target="_blank" rel="noopener">Check current terms on the bank\'s site &#8599;</a>'+
+        '</div></div>';
+    }
+
+    function rowHome(c){
+      return '<div class="cf-row"><div class="cf-main" style="cursor:default">'+
+        '<div class="cf-rank">&#127758;</div>'+
+        '<div><div class="cf-name">'+c.name+'</div><div class="cf-bank">'+c.bank+' &middot; '+c.fee+'</div><div class="cf-tags"><span class="cf-tag g">'+c.tag+'</span></div>'+
+        '<div class="cf-hint" style="margin-top:.4rem">'+c.why+'</div></div>'+
+        '<div class="cf-val"><a class="cf-link" style="margin:0" href="'+c.link+'" target="_blank" rel="noopener">Details &#8599;</a></div>'+
+        '</div></div>';
     }
 
     function render(){
-      var ig=document.getElementById('cc-grid-intl');
-      var dg=document.getElementById('cc-grid-india');
-      var is=document.getElementById('cc-sec-intl');
-      var ds=document.getElementById('cc-sec-india');
-      var noI=document.getElementById('cc-no-intl');
-      var noD=document.getElementById('cc-no-india');
-
-      // Section visibility
-      is.style.display=(_type==='india')?'none':'';
-      ds.style.display=(_type==='intl')?'none':'';
-
-      // Render intl
-      if(_type!=='india'){
-        var h='',cnt=0;
-        for(var i=0;i<INTL.length;i++){
-          var c=INTL[i];
-          var showC=(_ctry==='all'||(c.ctry.indexOf(_ctry)>-1));
-          var showF=(_fee==='all')||(_fee==='free'&&c.fee===0)||(_fee==='paid'&&c.fee>0);
-          if(showC&&showF){h+=cardHTML(c);cnt++;}
-        }
-        ig.innerHTML=h;
-        noI.style.display=cnt===0?'':'none';
+      var showIn=S.where!=='home',showHome=S.where!=='india';
+      document.getElementById('cf-india-wrap').style.display=showIn?'':'none';
+      document.getElementById('cf-home-wrap').style.display=showHome?'':'none';
+      document.getElementById('cf-q-bank').style.display=showIn?'':'none';
+      document.getElementById('cf-q-spend').style.display=showIn?'':'none';
+      document.getElementById('cf-q-home').style.display=showHome?'':'none';
+      document.getElementById('cf-spend-v').innerHTML=inr(S.spend);
+      if(showIn){
+        var list=INDIA.slice();
+        list.sort(function(a,b){
+          var mb=(S.bank===b.bank)-(S.bank===a.bank);
+          if(S.want==='cheap')return (a.fee-b.fee)||mb;
+          var na=calc(a,S.spend).net,nb=calc(b,S.spend).net;
+          if(S.want==='miles'){var d=b.miles-a.miles;if(d)return d;}
+          return (nb-na)||mb;
+        });
+        var h='';for(var i=0;i<list.length;i++)h+=rowIndia(list[i],i);
+        document.getElementById('cf-india').innerHTML=h;
+        var best=calc(list[0],S.spend);
+        document.getElementById('cf-india-sum').innerHTML='At '+inr(S.spend)+' a month, <b>'+list[0].name+'</b> comes out on top'+(S.want==='cheap'?' on fee':' with about '+inr(best.net)+' back a year after its fee')+'. Tap any card for how to get more from it.';
       }
-
-      // Render india
-      if(_type!=='intl'){
-        var h2='',cnt2=0;
-        for(var j=0;j<INDIA.length;j++){
-          var c2=INDIA[j];
-          var showF2=(_fee==='all')||(_fee==='free'&&c2.fee===0)||(_fee==='paid'&&c2.fee>0);
-          if(showF2){h2+=cardHTML(c2);cnt2++;}
-        }
-        dg.innerHTML=h2;
-        noD.style.display=cnt2===0?'':'none';
+      if(showHome){
+        var hh='';for(var j=0;j<HOME.length;j++)if(HOME[j].ctry.indexOf(S.ctry)>-1)hh+=rowHome(HOME[j]);
+        if(S.ctry==='UAE')hh+='<div class="cf-hint" style="padding:.2rem .3rem">For Gulf NRIs flying home on Emirates, the Emirates Skywards ICICI cards above (choose "On trips to India") earn miles in the same account as your flights.</div>';
+        document.getElementById('cf-home').innerHTML=hh;
       }
     }
 
-    window.ccType=function(t,el){
-      _type=t;
-      var btns=document.querySelectorAll('.cc-type');
-      for(var i=0;i<btns.length;i++) btns[i].classList.remove('active');
-      el.classList.add('active');
-      render();
-    };
-    window.ccCountry=function(c,el){
-      _ctry=c;
-      var chips=document.querySelectorAll('#cc-country-chips .cc-chip');
-      for(var i=0;i<chips.length;i++) chips[i].classList.remove('active');
-      el.classList.add('active');
-      render();
-    };
-    window.ccFee=function(f,el){
-      _fee=f;
-      var chips=document.querySelectorAll('#cc-fee-chips .cc-chip');
-      for(var i=0;i<chips.length;i++) chips[i].classList.remove('active');
-      el.classList.add('active');
-      render();
-    };
-    window.initCards=function(){
-      if(!document.getElementById('cc-grid-intl').innerHTML) render();
-    };
+    var groups=document.querySelectorAll('#tab-cards .cf-opts');
+    for(var g=0;g<groups.length;g++){
+      groups[g].addEventListener('click',function(e){
+        var b=e.target.closest('.cf-o');if(!b)return;
+        var k=this.getAttribute('data-k'),bs=this.querySelectorAll('.cf-o');
+        for(var x=0;x<bs.length;x++)bs[x].classList.remove('active');
+        b.classList.add('active');S[k]=b.getAttribute('data-v');render();
+      });
+    }
+    document.getElementById('cf-spend').addEventListener('input',function(){S.spend=+this.value;render();});
+
+    window.initCards=function(){if(!document.getElementById('cf-india').innerHTML)render();};
   })();
   </script>
   </div>
