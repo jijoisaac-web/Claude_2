@@ -1,0 +1,46 @@
+{
+  "pain_point": "repatriate-money-from-india",
+  "author_type": "editor",
+  "status": "solved",
+  "short_answer": "Money in NRE and FCNR accounts can be sent abroad freely, with no limit. Money in an NRO account (rent, pension, sale of property, inheritance) can be sent abroad up to USD 1 million per financial year (April to March), after tax is paid. Moving NRO money to an NRE account counts toward the same limit. From 1 April 2026 you give the bank Form 145 (it replaced Form 15CA) and, where needed, a chartered accountant's certificate in Form 146 (it replaced Form 15CB).",
+  "body_md": "## Quick answer\n\n| Where the money is | Can you send it abroad? | Limit |\n|---|---|---|\n| **NRE account** | Yes, freely | None |\n| **FCNR deposit** | Yes, freely | None |\n| **NRO account** (rent, dividends, pension, sale proceeds, inheritance) | Yes, after tax | USD 1 million per financial year |\n| **NRO to NRE transfer** | Yes, after tax | Counts toward the same USD 1 million |\n\nAbove USD 1 million in a year, you need prior approval from the Reserve Bank of India.\n\n## The paperwork for NRO money\n\n| Form (from 1 April 2026) | Replaced | Who fills it | When |\n|---|---|---|---|\n| **Form 145** | Form 15CA | You, online on the income tax portal | For most remittances to a non-resident |\n| **Form 146** | Form 15CB | A chartered accountant | When the amount is taxable and above the threshold, to certify tax has been paid |\n\nYour bank will ask for these before it sends NRO money abroad. Keep proof of the source: a sale deed, rent agreement or succession papers.\n\n## Selling property in India\n\nThe buyer deducts TDS when you sell. After the sale, the proceeds go to your NRO account and can be sent abroad within the USD 1 million limit. If the property was bought with NRE money or foreign currency, the original purchase price can usually also be repatriated. Read [TDS when an NRI sells property](/solved/tds-property-sale/) for the tax side.\n\n## Common mistakes\n\n- Thinking NRO money cannot leave India: it can, within the limit, once tax is paid.\n- Forgetting that NRO to NRE transfers use up the USD 1 million limit.\n- Using the old form names: banks now ask for Form 145 and Form 146.\n- Not keeping proof of the source of the money, which delays the transfer.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a tax adviser._",
+  "steps": [
+    "Check which account the money is in: NRE and FCNR money can be sent abroad straight away.",
+    "For NRO money, make sure the tax on it has been paid (TDS deducted or tax return filed).",
+    "Get a chartered accountant to issue Form 146 if the bank needs it for the amount.",
+    "File Form 145 on the income tax portal and give the acknowledgement to your bank.",
+    "Ask the bank to send the money to your overseas account, with proof of the source.",
+    "Track the total for the financial year (April to March) so you stay within USD 1 million."
+  ],
+  "sources": [
+    {
+      "title": "Master Direction: Remittance of assets",
+      "publisher": "Reserve Bank of India",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10197",
+      "kind": "official",
+      "verified": true
+    },
+    {
+      "title": "Master Direction: Deposits and accounts",
+      "publisher": "Reserve Bank of India",
+      "url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10198",
+      "kind": "official",
+      "verified": true
+    },
+    {
+      "title": "Form 145 user manual",
+      "publisher": "Income Tax Department",
+      "url": "https://www.incometax.gov.in/iec/foportal/newformpage/forms/form145-UM",
+      "kind": "official",
+      "verified": true
+    },
+    {
+      "title": "Form 146 user manual",
+      "publisher": "Income Tax Department",
+      "url": "https://www.incometax.gov.in/iec/foportal/newformpage/forms/form146-UM",
+      "kind": "official",
+      "verified": true
+    }
+  ],
+  "last_verified_at": "2026-12-07"
+}

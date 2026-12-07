@@ -1,0 +1,32 @@
+{
+  "pain_point": "upi-for-nri",
+  "author_type": "editor",
+  "status": "solved",
+  "short_answer": "Yes, if you live in one of the 31 countries NPCI has approved, including the UAE, Saudi Arabia, Qatar, Kuwait, Oman, Bahrain, the UK, the USA, Canada, Australia, Singapore and Germany. You can link your NRE or NRO account to UPI with your international mobile number, through your Indian bank's app or BHIM, and pay people and shops in India.",
+  "body_md": "## Quick answer\n\n| Question | Answer |\n|---|---|\n| Which accounts? | NRE and NRO accounts |\n| Which mobile number? | Your international number, registered with your Indian bank |\n| Which countries? | 31 (list below) |\n| What can you do? | Pay people and merchants in India, in rupees |\n| Fees? | Usually none from the bank for UPI payments |\n\n## The 31 countries\n\nNPCI added 19 countries in October 2026, bringing the total to 31:\n\nAustralia, Bahrain, Bhutan, Brazil, Canada, France, Germany, Greece, Hong Kong, Ireland, Italy, Japan, Kuwait, Malaysia, Maldives, Nepal, Netherlands, New Zealand, Oman, Philippines, Portugal, Qatar, Saudi Arabia, Singapore, South Africa, Spain, Sweden, Thailand, UAE, UK, USA.\n\n## How to set it up\n\n1. Register your international mobile number with your Indian bank for the NRE or NRO account.\n2. Open the bank's app (or BHIM, or another UPI app that supports international numbers).\n3. Choose your country code and verify the number by SMS.\n4. Pick the NRE or NRO account and set your UPI PIN with your debit card.\n\n## Things to know\n\n- **NRE vs NRO:** paying from NRE uses money that was repatriable; paying from NRO uses Indian income. Pick the account that fits the payment.\n- **Limits** are set by your bank and are usually the same as for residents.\n- **UPI is for rupee payments in India.** To send money from abroad to India, a remittance service is still the way. See [the cheapest way to send money to India](/solved/send-money-to-india-cheapest/).\n\n## Common mistakes\n\n- Keeping an Indian SIM only for UPI: with the international-number option you may not need it.\n- Trying it from a country not yet on the list.\n- Not updating the mobile number with the bank first: UPI will not find the account.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a tax adviser._",
+  "steps": [
+    "Check that your country of residence is one of the 31 on NPCI's list.",
+    "Register your international mobile number with your Indian bank on the NRE or NRO account.",
+    "Install your bank's app or BHIM and choose your country code.",
+    "Verify the number by SMS and link the NRE or NRO account.",
+    "Set your UPI PIN with your debit card details.",
+    "Make a small test payment before you rely on it."
+  ],
+  "sources": [
+    {
+      "title": "UPI circular OC-161A: international mobile numbers for NRE/NRO accounts",
+      "publisher": "National Payments Corporation of India (NPCI)",
+      "url": "https://www.npci.org.in/uploads/UPI_OC_161_A_Digital_cc63c6c44f.pdf",
+      "kind": "official",
+      "verified": true
+    },
+    {
+      "title": "UPI for NRIs",
+      "publisher": "HDFC Bank",
+      "url": "https://www.hdfc.bank.in/nri-banking/services/unified-payment-interface-for-nri",
+      "kind": "bank",
+      "verified": true
+    }
+  ],
+  "last_verified_at": "2026-12-07"
+}

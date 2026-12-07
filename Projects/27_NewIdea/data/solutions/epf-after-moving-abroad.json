@@ -1,0 +1,32 @@
+{
+  "pain_point": "epf-after-moving-abroad",
+  "author_type": "editor",
+  "status": "solved",
+  "short_answer": "Your EPF stays yours. You can leave it in place or withdraw it in full: the EPF Scheme lets you withdraw everything before you leave for a job or permanent settlement abroad, without the usual two-month wait. If you leave it, it stops getting contributions; it becomes inoperative after 36 months but still earns interest until you turn 58. Withdrawal after 5 years of continuous service is tax-free.",
+  "body_md": "## Quick answer\n\n| Your choice | What happens |\n|---|---|\n| **Withdraw in full before you leave** | Allowed under para 69(1)(c) of the EPF Scheme for migration or a job abroad. Apply online with Form 19 once your KYC is complete. |\n| **Leave it in India** | No new contributions. After 36 months without contributions the account is marked inoperative, but interest continues until age 58. |\n| **Moving to a country with a Social Security Agreement on deputation** | You may keep contributing in India with a certificate of coverage and skip the foreign scheme. |\n\n## Tax on withdrawal\n\n| Service when you withdraw | Tax |\n|---|---|\n| 5 years or more of continuous service | Tax-free |\n| Less than 5 years | Taxable; TDS applies, at non-resident rates once you are an NRI |\n\nInterest earned after you stop working is taxable in the year it is credited.\n\n## The pension part (EPS)\n\nThe pension fund (EPS) follows different rules. With less than 10 years of service you can usually take a withdrawal benefit. With 10 years or more, you get a pension from age 58. If you move to a country with a Social Security Agreement with India, service there may count toward eligibility.\n\n## Before you leave\n\n- Complete KYC on the EPFO portal: Aadhaar (if you have one), PAN and bank account seeded to your UAN.\n- Make sure your exit date is updated by your employer.\n- Use an Indian bank account you will keep, such as an NRO account.\n- Estimate the amount with our [EPF calculator](/#epf).\n\n## Common mistakes\n\n- Leaving the account for years, then struggling with KYC from abroad.\n- Withdrawing before 5 years and forgetting the tax.\n- Closing the resident bank account linked to EPF before the money arrives.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a tax adviser._",
+  "steps": [
+    "Decide whether to withdraw now or leave the money in India.",
+    "Complete KYC on the EPFO member portal (UAN, PAN, bank account) while you are still in India.",
+    "Ask your employer to update your date of exit.",
+    "If withdrawing, file Form 19 online for EPF and Form 10C for the pension part.",
+    "Have the money paid to a bank account you will keep, then convert it to NRO status.",
+    "Keep the settlement statement for your tax return in the year of withdrawal."
+  ],
+  "sources": [
+    {
+      "title": "Employees' Provident Funds Scheme, 1952 (paragraph 69)",
+      "publisher": "Employees' Provident Fund Organisation (EPFO)",
+      "url": "https://pmvbry.epfindia.gov.in/employees-provident-funds-scheme/",
+      "kind": "official",
+      "verified": true
+    },
+    {
+      "title": "Moving abroad for a new job: what happens to your EPF savings",
+      "publisher": "Business Standard",
+      "url": "https://www.business-standard.com/finance/personal-finance/moving-abroad-for-a-new-job-here-s-what-happens-to-your-epf-savings-126030400644_1.html",
+      "kind": "news",
+      "verified": true
+    }
+  ],
+  "last_verified_at": "2026-12-07"
+}

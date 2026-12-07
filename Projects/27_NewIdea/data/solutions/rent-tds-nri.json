@@ -1,0 +1,32 @@
+{
+  "pain_point": "rent-tds-nri",
+  "author_type": "editor",
+  "status": "solved",
+  "short_answer": "A tenant paying rent to an NRI landlord must deduct TDS at 30% plus 4% cess (about 31.2%, more with surcharge), with no minimum amount. From 1 April 2026 this is under section 393(2) of the Income-tax Act, 2025 (it was section 195). The tenant needs a TAN to deduct and deposit it. You can cut the deduction with a lower-deduction certificate, or claim the extra back in your tax return.",
+  "body_md": "## Quick answer\n\n| | Resident landlord | NRI landlord |\n|---|---|---|\n| TDS rate | A low rate, and only above a monthly rent threshold | 30% + 4% cess ≈ 31.2% |\n| Minimum rent before TDS | Yes | **None**: TDS from the first rupee |\n| Tenant needs a TAN? | No | **Yes** |\n| Law from 1 April 2026 | Income-tax Act, 2025 | Section 393(2) (was section 195) |\n\n## What the tenant must do\n\n1. Get a TAN (Tax Deduction Account Number) online.\n2. Deduct TDS from each rent payment.\n3. Deposit it with the government and file the quarterly TDS return.\n4. Give you a TDS certificate so you can claim the credit.\n\nThe relief that lets buyers use PAN instead of TAN from 1 October 2026 covers buying property from an NRI, not rent.\n\n## How to pay less TDS\n\n- **Lower-deduction certificate:** apply to your assessing officer with an estimate of your income. If your actual tax is lower (rent after 30% standard deduction, minus home-loan interest), the officer can set a lower rate.\n- **File your return:** if too much was deducted, claim a refund.\n- **Ask a property manager** to handle TAN and returns if the tenant will not.\n\n## Where the rent should go\n\nRent is Indian income, so it goes into your NRO account. You can send it abroad within the USD 1 million a year limit once tax is paid. Work out the numbers with our [property TDS calculator](/#proptds).\n\n## Common mistakes\n\n- Tenant deducting at the resident rate: the tenant faces interest and penalties, and you may get a notice.\n- Rent paid into an NRE account: not allowed, as it is Indian income.\n- Not filing a return and losing the refund of excess TDS.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a tax adviser._",
+  "steps": [
+    "Tell your tenant you are an NRI so they deduct TDS correctly.",
+    "Make sure the tenant has a TAN and files the TDS returns.",
+    "Have the rent paid into your NRO account.",
+    "If your real tax is lower, apply for a lower-deduction certificate before the year starts.",
+    "Collect the TDS certificates and check them against Form 26AS / AIS.",
+    "File your Indian tax return to claim any refund."
+  ],
+  "sources": [
+    {
+      "title": "Income-tax Act, 2025 (section 393)",
+      "publisher": "Government of India (Gazette)",
+      "url": "https://egazette.gov.in/WriteReadData/2025/265620.pdf",
+      "kind": "official",
+      "verified": true
+    },
+    {
+      "title": "Finance Act, 2026",
+      "publisher": "Government of India (Gazette)",
+      "url": "https://egazette.gov.in/WriteReadData/2026/271439.pdf",
+      "kind": "official",
+      "verified": true
+    }
+  ],
+  "last_verified_at": "2026-12-07"
+}

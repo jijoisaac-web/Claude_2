@@ -26,7 +26,8 @@
       "related": [
         "nre-vs-nro-which-account",
         "dtaa-double-tax",
-        "fcnr-deposits"
+        "fcnr-deposits",
+        "rent-tds-nri"
       ]
     },
     {
@@ -193,7 +194,9 @@
       "related": [
         "capital-gains-shares",
         "dtaa-double-tax",
-        "nri-income-tax"
+        "nri-income-tax",
+        "repatriate-money-from-india",
+        "rent-tds-nri"
       ]
     },
     {
@@ -257,7 +260,8 @@
       ],
       "related": [
         "returning-accounts-deposits",
-        "nri-income-tax"
+        "nri-income-tax",
+        "epf-after-moving-abroad"
       ]
     },
     {
@@ -367,7 +371,8 @@
         "loans? for nris?"
       ],
       "related": [
-        "home-loan-eligibility"
+        "home-loan-eligibility",
+        "nri-credit-card-india"
       ]
     },
     {
@@ -384,7 +389,8 @@
       ],
       "related": [
         "nri-income-tax",
-        "convert-resident-account-to-nro"
+        "convert-resident-account-to-nro",
+        "aadhaar-for-nri"
       ]
     },
     {
@@ -409,7 +415,9 @@
       ],
       "related": [
         "nre-vs-nro-which-account",
-        "fcnr-deposits"
+        "fcnr-deposits",
+        "repatriate-money-from-india",
+        "upi-for-nri"
       ]
     },
     {
@@ -449,6 +457,117 @@
       ]
     },
     {
+      "slug": "nri-credit-card-india",
+      "title": "Can I get an Indian credit card as an NRI?",
+      "topic": "loans-credit",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "credit card"
+      ],
+      "related": [
+        "nre-vs-nro-which-account",
+        "personal-loan-nri",
+        "home-loan-eligibility"
+      ]
+    },
+    {
+      "slug": "repatriate-money-from-india",
+      "title": "How do I move my money from India to my account abroad?",
+      "topic": "sending-money",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "repatriat",
+        "1 million",
+        "usd 1 ?m",
+        "nro to nre",
+        "money (out of|from) india",
+        "15ca",
+        "15cb",
+        "form 145",
+        "form 146"
+      ],
+      "related": [
+        "nre-vs-nro-which-account",
+        "tds-property-sale",
+        "send-money-to-india-cheapest"
+      ]
+    },
+    {
+      "slug": "aadhaar-for-nri",
+      "title": "Can an NRI get an Aadhaar card, and do I need one?",
+      "topic": "documents-ids",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "aadha?ar"
+      ],
+      "related": [
+        "pan-card-for-nri",
+        "nri-financial-basics"
+      ]
+    },
+    {
+      "slug": "upi-for-nri",
+      "title": "Can I use UPI with my international mobile number?",
+      "topic": "banking-accounts",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "\\bupi\\b",
+        "bhim",
+        "google pay",
+        "phonepe",
+        "paytm"
+      ],
+      "related": [
+        "nre-vs-nro-which-account",
+        "send-money-to-india-cheapest"
+      ]
+    },
+    {
+      "slug": "epf-after-moving-abroad",
+      "title": "What happens to my EPF when I move abroad?",
+      "topic": "retirement-pension",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "\\bepf\\b",
+        "provident fund",
+        "\\bpf\\b",
+        "\\beps\\b"
+      ],
+      "related": [
+        "nri-income-tax",
+        "rnor-status",
+        "nre-vs-nro-which-account"
+      ]
+    },
+    {
+      "slug": "rent-tds-nri",
+      "title": "My tenant pays rent to me as an NRI: how much TDS is deducted?",
+      "topic": "property",
+      "countries": [
+        "ALL"
+      ],
+      "match": [
+        "\\brent",
+        "tenant",
+        "landlord"
+      ],
+      "related": [
+        "tds-property-sale",
+        "nre-nro-interest-tax",
+        "nri-income-tax"
+      ]
+    },
+    {
       "slug": "nri-financial-basics",
       "title": "I've just become an NRI: what money changes must I make first?",
       "topic": "banking-accounts",
@@ -464,7 +583,9 @@
         "nre-vs-nro-which-account",
         "convert-resident-account-to-nro",
         "mutual-funds-after-becoming-nri",
-        "pan-card-for-nri"
+        "pan-card-for-nri",
+        "upi-for-nri",
+        "aadhaar-for-nri"
       ]
     }
   ]

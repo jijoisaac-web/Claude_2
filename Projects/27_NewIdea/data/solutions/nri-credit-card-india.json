@@ -1,0 +1,39 @@
+{
+  "pain_point": "nri-credit-card-india",
+  "author_type": "editor",
+  "status": "solved",
+  "short_answer": "Yes. Most Indian banks issue NRI credit cards in one of two ways: against a fixed deposit you keep with them (HDFC, ICICI's Secured Coral), or on your relationship with the bank (ICICI asks for about ₹50 lakh with them). The bill is paid by auto-debit from your NRE or NRO account. A card linked to an NRE account can usually be used worldwide; one linked to an NRO account usually works only in India.",
+  "body_md": "## Quick answer\n\n| Route | What the bank asks for | Card works |\n|---|---|---|\n| **Against a fixed deposit** | An FD with the same bank; limit is a share of the FD (HDFC: up to 90%) | Depends on the account it is paid from |\n| **On your relationship** | A large balance with the bank (ICICI: about ₹50 lakh), age and address proof | Depends on the account it is paid from |\n| **Paid from an NRE account** | Auto-debit set up from NRE | Usually India and abroad |\n| **Paid from an NRO account** | Auto-debit set up from NRO | Usually India only |\n\n## How the main banks do it\n\n| Bank | How it works for NRIs |\n|---|---|\n| **HDFC Bank** | NRI versions of cards such as Regalia and Infinia, issued against an HDFC fixed deposit (about ₹4 lakh for Regalia, ₹11 lakh for Infinia). Limit up to 90% of the FD. The full bill is auto-debited. HDFC's online \"card against FD\" scheme does not take NRI deposits, so apply through your relationship manager or branch. |\n| **ICICI Bank** | Unsecured cards for NRIs who keep about ₹50 lakh with the bank, aged 25 to 58 (65 if self-employed), as primary account holder with overseas address proof. Apply at a branch. Cards paid from an NRO account work only in India. The NRI Secured Coral card is issued against an FD instead. |\n| **Axis Bank** | Lists cards such as Magnus, Reserve, Atlas, Select and Privilege on its NRI page; check eligibility with the bank. |\n\n## Is it worth it?\n\nAn Indian card is useful if you spend in India often: on family bills, travel, school fees or shopping. You earn points in rupees and avoid foreign-exchange fees on Indian spends. If you rarely spend in India, a good card from your country of residence usually works out better. Our [card finder](/#cards) compares both, and our [NRI credit card guide](/nri-credit-card-india) explains how to get the most out of the points.\n\n## Common mistakes\n\n- Applying online on the resident form: NRI cards go through a separate process, usually a branch or relationship manager.\n- Linking the card to an NRO account and then finding it does not work abroad.\n- Breaking the FD that secures the card: the card is cancelled with it.\n- Keeping a resident card after becoming an NRI. Tell the bank and move to an NRI card.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a tax adviser._",
+  "steps": [
+    "Decide whether you will really spend in India; if not, a card from your country of residence may suit you better.",
+    "Ask your existing Indian bank first: it already has your KYC and NRE/NRO accounts.",
+    "Choose the route: an FD-backed card (HDFC, ICICI Secured Coral) or a relationship card (ICICI, about ₹50 lakh with the bank).",
+    "Set up auto-debit from your NRE account if you want to use the card abroad as well.",
+    "Apply through your relationship manager or a branch with your passport, visa or residence proof and overseas address proof.",
+    "Use the points well: compare cards and redemption values with our card finder before you pick one."
+  ],
+  "sources": [
+    {
+      "title": "NRI credit card FAQs",
+      "publisher": "ICICI Bank",
+      "url": "https://www.icici.bank.in/nri-banking/cards/credit-card/faqs",
+      "kind": "bank",
+      "verified": true
+    },
+    {
+      "title": "Infinia credit card",
+      "publisher": "HDFC Bank",
+      "url": "https://www.hdfc.bank.in/credit-cards/infinia-credit-card",
+      "kind": "bank",
+      "verified": true
+    },
+    {
+      "title": "NRI banking",
+      "publisher": "Axis Bank",
+      "url": "https://www.axis.bank.in/nri",
+      "kind": "bank",
+      "verified": true
+    }
+  ],
+  "last_verified_at": "2026-12-07"
+}

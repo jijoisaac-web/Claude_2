@@ -370,14 +370,24 @@ def build(public_only: bool, out=None) -> None:
 
         metoo_html = (f'<div class="box" style="background:var(--butter)"><div class="stat" id="metoo-count">{p["me_too_count"]:,}</div>people said “me too”'
                       f'<div style="margin-top:12px"><button class="pill solid" data-metoo="{esc(p["slug"])}">I have this problem too</button></div></div>') if preview else ""
+        if n_queries >= 2:
+            lead_html = (f'<p class="lead">People asked this <b>{n_queries} different ways</b> on Google in the last three months. '
+                         'Here is one clear answer.</p>')
+            chips_html = chips([(t, n, '#answer') for t, n in top_queries(p['id'], 14)])
+            stat_html = (f'<div class="box" style="background:var(--maroon);color:var(--butter)"><div class="stat">{searches:,}</div>'
+                         'recent Google searches for this</div>')
+        else:
+            # No Search Console evidence yet: do not claim search numbers.
+            lead_html = '<p class="lead">A question NRIs ask us often. Here is one clear answer, with the official rule behind it.</p>'
+            chips_html = stat_html = ""
         body = f"""
 <header class="hero"><div class="wrap grid">
 <div>
 <div class="crumb"><a href="/solved/">All problems</a> / {esc(p['topic_name'])} · {tag(p['status'])}</div>
 <h1>{esc(p['title'])}</h1>
-<p class="lead">People asked this <b>{n_queries} different ways</b> on Google in the last three months. Here is one clear answer.</p>
+{lead_html}
 <div class="ctas"><a class="pill solid" href="#answer">Read the answer</a><a class="pill ghost" href="#steps">Jump to the steps</a></div>
-{chips([(t, n, '#answer') for t, n in top_queries(p['id'], 14)])}
+{chips_html}
 </div>
 <div>{phone(p['topic_name'], p['short_answer'], steps, checked)}</div>
 </div></header>
@@ -389,7 +399,7 @@ def build(public_only: bool, out=None) -> None:
 {markdown(p['body_md'])}
 </article>
 <aside class="side">
-<div class="box" style="background:var(--maroon);color:var(--butter)"><div class="stat">{searches:,}</div>recent Google searches for this</div>
+{stat_html}
 {metoo_html}
 <div class="box" style="background:var(--card);border:1.5px solid var(--line)">Know someone with the same question?
 <div style="margin-top:12px"><a class="pill wa" href="{share}" target="_blank" rel="noopener">Share on WhatsApp</a></div></div>
@@ -452,7 +462,7 @@ def build(public_only: bool, out=None) -> None:
                             "ORDER BY demand_score DESC", (t["id"],)).fetchall()
         items = []
         for r in rows:
-            meta = f'<span class="meta">{tag(r["status"] if r["slug"] in published else "open")}<span>{r["demand_score"]:,} searches</span>'
+            meta = f'<span class="meta">{tag(r["status"] if r["slug"] in published else "open")}<span>{("New" if not r["demand_score"] else f"{r['demand_score']:,} search" + ("es" if r["demand_score"] != 1 else ""))}</span>'
             if r["slug"] in published:
                 items.append(f'<a class="row" href="/solved/{esc(r["slug"])}/"><span class="t">{esc(r["title"])}</span>{meta}<span class="arrow">→</span></span></a>')
             else:

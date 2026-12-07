@@ -1,0 +1,32 @@
+{
+  "pain_point": "aadhaar-for-nri",
+  "author_type": "editor",
+  "status": "solved",
+  "short_answer": "Aadhaar is not compulsory for NRIs, and NRIs do not have to link PAN with Aadhaar. If you want one, an NRI with a valid Indian passport can enrol at any Aadhaar centre in India without the 182-day stay that applies to others, using the passport as proof of identity. You must enrol in person in India; there is no enrolment abroad.",
+  "body_md": "## Quick answer\n\n| Who you are | Can you get Aadhaar? | Stay needed in India |\n|---|---|---|\n| **NRI with a valid Indian passport** | Yes | None: enrol on any visit |\n| **OCI card holder or foreign citizen** | Yes, as a resident foreign national | 182 days in the previous 12 months |\n\n## Do you need it?\n\n- **Not compulsory for NRIs.** Banks, brokers and the tax department cannot insist on Aadhaar from an NRI.\n- **PAN linking is not required** for NRIs. Make sure your tax records show you as a non-resident, so your PAN does not become inoperative.\n- **It still helps** for SIM cards, some government services, DigiLocker and e-signing documents in India.\n\n## How to enrol as an NRI\n\n1. Book an appointment at an Aadhaar Seva Kendra on the official UIDAI website, or walk in to any enrolment centre in India.\n2. Take your valid Indian passport as proof of identity. Address proof can be the passport or another accepted document.\n3. Give an email ID: it is mandatory for NRIs.\n4. Choose \"NRI\" on the enrolment form and give your biometrics.\n\n## Common mistakes\n\n- Paying agents abroad who claim to arrange Aadhaar: enrolment is only in person in India, through UIDAI.\n- Thinking you lose your Aadhaar when you move abroad: it stays valid; update your address or mobile number when needed.\n- Linking a lapsed resident status to PAN: tell the tax department you are an NRI instead.\n\n\n_This is general information, not personal tax, legal or financial advice. Check your own situation with your bank or a tax adviser._",
+  "steps": [
+    "Decide whether you need it: Aadhaar is optional for NRIs.",
+    "Plan to enrol on your next trip to India; there is no enrolment abroad.",
+    "Book a slot at an Aadhaar Seva Kendra on uidai.gov.in.",
+    "Take your valid Indian passport and give an email ID (mandatory for NRIs).",
+    "Download the e-Aadhaar once it is generated.",
+    "If you are an OCI holder, wait until you have stayed 182 days in India in the last 12 months."
+  ],
+  "sources": [
+    {
+      "title": "Aadhaar for NRIs",
+      "publisher": "Consulate General of India, New York",
+      "url": "https://www.indiainnewyork.gov.in/pages?id=WEEvaENpL3VyK3BxTER3cTFYYVJqUT09&subid=L2ZMNXFuQTh1aDJlQzhaZ2cyS25wUT09",
+      "kind": "official",
+      "verified": true
+    },
+    {
+      "title": "Enrolment and update",
+      "publisher": "Unique Identification Authority of India (UIDAI)",
+      "url": "https://uidai.gov.in/en/enrolment-and-update",
+      "kind": "official",
+      "verified": true
+    }
+  ],
+  "last_verified_at": "2026-12-07"
+}
