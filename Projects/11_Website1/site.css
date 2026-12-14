@@ -3171,3 +3171,7 @@ body.tool-view #jumpNav{display:none!important;}
 }
 @media(max-width:600px){.rc-planner-inputs{align-items:stretch;}.rc-planner-field{min-width:0;}.rc-planner-card{padding:14px;}}
 @media(max-width:600px){.cr-how-body .mkt-rate-card{flex-direction:column;display:flex;gap:14px;padding:14px;}.cr-how-body .mkt-right{text-align:left;}.cr-how-body .mkt-vs-item{margin-left:0!important;}}
+
+/* v14.16 — hero display type (Space Grotesk), adapted from restyle pilot */
+.hero-h1{font-family:"Space Grotesk","IBM Plex Sans",system-ui,sans-serif;font-weight:700;letter-spacing:-2.5px;}
+.hero-stat-num{font-family:"Space Grotesk","IBM Plex Sans",system-ui,sans-serif;font-weight:700;}
